@@ -1,0 +1,16 @@
+# Core pipeline
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.4
+xgboost>=2.0
+matplotlib>=3.8
+requests>=2.31
+yfinance>=0.2.54
+python-dotenv>=1.0
+# Optional: ALFRED first-release vintages are fetched over plain HTTP; fredapi is not required.
+# Notebook and tests
+ipykernel
+nbformat
+nbconvert
+pytest
