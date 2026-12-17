@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from .config import FRED_DAILY, FRED_MACRO, YAHOO_TICKERS
+from .config import FRED_DAILY, FRED_MACRO, HOLDOUT_START, YAHOO_TICKERS
 
 log = logging.getLogger(__name__)
 
@@ -98,6 +98,20 @@ def download_yahoo(symbol: str, start: str, end: str | None = None) -> pd.Series
     except Exception as exc:  # pragma: no cover - network dependent
         log.warning("yfinance failed for %s (%s); trying the chart API directly", symbol, exc)
     return _yahoo_chart(symbol, start, end)
+
+
+def download_yahoo_ohlc(symbol: str, start: str, end: str | None = None) -> pd.DataFrame:  # pragma: no cover
+    """Daily adjusted open, high, low and close of one Yahoo symbol."""
+    import yfinance as yf
+
+    df = yf.download(symbol, start=start, end=end, auto_adjust=True, progress=False, threads=False)
+    if df is None or not len(df):
+        raise RuntimeError(f"no OHLC data for {symbol}")
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    df = df[["Open", "High", "Low", "Close"]].astype("float64")
+    df.index = _naive_dates(df.index)
+    return df[~df.index.duplicated(keep="last")].dropna()
 
 
 def _yahoo_chart(symbol: str, start: str, end: str | None) -> pd.Series:  # pragma: no cover
@@ -184,6 +198,20 @@ def load_yahoo(
             _write_series(s, path)
         out[name] = s
     df = pd.DataFrame(out).sort_index()
+    df = df.loc[pd.Timestamp(start):]
+    return df.loc[: pd.Timestamp(end)] if end else df
+
+
+def load_yahoo_ohlc(
+    symbol: str, start: str, end: str | None = None, cache_dir: Path = DEFAULT_CACHE, refresh: bool = False
+) -> pd.DataFrame:
+    path = Path(cache_dir) / f"yahoo_ohlc_{_safe(symbol)}.csv"
+    if path.exists() and not refresh:
+        df = pd.read_csv(path, parse_dates=["date"], index_col="date")
+    else:
+        df = download_yahoo_ohlc(symbol, start, end)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(path, index_label="date")
     df = df.loc[pd.Timestamp(start):]
     return df.loc[: pd.Timestamp(end)] if end else df
 
@@ -280,6 +308,7 @@ class Dataset:
     fred: pd.DataFrame  # FRED daily series, usable from their availability date
     macro: pd.DataFrame  # macro features placed on their release dates
     info: dict = field(default_factory=dict)
+    gld_ohlc: pd.DataFrame | None = None  # adjusted open/high/low/close on the calendar
 
 
 def assemble_dataset(
@@ -327,6 +356,7 @@ def build_dataset(
     cache_dir: Path = DEFAULT_CACHE,
     refresh: bool = False,
     fred_api_key: str | None = None,
+    include_holdout: bool = False,
 ) -> Dataset:
     """Download (or read from cache) everything and align it point-in-time.
 
@@ -335,6 +365,7 @@ def build_dataset(
     """
     if fred_api_key is None:
         fred_api_key = os.getenv("FRED_API_KEY") or None
+    end = research_end(end, include_holdout)
     yahoo = load_yahoo(start, end, cache_dir=cache_dir, refresh=refresh)
     if "GLD" not in yahoo:
         raise RuntimeError("GLD prices could not be loaded; check network access to Yahoo Finance")
@@ -369,4 +400,97 @@ def build_dataset(
             log.warning("Skipping macro %s: %s", sid, exc)
 
     info = {"yahoo": list(yahoo.columns), "fred_daily": list(fred_daily), "macro_mode": mode}
-    return assemble_dataset(yahoo, fred_daily, macro_raw, info)
+    ds = assemble_dataset(yahoo, fred_daily, macro_raw, info)
+    try:
+        ohlc = load_yahoo_ohlc(YAHOO_TICKERS["GLD"], start, end, cache_dir, refresh)
+        ds.gld_ohlc = ohlc.reindex(ds.calendar)
+    except Exception as exc:  # pragma: no cover - network dependent
+        log.warning("GLD open/high/low unavailable (%s); range-based volatility disabled", exc)
+    return ds
+
+
+def research_end(end: str | None, include_holdout: bool = False) -> str | None:
+    """Last date research may use: the day before HOLDOUT_START unless the holdout is
+    explicitly requested (once, for the final evaluation)."""
+    if include_holdout:
+        return end
+    cap = (pd.Timestamp(HOLDOUT_START) - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    return cap if end is None or pd.Timestamp(end) > pd.Timestamp(cap) else end
+
+
+# --- CFTC Commitments of Traders ---------------------------------------------------
+
+COT_URL = "https://publicreporting.cftc.gov/resource/72hh-3qpy.json"  # disaggregated, futures only
+COT_GOLD_CODE = "088691"  # COMEX gold
+COT_COLUMNS = {
+    "open_interest_all": "oi",
+    "m_money_positions_long_all": "mm_long",
+    "m_money_positions_short_all": "mm_short",
+    "prod_merc_positions_long": "pm_long",
+    "prod_merc_positions_short": "pm_short",
+}
+# Report dates whose publication was held up by a US government shutdown, and a
+# conservative date by which the backlog had been published. Upper bounds: using a
+# report later than it appeared would be look-ahead; using it later only makes it stale.
+COT_SHUTDOWN_DELAYS = [
+    ("2013-10-01", "2013-10-29", "2013-11-29"),
+    ("2018-12-18", "2019-03-05", "2019-03-15"),
+    ("2025-09-30", "2026-01-20", "2026-01-31"),
+]
+
+
+def download_cot(code: str = COT_GOLD_CODE) -> pd.DataFrame:  # pragma: no cover - network
+    params = {
+        "$where": f"cftc_contract_market_code='{code}'",
+        "$select": ",".join(["report_date_as_yyyy_mm_dd", *COT_COLUMNS]),
+        "$order": "report_date_as_yyyy_mm_dd",
+        "$limit": 50000,
+    }
+    rows = _get(COT_URL, params).json()
+    df = pd.DataFrame(rows).rename(columns=COT_COLUMNS)
+    df.index = _naive_dates(pd.to_datetime(df.pop("report_date_as_yyyy_mm_dd")))
+    df.index.name = "date"
+    return df.astype("float64").sort_index()
+
+
+def load_cot(cache_dir: Path = DEFAULT_CACHE, refresh: bool = False) -> pd.DataFrame:
+    path = Path(cache_dir) / f"cftc_cot_{COT_GOLD_CODE}.csv"
+    if path.exists() and not refresh:
+        return pd.read_csv(path, parse_dates=["date"], index_col="date")
+    df = download_cot()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(path, index_label="date")
+    return df
+
+
+def cot_available(report_dates: pd.DatetimeIndex, lag_days: int = 7) -> pd.DatetimeIndex:
+    """First day at whose close each weekly report may be used.
+
+    Positions as of Tuesday are published on Friday afternoon; using them from the
+    following Tuesday (``lag_days`` = 7) leaves a margin for holiday delays. Reports
+    delayed by a shutdown wait until the backlog date.
+    """
+    avail = pd.Series(pd.DatetimeIndex(report_dates) + pd.Timedelta(days=lag_days), index=report_dates)
+    for first, last, cleared in COT_SHUTDOWN_DELAYS:
+        hit = (avail.index >= pd.Timestamp(first)) & (avail.index <= pd.Timestamp(last))
+        avail[hit] = avail[hit].clip(lower=pd.Timestamp(cleared))
+    return pd.DatetimeIndex(avail.to_numpy())
+
+
+def cot_features(cot: pd.DataFrame, calendar: pd.DatetimeIndex, lag_days: int = 7,
+                 z_window: int = 156) -> pd.DataFrame:
+    """Weekly positioning features on the report calendar, then aligned to ``calendar``.
+
+    The z-scores use only reports up to and including each week, so every value
+    depends on data published by its availability date.
+    """
+    mm = (cot["mm_long"] - cot["mm_short"]) / cot["oi"]
+    pm = (cot["pm_long"] - cot["pm_short"]) / cot["oi"]
+
+    def z(s: pd.Series) -> pd.Series:
+        roll = s.rolling(z_window, min_periods=z_window // 2)
+        return (s - roll.mean()) / roll.std()
+
+    weekly = {"cot_mm_net_z": z(mm), "cot_mm_net_chg4": mm.diff(4), "cot_pm_net_z": z(pm)}
+    avail = cot_available(cot.index, lag_days)
+    return pd.DataFrame({k: asof_align(v, avail, calendar) for k, v in weekly.items()})

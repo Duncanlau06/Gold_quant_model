@@ -146,3 +146,22 @@ def circular_shift_test(
         null.append(sharpe(run_backtest(rotated, r, cash, cost_bps)["excess"].to_numpy()))
     null = np.asarray(null)
     return {"sharpe": actual, "null_mean": null.mean(), "null_p95": np.percentile(null, 95), "p_value": float((null >= actual).mean())}
+
+
+def paired_auc_diff(p_a: pd.Series, p_b: pd.Series, y: pd.Series, block: int = 21, n_boot: int = 1000, seed: int = 0) -> dict:
+    """AUC(a) - AUC(b) on the same days, with a moving-block bootstrap 95% interval."""
+    df = pd.concat({"a": p_a, "b": p_b, "y": y}, axis=1, sort=True).dropna()
+    a, b, yv = df["a"].to_numpy(), df["b"].to_numpy(), df["y"].to_numpy()
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(n_boot):
+        idx = _moving_block_indices(len(df), block, rng)
+        if 0 < yv[idx].mean() < 1:
+            diffs.append(roc_auc_score(yv[idx], a[idx]) - roc_auc_score(yv[idx], b[idx]))
+    return {
+        "diff": roc_auc_score(yv, a) - roc_auc_score(yv, b),
+        "ci_low": float(np.percentile(diffs, 2.5)),
+        "ci_high": float(np.percentile(diffs, 97.5)),
+        "n": len(df),
+        "start": str(df.index[0].date()),
+    }

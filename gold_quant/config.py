@@ -22,7 +22,12 @@ YAHOO_TICKERS: dict[str, str] = {
     "SILVER": "SI=F",  # silver futures, continuous front month
     "COPPER": "HG=F",  # copper futures, continuous front month (growth proxy)
     "SPY": "SPY",  # US equities (risk appetite)
+    "GVZ": "^GVZ",  # CBOE gold ETF implied volatility, from 2008 (round 2)
 }
+
+# Data from this date on is never used for research: it is reserved for one final
+# evaluation of the chosen model. build_dataset() cuts it off unless asked not to.
+HOLDOUT_START = "2027-01-01"
 
 # FRED daily *market* series. Published with about one business day of delay and
 # never revised, so they are point-in-time once lagged by a day.
@@ -70,6 +75,11 @@ class Config:
     execution_lag: int = 1  # signal at close t -> position over the day t -> t+1
     threshold: float = 0.5  # long when P(beat cash) > threshold, else hold cash
     cost_bps: float = 2.0  # cost per unit of turnover, one way (GLD spread + slippage)
+
+    # Round 2: weight training samples by recency (half-life in trading days; None =
+    # equal weights) and hold each position until the next rebalance (1 = daily).
+    sample_halflife: int | None = None
+    rebalance_every: int = 1
 
     models: tuple[str, ...] = ("logit", "xgb")
     seed: int = 42

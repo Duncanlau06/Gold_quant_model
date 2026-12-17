@@ -45,6 +45,19 @@ central-bank demand, implied volatility), forecasting risk or longer horizons in
 of the next few days' direction, and strict statistical hygiene: an untouched
 holdout, every trial counted, a null test for every selection procedure.
 
+**Round 2 tested those ideas** (section 7), each pre-registered with its success
+criterion before it ran.
+- **Volatility:** a HAR model with gold implied volatility forecasts the next month's
+  volatility 26% better than the round-1 EWMA (Diebold-Mariano p < 0.001), but
+  using it in the volatility target does not raise the Sharpe ratio.
+- **Direction:** none of seven experiments meets its criterion. These were longer
+  horizons with monthly trading, recency-weighted training, implied-volatility
+  features, the model as a filter on the trend position, gold against silver, and
+  CFTC positioning. Positioning came closest: +0.017 AUC, not significant.
+- **Execution:** trading at the next open instead of the close changes nothing.
+- **Trials:** across all 50 configurations of both rounds, the best one is still the
+  unfitted trend filter with a volatility target. Its deflated Sharpe ratio is 0.92.
+
 ## 1. What the original notebook does
 
 `assets.ipynb` is kept unchanged. Cell numbers count from 0 and include the markdown
@@ -353,18 +366,22 @@ split across 27 inputs, another sign there was nothing strong to find.
 
 ## 6. What can be done better
 
-In order of expected value.
+In order of expected value. Section 7 tests every item the available data allows;
+the status after that round is noted under each.
 
 1. **Use first-release macro data.** Set `FRED_API_KEY` (see the README) so CPI,
    payrolls and the Fed balance sheet come from ALFRED first-release vintages. This run
    used the fallback: correct release dates but today's revised numbers. Expect the
    macro inputs to get slightly worse, not better, which is the point.
+   *Status: still needs the key.*
 2. **Forecast risk, not direction.** Gold's daily direction is close to a coin flip,
    but its volatility clusters and is forecastable; the volatility overlay improved
    risk-adjusted returns with no fitted parameters. Next steps: forecast 1-4 week
    realised volatility (a HAR model, the CBOE gold volatility index GVZ) or the
    probability of a large drawdown, size positions from it, and score it against the
    EWMA baseline with QLIKE or mean squared error.
+   *Status: done (7.1, 7.2). HAR with GVZ cuts forecast loss by 26%, significantly,
+   but does not improve the overlay.*
 3. **Add gold-specific information.** The current inputs are generic macro and market
    series that every participant watches. Candidates with an economic story and
    point-in-time history:
@@ -376,19 +393,27 @@ In order of expected value.
    - Implied volatility and option skew (GVZ): the price of insurance.
    - Futures term structure and lease rates; the Shanghai-London premium for Chinese
      demand.
+
+   *Status: implied volatility tested (7.3, D4), no direction signal. CFTC
+   positioning tested (D7): the nearest miss, +0.017 AUC, not significant. ETF and
+   central-bank data have no free point-in-time source.*
 4. **Use longer horizons and slower rebalancing.** The only hint of skill came at a
    21-day horizon. Macro and valuation signals are more plausible at one to three
    months. Test monthly rebalancing with a one- to three-month target; there are
    fewer independent observations, but more signal in each.
+   *Status: done (7.3, D1 and D2). The best AUCs so far (0.54 at 63 days), but not
+   significant, and the strategies trail buy and hold.*
 5. **Model regime change.** Gold's best-known driver, the real yield, stopped
    working after 2022, when gold rose with real yields while central banks bought
    record amounts. Options: regime features (central-bank demand), time-varying
    coefficients, or exponentially weighted training. A plain rolling 5-year window did
    worse here, so any such change needs the same out-of-sample test.
+   *Status: recency weighting tested (7.3, D3); it made things worse.*
 6. **Beat the right benchmark.** A 200-day trend filter with volatility targeting had a
    Sharpe ratio of 0.58 and a -29% worst drawdown with nothing fitted. A model should
    have to add to that, for example as an overlay on the trend position, not just
    beat buy and hold.
+   *Status: done (7.3, D5). The model as a filter on the trend position adds nothing.*
 7. **Keep statistical hygiene.**
    - Hold out all data from 2027 onward and evaluate the final model on it once.
    - Count every configuration tried and report the deflated Sharpe ratio
@@ -397,14 +422,166 @@ In order of expected value.
      procedure.
    - Report confidence intervals, not point estimates.
    - Commit configuration changes to `config.py` before running them.
+
+   *Status: done. 2027 onward is held out by default, round 2 was pre-registered,
+   and all 50 trials are in `reports/trials.csv` (7.5).*
 8. **Make execution realistic.** Trade at the next open or by VWAP rather than the
    same close; for futures, add roll costs and margin; for a taxable account, add
    taxes (US investors pay the collectibles rate on GLD gains).
+   *Status: next-open execution done (7.4); it changes nothing.*
 9. **Try relative value.** Gold against silver or miners, or gold priced in other
    currencies, removes the common dollar and rates driver, so a model has to explain
    a smaller, more specific part of the move.
+   *Status: gold against silver tested (7.3, D6); no skill.*
 
-## 7. Limitations of this analysis
+## 7. Round 2: testing the roadmap
+
+Every idea from section 6 that the available data allows was written down as an
+experiment, with its hypothesis and its success criterion, in
+`gold_quant/experiments.py`. That file was committed (b41a5f2) before any of the
+experiments ran. `scripts/run_round2.py` runs them all and writes
+`reports/round2_summary.md`, `reports/round2_results.json` and `reports/trials.csv`.
+Data from 2027 onward is excluded by default (`config.HOLDOUT_START`), so the final
+model can be tested on it once.
+
+**Outcome:** risk forecasts can be improved significantly. That improvement does not
+make the volatility overlay better. None of the six direction ideas meets its
+pre-stated criterion, and neither does CFTC positioning, which was added once its
+data host became reachable (D7, pre-registered in commit c74cbec before it ran).
+
+### 7.1 Forecasting volatility (V1, V2)
+
+The target is the next 21 trading days' mean squared daily return of GLD. Each model
+is refitted monthly on the past only, with the same purged walk-forward as the
+direction models, and scored out of sample over 3,866 days (July 2011 to November
+2026).
+
+The forecasts compared:
+
+- **EWMA:** the round-1 RiskMetrics forecast, λ = 0.94.
+- **HAR:** daily, weekly and monthly averages of realised variance. Variance is
+  measured with the Garman-Klass range estimator plus the squared overnight gap,
+  and fitted in logs.
+- **HAR + GVZ:** HAR plus the CBOE gold volatility index.
+
+| forecast | QLIKE loss | vs EWMA | MSE vs EWMA | Diebold-Mariano p (vs EWMA) |
+|---|---|---|---|---|
+| EWMA | 0.287 | | | |
+| HAR | 0.229 | -20% | -19% | 0.007 |
+| HAR + GVZ | 0.214 | -26% | -24% | < 0.001 |
+
+- **V1 passes.** HAR beats EWMA with p = 0.007 (HAC, 21 lags).
+- **V2 fails.** GVZ lowers the loss a further 7% against HAR, but p = 0.25 misses
+  the p < 0.05 criterion.
+
+HAR + GVZ beats EWMA in 14 of the 16 calendar years:
+
+![Volatility forecast error by year](reports/figures/vol_forecast_by_year.png)
+
+HAR alone had one bad year: 2017, when gold's volatility collapsed to multi-year lows
+and the model, fitted on a more volatile history, kept forecasting more. Implied
+volatility followed the change, which cut HAR + GVZ's excess loss that year from
++137% to +24%.
+
+### 7.2 A better forecast does not make a better overlay (V3)
+
+The 15% volatility target was run with the HAR + GVZ forecast in place of EWMA.
+Both versions start in July 2011.
+
+| strategy | Sharpe with EWMA | Sharpe with HAR + GVZ | gain [95% CI] |
+|---|---|---|---|
+| buy and hold + volatility target | 0.36 | 0.35 | -0.020 [-0.066, +0.028] |
+| 200-day trend + volatility target | 0.40 | 0.38 | -0.012 [-0.060, +0.037] |
+
+Buy and hold alone had a Sharpe ratio of 0.30 over the same period.
+
+V3 fails. A likely reason is that the two forecasts move together: both rise in
+the same turbulent months, so the positions they imply differ little, and the
+accuracy that QLIKE rewards is mostly about the size of the variance forecast in
+calm periods, when the position is at its cap either way. A better risk model is
+still worth having for sizing and for risk limits. As a way to raise the Sharpe
+ratio, the cheap EWMA already captures nearly all of the benefit.
+
+### 7.3 Direction experiments (D1-D7)
+
+| experiment | criterion | result | verdict |
+|---|---|---|---|
+| D1: 21-day horizon, monthly trading | ensemble AUC CI above 0.5, and Sharpe above buy and hold | AUC 0.516 [0.466, 0.572]; Sharpe 0.42 vs 0.46 | fail |
+| D2: 63-day horizon, monthly trading | same | AUC 0.541 [0.452, 0.651]; Sharpe 0.29 vs 0.41 | fail |
+| D3: recency-weighted training (3-year half-life) | AUC above round 1 on the same days | -0.008 [-0.034, +0.020] | fail |
+| D4: GVZ level and implied minus realised volatility as features | AUC above round 1 on the same days | +0.002 [-0.020, +0.025] | fail |
+| D5: halve the trend + volatility-target position when the model is bearish | Sharpe gain | -0.007 [-0.090, +0.084] | fail |
+| D6: gold against silver, 21 days | AUC CI above 0.5 | 0.507 [0.458, 0.559] | fail |
+| D7: CFTC positioning (crowding, its change, producer hedging) | AUC above round 1 on the same days, and Sharpe above buy and hold | +0.017 [-0.002, +0.035]; Sharpe 0.29 vs 0.33 | fail |
+
+Points of interest:
+
+- **Longer horizons look better but stay inside the noise.**
+  - At 63 days the ensemble's AUC (0.54) and rank correlation with the return (0.12)
+    are the best of either round, and the XGBoost model alone reaches 0.548.
+  - But 18 years hold only about 70 independent quarters, so the interval spans
+    0.45 to 0.65.
+  - The strategy built on it earned less than holding gold: in a strongly rising
+    market, any time out of it costs more than a modest edge recovers.
+  - D1's XGBoost model alone beat buy and hold (Sharpe 0.50 against 0.46, gain
+    +0.05 [-0.12, +0.23]). It was one of three models tried, so this is noise until
+    the holdout says otherwise.
+- **Recency weighting hurt.** D3's strategy Sharpe fell to 0.23 (ensemble) against
+  0.48 for buy and hold, a significant shortfall. Down-weighting history leaves
+  fewer effective observations, and the model chases the latest regime.
+- **Positioning is the nearest miss.**
+  - D7 adds three features from the CFTC's weekly Commitments of Traders report for
+    COMEX gold:
+    - managed-money net long as a share of open interest, as a z-score against its
+      trailing three years;
+    - its 4-week change;
+    - producer and merchant net positioning.
+  - Each report is used from the Tuesday after its reference date, after its Friday
+    publication. Reports held up by government shutdowns wait for a conservative
+    backlog date (`data.cot_available`, with a test).
+  - All three models improve on round 1 over the same days, by 0.010 to 0.017 AUC.
+    No interval excludes zero, and the AUC itself is still below 0.5 (0.485).
+  - A larger history or a cleaner contrarian rule might make this significant, but
+    as tested it is not.
+- **Implied volatility carries no direction signal.** D4 adds GVZ relative to its
+  1-year mean and the variance risk premium; neither changes the AUC. GVZ helps with
+  *how much* gold will move (V2), not *which way*.
+
+### 7.4 Trading at the next open (E1)
+
+The backtest now has a second mode, in which a signal formed at day *t*'s close is
+traded at day *t+1*'s open. The overnight gap is then earned on the old position and
+the session return on the new one.
+
+| strategy | Sharpe trading at the next close | Sharpe trading at the next open | difference [95% CI] |
+|---|---|---|---|
+| buy and hold | 0.48 | 0.48 | 0.000 |
+| 200-day trend | 0.48 | 0.47 | -0.008 [-0.084, +0.063] |
+| trend + volatility target | 0.58 | 0.59 | +0.008 [-0.065, +0.084] |
+| round-1 ensemble | 0.44 | 0.46 | +0.019 [-0.038, +0.070] |
+
+None of the conclusions depends on the execution time.
+
+### 7.5 Every trial counted
+
+`reports/trials.csv` lists all 50 strategy configurations of both rounds: 28 from
+round 1 and 22 from round 2. The best round-2 Sharpe ratio, 0.59, is the trend +
+volatility target traded at the open, a configuration that was not fitted to
+anything. Its deflated Sharpe ratio (Bailey and López de Prado), the probability
+that its true Sharpe ratio exceeds zero after allowing for the 50 trials and fat
+tails, is 0.92: suggestive, below the usual 0.95 bar.
+
+### 7.6 What could not be done here
+
+- **ALFRED first-release vintages.** These need a free `FRED_API_KEY` in `.env`.
+- **Gold ETF flows and central-bank purchases.** No free source with point-in-time
+  history was reachable. World Gold Council data is also quarterly, published with
+  a long lag, and revised.
+- **The 2027 holdout.** It is untouched, and should be used once, on a single model
+  chosen in advance. On this evidence that model is the trend filter with a
+  volatility target, with or without a direction model.
+
+## 8. Limitations of this analysis
 
 - Macro inputs use fixed release dates with revised values (no FRED API key here).
   Release-date alignment removes the timing leak but not revisions.
@@ -422,12 +599,13 @@ In order of expected value.
   with itself, not on matching its printed numbers.
 - One asset, long or cash, daily closes.
 
-## 8. Reproducing
+## 9. Reproducing
 
 ```bash
 pip install -r requirements.txt
 python -m pytest -q
 python scripts/run_analysis.py
+python scripts/run_round2.py   # about 3 minutes; needs the round-1 caches
 ```
 
 The first run downloads data into `data/raw/` and caches each stage in

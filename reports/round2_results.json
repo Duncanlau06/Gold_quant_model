@@ -1,0 +1,972 @@
+{
+ "data_end": "2026-12-16",
+ "experiments": [
+  {
+   "name": "V1 HAR",
+   "idea": "forecast risk, not direction",
+   "hypothesis": "A HAR model (Corsi 2009) of daily, weekly and monthly realised variance, measured with the Garman-Klass range estimator plus the overnight gap, forecasts the next 21 days' variance better than the RiskMetrics EWMA used in round 1.",
+   "success": "Lower out-of-sample QLIKE loss than EWMA, Diebold-Mariano p < 0.05 (HAC, 21 lags).",
+   "params": {
+    "horizon": 21,
+    "min_train": 756,
+    "refit_every": 21
+   }
+  },
+  {
+   "name": "V2 HAR + GVZ",
+   "idea": "gold-specific information (implied volatility)",
+   "hypothesis": "Adding the CBOE gold volatility index (GVZ) as a regressor improves the HAR forecast.",
+   "success": "Lower QLIKE than V1 HAR, Diebold-Mariano p < 0.05.",
+   "params": {
+    "horizon": 21,
+    "min_train": 756,
+    "refit_every": 21
+   }
+  },
+  {
+   "name": "V3 overlay with the best forecast",
+   "idea": "forecast risk, not direction",
+   "hypothesis": "Volatility targeting (15%, no leverage) with the better of V1/V2 instead of EWMA improves the Sharpe ratio of buy and hold and of the 200-day trend strategy.",
+   "success": "Positive Sharpe gain against the same strategy with the EWMA overlay; reported with a paired bootstrap interval.",
+   "params": {
+    "target": 0.15,
+    "cap": 1.0
+   }
+  },
+  {
+   "name": "D1 monthly, 21-day horizon",
+   "idea": "longer horizons and slower rebalancing",
+   "hypothesis": "Predicting the next 21 trading days and trading only once a month shows skill.",
+   "success": "Ensemble AUC 95% CI above 0.5, and Sharpe above buy and hold.",
+   "params": {
+    "horizon": 21,
+    "rebalance_every": 21
+   }
+  },
+  {
+   "name": "D2 monthly, 63-day horizon",
+   "idea": "longer horizons and slower rebalancing",
+   "hypothesis": "Predicting the next quarter, trading monthly, shows skill.",
+   "success": "Ensemble AUC 95% CI above 0.5, and Sharpe above buy and hold.",
+   "params": {
+    "horizon": 63,
+    "rebalance_every": 21
+   }
+  },
+  {
+   "name": "D3 recency-weighted training",
+   "idea": "model regime change",
+   "hypothesis": "Weighting training samples with a 3-year half-life lets the model adapt to regime change (e.g. gold rising with real yields after 2022) better than equal weights.",
+   "success": "Ensemble AUC above the round-1 main model's on the same days.",
+   "params": {
+    "horizon": 10,
+    "sample_halflife": 756
+   }
+  },
+  {
+   "name": "D4 implied-volatility features",
+   "idea": "gold-specific information",
+   "hypothesis": "GVZ relative to its 1-year mean, and the gap between implied and realised volatility (a variance risk premium), add information about gold's direction.",
+   "success": "Ensemble AUC above the round-1 main model's on the same days.",
+   "params": {
+    "horizon": 10,
+    "features": [
+     "gvz_rel",
+     "gvz_vrp"
+    ]
+   }
+  },
+  {
+   "name": "D5 model as a filter on the trend position",
+   "idea": "beat the right benchmark",
+   "hypothesis": "Halving the trend + volatility-target position when the round-1 ensemble predicts under 0.5 improves on the trend + volatility-target strategy alone.",
+   "success": "Positive Sharpe gain against trend + volatility target; paired bootstrap interval.",
+   "params": {
+    "scale_when_bearish": 0.5
+   }
+  },
+  {
+   "name": "D6 relative value: gold against silver",
+   "idea": "relative value",
+   "hypothesis": "The same inputs predict whether gold beats silver over the next 21 days.",
+   "success": "Ensemble AUC 95% CI above 0.5 (forecast skill only; a long/short backtest needs futures and is out of scope).",
+   "params": {
+    "horizon": 21
+   }
+  },
+  {
+   "name": "E1 next-open execution",
+   "idea": "realistic execution",
+   "hypothesis": "Trading at the next day's open instead of the signal day's close changes the results of the main strategies by less than their uncertainty.",
+   "success": "Report the Sharpe change for buy and hold, trend, trend + volatility target and the round-1 ensemble.",
+   "params": {}
+  },
+  {
+   "name": "D7 CFTC positioning",
+   "idea": "gold-specific information (Commitments of Traders)",
+   "hypothesis": "Weekly COMEX gold positioning adds information about gold's direction: crowding (managed-money net long relative to open interest, as a z-score against its trailing 3 years), its 4-week change, and producer/merchant hedging pressure (their net position relative to open interest, z-scored the same way). Each Tuesday report is used only from the following Tuesday's close, a week after the reference date and after the Friday publication; reports delayed by the 2013, 2018-19 and 2025 government shutdowns are used only from a conservative date after the backlog was cleared.",
+   "success": "Ensemble AUC above the round-1 main model's on the same days (paired block bootstrap), and Sharpe above buy and hold.",
+   "params": {
+    "horizon": 10,
+    "features": [
+     "cot_mm_net_z",
+     "cot_mm_net_chg4",
+     "cot_pm_net_z"
+    ],
+    "lag_days": 7,
+    "z_window_weeks": 156
+   }
+  }
+ ],
+ "volatility": {
+  "period": "2011-07-05 to 2026-11-16",
+  "n": 3866,
+  "qlike": {
+   "EWMA": 0.287068,
+   "HAR": 0.229197,
+   "HAR + GVZ": 0.213682
+  },
+  "mse_relative_to_ewma": {
+   "EWMA": 0.0,
+   "HAR": -0.193741,
+   "HAR + GVZ": -0.234817
+  },
+  "dm_har_vs_ewma": {
+   "mean_diff": -0.057871,
+   "t_stat": -2.683535,
+   "p_value": 0.007285,
+   "n": 3866
+  },
+  "dm_gvz_vs_har": {
+   "mean_diff": -0.015514,
+   "t_stat": -1.162471,
+   "p_value": 0.245044,
+   "n": 3866
+  },
+  "dm_gvz_vs_ewma": {
+   "mean_diff": -0.073386,
+   "t_stat": -4.617562,
+   "p_value": 4e-06,
+   "n": 3866
+  },
+  "best": "HAR + GVZ",
+  "overlay": {
+   "buy_and_hold + EWMA target": {
+    "start": "2011-07-06",
+    "end": "2026-12-16",
+    "cagr": 0.058919,
+    "vol": 0.138218,
+    "sharpe": 0.364904,
+    "max_drawdown": -0.412199,
+    "exposure": 0.89439,
+    "turnover_per_year": 2.81832
+   },
+   "buy_and_hold + HAR + GVZ target": {
+    "start": "2011-07-06",
+    "end": "2026-12-16",
+    "cagr": 0.056681,
+    "vol": 0.141084,
+    "sharpe": 0.345397,
+    "max_drawdown": -0.428613,
+    "exposure": 0.910277,
+    "turnover_per_year": 3.663526
+   },
+   "trend_200d + EWMA target": {
+    "start": "2011-07-06",
+    "end": "2026-12-16",
+    "cagr": 0.054512,
+    "vol": 0.107172,
+    "sharpe": 0.396154,
+    "max_drawdown": -0.290442,
+    "exposure": 0.527386,
+    "turnover_per_year": 10.123721
+   },
+   "trend_200d + HAR + GVZ target": {
+    "start": "2011-07-06",
+    "end": "2026-12-16",
+    "cagr": 0.053579,
+    "vol": 0.108548,
+    "sharpe": 0.384327,
+    "max_drawdown": -0.298826,
+    "exposure": 0.53884,
+    "turnover_per_year": 10.563875
+   },
+   "buy_and_hold": {
+    "start": "2011-07-06",
+    "end": "2026-12-16",
+    "cagr": 0.054594,
+    "vol": 0.170887,
+    "sharpe": 0.300949,
+    "max_drawdown": -0.45555,
+    "exposure": 1.0,
+    "turnover_per_year": 0.0
+   }
+  },
+  "overlay_gain": {
+   "buy_and_hold": {
+    "diff": -0.019507,
+    "ci_low": -0.065773,
+    "ci_high": 0.028491,
+    "p_value_a_not_better": 0.773
+   },
+   "trend_200d": {
+    "diff": -0.011827,
+    "ci_low": -0.060343,
+    "ci_high": 0.036692,
+    "p_value_a_not_better": 0.666
+   }
+  },
+  "overlay_backtests": {}
+ },
+ "direction": {
+  "D1 monthly, 21-day horizon": {
+   "forecasts": {
+    "logit": {
+     "auc": 0.495112,
+     "auc_ci": [
+      0.448329,
+      0.552186
+     ],
+     "log_loss_skill": -0.011677,
+     "ic": -0.005907,
+     "n": 4504.0,
+     "base_rate": 0.534192
+    },
+    "xgb": {
+     "auc": 0.526727,
+     "auc_ci": [
+      0.474683,
+      0.57989
+     ],
+     "log_loss_skill": -0.004451,
+     "ic": 0.072607,
+     "n": 4504.0,
+     "base_rate": 0.534192
+    },
+    "ensemble": {
+     "auc": 0.515509,
+     "auc_ci": [
+      0.466368,
+      0.572146
+     ],
+     "log_loss_skill": -0.005061,
+     "ic": 0.042537,
+     "n": 4504.0,
+     "base_rate": 0.534192
+    }
+   },
+   "performance": {
+    "logit": {
+     "start": "2008-12-22",
+     "end": "2026-12-16",
+     "cagr": 0.05335,
+     "vol": 0.151241,
+     "sharpe": 0.32536,
+     "max_drawdown": -0.450604,
+     "exposure": 0.786472,
+     "turnover_per_year": 1.949602
+    },
+    "xgb": {
+     "start": "2008-12-22",
+     "end": "2026-12-16",
+     "cagr": 0.083509,
+     "vol": 0.154718,
+     "sharpe": 0.504089,
+     "max_drawdown": -0.381654,
+     "exposure": 0.749337,
+     "turnover_per_year": 1.72679
+    },
+    "ensemble": {
+     "start": "2008-12-22",
+     "end": "2026-12-16",
+     "cagr": 0.070191,
+     "vol": 0.157686,
+     "sharpe": 0.419079,
+     "max_drawdown": -0.398826,
+     "exposure": 0.791114,
+     "turnover_per_year": 1.503979
+    },
+    "buy_and_hold": {
+     "start": "2008-12-22",
+     "end": "2026-12-16",
+     "cagr": 0.081107,
+     "vol": 0.172089,
+     "sharpe": 0.456792,
+     "max_drawdown": -0.45555,
+     "exposure": 1.0,
+     "turnover_per_year": 0.0
+    }
+   },
+   "vs_buy_and_hold": {
+    "logit": {
+     "diff": -0.131432,
+     "ci_low": -0.307185,
+     "ci_high": 0.035658,
+     "p_value_a_not_better": 0.932
+    },
+    "xgb": {
+     "diff": 0.047297,
+     "ci_low": -0.120656,
+     "ci_high": 0.228681,
+     "p_value_a_not_better": 0.302
+    },
+    "ensemble": {
+     "diff": -0.037713,
+     "ci_low": -0.190783,
+     "ci_high": 0.117337,
+     "p_value_a_not_better": 0.7
+    }
+   }
+  },
+  "D2 monthly, 63-day horizon": {
+   "forecasts": {
+    "logit": {
+     "auc": 0.510598,
+     "auc_ci": [
+      0.422329,
+      0.613198
+     ],
+     "log_loss_skill": -0.011267,
+     "ic": 0.053636,
+     "n": 4420.0,
+     "base_rate": 0.592308
+    },
+    "xgb": {
+     "auc": 0.548239,
+     "auc_ci": [
+      0.463598,
+      0.646749
+     ],
+     "log_loss_skill": -0.005239,
+     "ic": 0.13904,
+     "n": 4420.0,
+     "base_rate": 0.592308
+    },
+    "ensemble": {
+     "auc": 0.540711,
+     "auc_ci": [
+      0.452326,
+      0.650806
+     ],
+     "log_loss_skill": -0.002158,
+     "ic": 0.119747,
+     "n": 4420.0,
+     "base_rate": 0.592308
+    }
+   },
+   "performance": {
+    "logit": {
+     "start": "2009-02-24",
+     "end": "2026-12-16",
+     "cagr": 0.047706,
+     "vol": 0.157418,
+     "sharpe": 0.283847,
+     "max_drawdown": -0.45555,
+     "exposure": 0.821954,
+     "turnover_per_year": 1.180723
+    },
+    "xgb": {
+     "start": "2009-02-24",
+     "end": "2026-12-16",
+     "cagr": 0.058852,
+     "vol": 0.150742,
+     "sharpe": 0.359845,
+     "max_drawdown": -0.420695,
+     "exposure": 0.723561,
+     "turnover_per_year": 0.843373
+    },
+    "ensemble": {
+     "start": "2009-02-24",
+     "end": "2026-12-16",
+     "cagr": 0.04902,
+     "vol": 0.154733,
+     "sharpe": 0.294187,
+     "max_drawdown": -0.502748,
+     "exposure": 0.779786,
+     "turnover_per_year": 1.293173
+    },
+    "buy_and_hold": {
+     "start": "2009-02-24",
+     "end": "2026-12-16",
+     "cagr": 0.071736,
+     "vol": 0.170738,
+     "sharpe": 0.407364,
+     "max_drawdown": -0.45555,
+     "exposure": 1.0,
+     "turnover_per_year": 0.0
+    }
+   },
+   "vs_buy_and_hold": {
+    "logit": {
+     "diff": -0.123517,
+     "ci_low": -0.293449,
+     "ci_high": 0.036236,
+     "p_value_a_not_better": 0.9365
+    },
+    "xgb": {
+     "diff": -0.047519,
+     "ci_low": -0.26518,
+     "ci_high": 0.161326,
+     "p_value_a_not_better": 0.6695
+    },
+    "ensemble": {
+     "diff": -0.113177,
+     "ci_low": -0.310986,
+     "ci_high": 0.07183,
+     "p_value_a_not_better": 0.8815
+    }
+   }
+  },
+  "D3 recency-weighted training": {
+   "forecasts": {
+    "logit": {
+     "auc": 0.476781,
+     "auc_ci": [
+      0.440444,
+      0.517786
+     ],
+     "log_loss_skill": -0.011676,
+     "ic": -0.046276,
+     "n": 4526.0,
+     "base_rate": 0.540433
+    },
+    "xgb": {
+     "auc": 0.471233,
+     "auc_ci": [
+      0.431995,
+      0.515402
+     ],
+     "log_loss_skill": -0.020184,
+     "ic": -0.050775,
+     "n": 4526.0,
+     "base_rate": 0.540433
+    },
+    "ensemble": {
+     "auc": 0.472666,
+     "auc_ci": [
+      0.435849,
+      0.515309
+     ],
+     "log_loss_skill": -0.013915,
+     "ic": -0.05084,
+     "n": 4526.0,
+     "base_rate": 0.540433
+    }
+   },
+   "performance": {
+    "logit": {
+     "start": "2008-12-05",
+     "end": "2026-12-16",
+     "cagr": 0.056666,
+     "vol": 0.152093,
+     "sharpe": 0.345186,
+     "max_drawdown": -0.507791,
+     "exposure": 0.775965,
+     "turnover_per_year": 12.502756
+    },
+    "xgb": {
+     "start": "2008-12-05",
+     "end": "2026-12-16",
+     "cagr": 0.033477,
+     "vol": 0.150117,
+     "sharpe": 0.199905,
+     "max_drawdown": -0.49783,
+     "exposure": 0.731863,
+     "turnover_per_year": 14.725469
+    },
+    "ensemble": {
+     "start": "2008-12-05",
+     "end": "2026-12-16",
+     "cagr": 0.038399,
+     "vol": 0.153769,
+     "sharpe": 0.229786,
+     "max_drawdown": -0.535139,
+     "exposure": 0.762955,
+     "turnover_per_year": 13.058434
+    },
+    "buy_and_hold": {
+     "start": "2008-12-05",
+     "end": "2026-12-16",
+     "cagr": 0.086336,
+     "vol": 0.172595,
+     "sharpe": 0.484111,
+     "max_drawdown": -0.45555,
+     "exposure": 1.0,
+     "turnover_per_year": 0.0
+    }
+   },
+   "vs_buy_and_hold": {
+    "logit": {
+     "diff": -0.138925,
+     "ci_low": -0.367643,
+     "ci_high": 0.094829,
+     "p_value_a_not_better": 0.8675
+    },
+    "xgb": {
+     "diff": -0.284205,
+     "ci_low": -0.52091,
+     "ci_high": -0.043684,
+     "p_value_a_not_better": 0.992
+    },
+    "ensemble": {
+     "diff": -0.254325,
+     "ci_low": -0.48268,
+     "ci_high": -0.021361,
+     "p_value_a_not_better": 0.985
+    }
+   },
+   "vs_round1_auc": {
+    "logit": {
+     "diff": -0.009241,
+     "ci_low": -0.033907,
+     "ci_high": 0.019239,
+     "n": 4526,
+     "start": "2008-12-04"
+    },
+    "xgb": {
+     "diff": -0.00795,
+     "ci_low": -0.03777,
+     "ci_high": 0.021374,
+     "n": 4526,
+     "start": "2008-12-04"
+    },
+    "ensemble": {
+     "diff": -0.007953,
+     "ci_low": -0.033955,
+     "ci_high": 0.019787,
+     "n": 4526,
+     "start": "2008-12-04"
+    }
+   }
+  },
+  "D4 implied-volatility features": {
+   "forecasts": {
+    "logit": {
+     "auc": 0.470796,
+     "auc_ci": [
+      0.427076,
+      0.515582
+     ],
+     "log_loss_skill": -0.008026,
+     "ic": -0.049108,
+     "n": 3637.0,
+     "base_rate": 0.525433
+    },
+    "xgb": {
+     "auc": 0.469873,
+     "auc_ci": [
+      0.4253,
+      0.515598
+     ],
+     "log_loss_skill": -0.010446,
+     "ic": -0.043189,
+     "n": 3637.0,
+     "base_rate": 0.525433
+    },
+    "ensemble": {
+     "auc": 0.467244,
+     "auc_ci": [
+      0.42315,
+      0.510625
+     ],
+     "log_loss_skill": -0.007641,
+     "ic": -0.049809,
+     "n": 3637.0,
+     "base_rate": 0.525433
+    }
+   },
+   "performance": {
+    "logit": {
+     "start": "2012-06-18",
+     "end": "2026-12-16",
+     "cagr": 0.035837,
+     "vol": 0.144295,
+     "sharpe": 0.195394,
+     "max_drawdown": -0.406029,
+     "exposure": 0.764125,
+     "turnover_per_year": 13.477784
+    },
+    "xgb": {
+     "start": "2012-06-18",
+     "end": "2026-12-16",
+     "cagr": 0.040243,
+     "vol": 0.149913,
+     "sharpe": 0.222147,
+     "max_drawdown": -0.435743,
+     "exposure": 0.736423,
+     "turnover_per_year": 12.924849
+    },
+    "ensemble": {
+     "start": "2012-06-18",
+     "end": "2026-12-16",
+     "cagr": 0.033999,
+     "vol": 0.150394,
+     "sharpe": 0.181816,
+     "max_drawdown": -0.374478,
+     "exposure": 0.772079,
+     "turnover_per_year": 11.404279
+    },
+    "buy_and_hold": {
+     "start": "2012-06-18",
+     "end": "2026-12-16",
+     "cagr": 0.05341,
+     "vol": 0.16708,
+     "sharpe": 0.290916,
+     "max_drawdown": -0.421116,
+     "exposure": 1.0,
+     "turnover_per_year": 0.0
+    }
+   },
+   "vs_buy_and_hold": {
+    "logit": {
+     "diff": -0.095522,
+     "ci_low": -0.333259,
+     "ci_high": 0.137543,
+     "p_value_a_not_better": 0.7865
+    },
+    "xgb": {
+     "diff": -0.068769,
+     "ci_low": -0.309693,
+     "ci_high": 0.157529,
+     "p_value_a_not_better": 0.722
+    },
+    "ensemble": {
+     "diff": -0.1091,
+     "ci_low": -0.327322,
+     "ci_high": 0.103589,
+     "p_value_a_not_better": 0.8465
+    }
+   },
+   "vs_round1_auc": {
+    "logit": {
+     "diff": 0.00595,
+     "ci_low": -0.019071,
+     "ci_high": 0.032789,
+     "n": 3637,
+     "start": "2012-06-15"
+    },
+    "xgb": {
+     "diff": -0.003261,
+     "ci_low": -0.026658,
+     "ci_high": 0.018726,
+     "n": 3637,
+     "start": "2012-06-15"
+    },
+    "ensemble": {
+     "diff": 0.002354,
+     "ci_low": -0.020344,
+     "ci_high": 0.02456,
+     "n": 3637,
+     "start": "2012-06-15"
+    }
+   }
+  },
+  "D7 CFTC positioning": {
+   "forecasts": {
+    "logit": {
+     "auc": 0.483311,
+     "auc_ci": [
+      0.446072,
+      0.529605
+     ],
+     "log_loss_skill": -0.006355,
+     "ic": -0.028496,
+     "n": 4008.0,
+     "base_rate": 0.529441
+    },
+    "xgb": {
+     "auc": 0.48488,
+     "auc_ci": [
+      0.442668,
+      0.532014
+     ],
+     "log_loss_skill": -0.007779,
+     "ic": -0.016683,
+     "n": 4008.0,
+     "base_rate": 0.529441
+    },
+    "ensemble": {
+     "auc": 0.484504,
+     "auc_ci": [
+      0.443401,
+      0.531274
+     ],
+     "log_loss_skill": -0.005775,
+     "ic": -0.020404,
+     "n": 4008.0,
+     "base_rate": 0.529441
+    }
+   },
+   "performance": {
+    "logit": {
+     "start": "2010-12-28",
+     "end": "2026-12-16",
+     "cagr": 0.046803,
+     "vol": 0.152009,
+     "sharpe": 0.272641,
+     "max_drawdown": -0.456676,
+     "exposure": 0.80234,
+     "turnover_per_year": 11.103809
+    },
+    "xgb": {
+     "start": "2010-12-28",
+     "end": "2026-12-16",
+     "cagr": 0.021883,
+     "vol": 0.155051,
+     "sharpe": 0.115043,
+     "max_drawdown": -0.548213,
+     "exposure": 0.765995,
+     "turnover_per_year": 10.225541
+    },
+    "ensemble": {
+     "start": "2010-12-28",
+     "end": "2026-12-16",
+     "cagr": 0.050116,
+     "vol": 0.152924,
+     "sharpe": 0.292588,
+     "max_drawdown": -0.436931,
+     "exposure": 0.787652,
+     "turnover_per_year": 8.218073
+    },
+    "buy_and_hold": {
+     "start": "2010-12-28",
+     "end": "2026-12-16",
+     "cagr": 0.05868,
+     "vol": 0.169929,
+     "sharpe": 0.327446,
+     "max_drawdown": -0.45555,
+     "exposure": 1.0,
+     "turnover_per_year": 0.0
+    }
+   },
+   "vs_buy_and_hold": {
+    "logit": {
+     "diff": -0.054805,
+     "ci_low": -0.258032,
+     "ci_high": 0.125183,
+     "p_value_a_not_better": 0.7205
+    },
+    "xgb": {
+     "diff": -0.212403,
+     "ci_low": -0.414353,
+     "ci_high": -0.024907,
+     "p_value_a_not_better": 0.9855
+    },
+    "ensemble": {
+     "diff": -0.034859,
+     "ci_low": -0.250618,
+     "ci_high": 0.172147,
+     "p_value_a_not_better": 0.645
+    }
+   },
+   "vs_round1_auc": {
+    "logit": {
+     "diff": 0.009543,
+     "ci_low": -0.004044,
+     "ci_high": 0.023328,
+     "n": 4008,
+     "start": "2010-12-27"
+    },
+    "xgb": {
+     "diff": 0.015658,
+     "ci_low": -0.010087,
+     "ci_high": 0.041148,
+     "n": 4008,
+     "start": "2010-12-27"
+    },
+    "ensemble": {
+     "diff": 0.016924,
+     "ci_low": -0.001782,
+     "ci_high": 0.035068,
+     "n": 4008,
+     "start": "2010-12-27"
+    }
+   }
+  },
+  "D6 relative value: gold against silver": {
+   "forecasts": {
+    "logit": {
+     "auc": 0.491139,
+     "auc_ci": [
+      0.44179,
+      0.544745
+     ],
+     "log_loss_skill": -0.007374,
+     "ic": -0.002641,
+     "n": 4504,
+     "base_rate": 0.532194
+    },
+    "xgb": {
+     "auc": 0.509673,
+     "auc_ci": [
+      0.459337,
+      0.560943
+     ],
+     "log_loss_skill": -0.01095,
+     "ic": 0.020665,
+     "n": 4504,
+     "base_rate": 0.532194
+    },
+    "ensemble": {
+     "auc": 0.50722,
+     "auc_ci": [
+      0.45815,
+      0.558875
+     ],
+     "log_loss_skill": -0.006513,
+     "ic": 0.01942,
+     "n": 4504,
+     "base_rate": 0.532194
+    }
+   }
+  }
+ },
+ "trend_filter": {
+  "filtered": {
+   "start": "2008-12-05",
+   "end": "2026-12-16",
+   "cagr": 0.071976,
+   "vol": 0.106841,
+   "sharpe": 0.571211,
+   "max_drawdown": -0.309064,
+   "exposure": 0.533746,
+   "turnover_per_year": 9.857469
+  },
+  "trend + vol target": {
+   "start": "2008-12-05",
+   "end": "2026-12-16",
+   "cagr": 0.075672,
+   "vol": 0.112684,
+   "sharpe": 0.577831,
+   "max_drawdown": -0.290442,
+   "exposure": 0.570195,
+   "turnover_per_year": 9.406008
+  },
+  "gain": {
+   "diff": -0.00662,
+   "ci_low": -0.090018,
+   "ci_high": 0.084377,
+   "p_value_a_not_better": 0.54
+  }
+ },
+ "execution": {
+  "buy_and_hold": {
+   "close": {
+    "start": "2008-12-05",
+    "end": "2026-12-16",
+    "cagr": 0.086336,
+    "vol": 0.172595,
+    "sharpe": 0.484111,
+    "max_drawdown": -0.45555,
+    "exposure": 1.0,
+    "turnover_per_year": 0.0
+   },
+   "next_open": {
+    "start": "2008-12-05",
+    "end": "2026-12-16",
+    "cagr": 0.086336,
+    "vol": 0.172595,
+    "sharpe": 0.484111,
+    "max_drawdown": -0.45555,
+    "exposure": 1.0,
+    "turnover_per_year": 0.0
+   },
+   "diff": {
+    "diff": -0.0,
+    "ci_low": -0.0,
+    "ci_high": 0.0,
+    "p_value_a_not_better": 0.6685
+   }
+  },
+  "trend_200d": {
+   "close": {
+    "start": "2008-12-05",
+    "end": "2026-12-16",
+    "cagr": 0.073784,
+    "vol": 0.140362,
+    "sharpe": 0.476453,
+    "max_drawdown": -0.340678,
+    "exposure": 0.644983,
+    "turnover_per_year": 8.001764
+   },
+   "next_open": {
+    "start": "2008-12-05",
+    "end": "2026-12-16",
+    "cagr": 0.072568,
+    "vol": 0.140428,
+    "sharpe": 0.468242,
+    "max_drawdown": -0.334409,
+    "exposure": 0.644983,
+    "turnover_per_year": 8.001764
+   },
+   "diff": {
+    "diff": -0.008211,
+    "ci_low": -0.083639,
+    "ci_high": 0.063053,
+    "p_value_a_not_better": 0.555
+   }
+  },
+  "trend_200d + vol target": {
+   "close": {
+    "start": "2008-12-05",
+    "end": "2026-12-16",
+    "cagr": 0.075672,
+    "vol": 0.112684,
+    "sharpe": 0.577831,
+    "max_drawdown": -0.290442,
+    "exposure": 0.570195,
+    "turnover_per_year": 9.406008
+   },
+   "next_open": {
+    "start": "2008-12-05",
+    "end": "2026-12-16",
+    "cagr": 0.07667,
+    "vol": 0.112862,
+    "sharpe": 0.585334,
+    "max_drawdown": -0.276866,
+    "exposure": 0.570195,
+    "turnover_per_year": 9.406008
+   },
+   "diff": {
+    "diff": 0.007503,
+    "ci_low": -0.065349,
+    "ci_high": 0.08403,
+    "p_value_a_not_better": 0.393
+   }
+  },
+  "ensemble": {
+   "close": {
+    "start": "2008-12-05",
+    "end": "2026-12-16",
+    "cagr": 0.075762,
+    "vol": 0.16373,
+    "sharpe": 0.44144,
+    "max_drawdown": -0.430624,
+    "exposure": 0.861521,
+    "turnover_per_year": 6.390298
+   },
+   "next_open": {
+    "start": "2008-12-05",
+    "end": "2026-12-16",
+    "cagr": 0.078981,
+    "vol": 0.163489,
+    "sharpe": 0.460135,
+    "max_drawdown": -0.456161,
+    "exposure": 0.861521,
+    "turnover_per_year": 6.390298
+   },
+   "diff": {
+    "diff": 0.018695,
+    "ci_low": -0.037695,
+    "ci_high": 0.069733,
+    "p_value_a_not_better": 0.229
+   }
+  }
+ },
+ "trials": {
+  "n": 50,
+  "best_round2": "E1 trend_200d + vol target at next open",
+  "best_sharpe": 0.585334,
+  "deflated_sharpe": 0.917
+ }
+}
