@@ -14,3 +14,9 @@ ipykernel
 nbformat
 nbconvert
 pytest
+
+# Optional: round-3 experiments (reports/round3/). The core pipeline does not need these.
+hmmlearn>=0.3       # scripts/r3_hmm.py
+lightgbm>=4.0       # scripts/r3_gbm.py
+catboost>=1.2       # scripts/r3_gbm.py
+torch>=2.0          # scripts/r3_nn.py (the CPU-only build is enough)

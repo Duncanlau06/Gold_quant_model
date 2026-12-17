@@ -275,7 +275,8 @@ def asof_align(values: pd.Series, available, calendar: pd.DatetimeIndex) -> pd.S
     tbl = tbl.sort_values(["available", "ref"])
     tbl = tbl[tbl["ref"] >= tbl["ref"].cummax()]
     tbl = tbl.drop_duplicates("available", keep="last")
-    cal = pd.DataFrame({"date": pd.DatetimeIndex(calendar)})
+    cal = pd.DataFrame({"date": pd.DatetimeIndex(calendar).as_unit("ns")})
+    tbl["available"] = tbl["available"].dt.as_unit("ns")  # fresh downloads and caches can differ in precision
     out = pd.merge_asof(cal, tbl[["available", "value"]], left_on="date", right_on="available", direction="backward")
     return pd.Series(out["value"].to_numpy(), index=pd.DatetimeIndex(calendar), name=values.name)
 
