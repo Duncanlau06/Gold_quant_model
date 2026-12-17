@@ -21,6 +21,16 @@ def signal_from_probs(p: pd.Series, threshold: float | pd.Series = 0.5) -> pd.Se
     return sig.where(p.notna())
 
 
+def rebalance(signal: pd.Series, every: int = 1) -> pd.Series:
+    """Act on the signal only every ``every`` days (from its first value) and hold the
+    position in between: monthly rebalancing with ``every=21``."""
+    if every <= 1:
+        return signal
+    valid = signal.dropna()
+    keep = valid.iloc[::every]
+    return keep.reindex(signal.index).ffill().where(signal.index >= valid.index[0])
+
+
 def run_backtest(
     signal: pd.Series,
     asset_ret: pd.Series,
@@ -41,6 +51,36 @@ def run_backtest(
     turnover = pos.diff().abs()
     turnover.iloc[0] = abs(pos.iloc[0])  # entering the first position costs too
     ret = pos * r + (1 - pos) * cash - turnover * cost_bps / 1e4
+    return pd.DataFrame(
+        {"position": pos, "turnover": turnover, "ret": ret, "excess": ret - cash, "asset_ret": r, "rf": cash}
+    )
+
+
+def run_backtest_open(
+    signal: pd.Series,
+    open_: pd.Series,
+    close: pd.Series,
+    rf: pd.Series,
+    cost_bps: float = 2.0,
+) -> pd.DataFrame:
+    """Like ``run_backtest``, but a signal formed at the close of day t is traded at the
+    *open* of day t + 1. Day t's return splits into the overnight gap (close t-1 to
+    open t), earned by the position held before the open, and the session (open t to
+    close t), earned by the position taken at the open."""
+    idx = close.index
+    pos = signal.reindex(idx).shift(1)  # position held from the open of each day
+    first = pos.first_valid_index()
+    if first is None:
+        raise ValueError("signal has no overlap with the price series")
+    pos = pos.loc[first:].ffill().fillna(0.0)
+    prev = pos.shift(1).fillna(0.0)  # position held over the overnight gap
+    o, c = open_.reindex(idx).loc[first:], close.loc[first:]
+    overnight = (o / c.shift(1).reindex(o.index) - 1).fillna(0.0)
+    session = (c / o - 1).fillna(0.0)
+    cash = rf.reindex(idx).loc[first:].fillna(0.0)
+    turnover = (pos - prev).abs()
+    ret = (1 + prev * overnight) * (1 + pos * session) - 1 + (1 - pos) * cash - turnover * cost_bps / 1e4
+    r = close.pct_change().loc[first:].fillna(0.0)
     return pd.DataFrame(
         {"position": pos, "turnover": turnover, "ret": ret, "excess": ret - cash, "asset_ret": r, "rf": cash}
     )

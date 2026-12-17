@@ -184,3 +184,25 @@ def auc_by_year_figure(yearly: pd.DataFrame, path: Path | None = None, model: st
     ax.set_title(f"No year-to-year consistency: {model} AUC by calendar year (0.50 = coin flip)")
     ax.grid(axis="x", visible=False)
     return _finish(fig, path)
+
+
+def relative_loss_figure(rel: pd.DataFrame, path: Path | None = None) -> "plt.Figure | None":
+    """Yearly forecast loss of each column relative to the EWMA baseline (negative = better)."""
+    fig, ax = plt.subplots(figsize=(10, 4.2))
+    colors = dict(zip(rel.columns, SERIES))
+    years = rel.index.astype(int)
+    for c in rel.columns:
+        ax.plot(years, rel[c], color=colors[c], marker="o", markersize=6, markeredgecolor="#ffffff",
+                markeredgewidth=1.5, label=c)
+    # name the baseline over the latest three years whose lines all stay below it
+    ax.axhline(0.0, color=INK2, linewidth=1.5, linestyle=(0, (6, 4)), zorder=1)
+    clear = (rel.max(axis=1) < 0).astype(int).rolling(3).sum().shift(-2) == 3
+    x0 = int(clear[clear].index[-1]) if clear.any() else int(years[0])
+    ax.annotate("EWMA baseline 0%", (x0, 0.0), xytext=(4, 4), textcoords="offset points",
+                va="bottom", ha="left", color=INK2, fontsize=9.5)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:+.0%}"))
+    ax.set_ylabel("QLIKE loss relative to EWMA")
+    ax.set_xticks(years, [str(y) if y % 2 == 0 else "" for y in years])
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncols=len(rel.columns), borderaxespad=0.3)
+    ax.set_title("Volatility forecast error by year, next 21 trading days (lower is better)", pad=28)
+    return _finish(fig, path)

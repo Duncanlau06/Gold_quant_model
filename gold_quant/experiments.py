@@ -15,9 +15,7 @@ from dataclasses import dataclass, field
 
 ROUND1_TRIALS = 28  # strategy configurations evaluated in round 1 (reports/results.json)
 
-# Data from this date on is never used for research. It is kept for a single,
-# final evaluation of whatever model is chosen (see data.build_dataset).
-HOLDOUT_START = "2027-01-01"
+from .config import HOLDOUT_START  # noqa: F401  (data from here on is never used for research)
 
 
 @dataclass(frozen=True)

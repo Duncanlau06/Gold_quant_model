@@ -1,0 +1,48 @@
+round,trial,sharpe
+1,horizon 5 days / logit,0.486709
+1,horizon 5 days / xgb,0.444209
+1,horizon 5 days / ensemble,0.452895
+1,horizon 21 days / logit,0.404736
+1,horizon 21 days / xgb,0.530299
+1,horizon 21 days / ensemble,0.507706
+1,rolling 5-year window / logit,0.361558
+1,rolling 5-year window / xgb,0.310312
+1,rolling 5-year window / ensemble,0.285294
+1,no extra cross-asset lag / logit,0.542468
+1,no extra cross-asset lag / xgb,0.38347
+1,no extra cross-asset lag / ensemble,0.416278
+1,trade one day later / logit,0.508175
+1,trade one day later / xgb,0.408912
+1,trade one day later / ensemble,0.459318
+1,costs 5 bp / logit,0.485069
+1,costs 5 bp / xgb,0.376346
+1,costs 5 bp / ensemble,0.429706
+1,costs 10 bp / logit,0.464013
+1,costs 10 bp / xgb,0.348287
+1,costs 10 bp / ensemble,0.410132
+1,long only above training base rate / logit,0.165091
+1,long only above training base rate / xgb,0.439676
+1,long only above training base rate / ensemble,0.305698
+1,main / logit,0.497689
+1,main / xgb,0.393172
+1,main / ensemble,0.44144
+1,ensemble + vol target,0.498415
+2,V3 buy_and_hold + HAR + GVZ target,0.34539689430802434
+2,V3 trend_200d + HAR + GVZ target,0.384327114998386
+2,"D1 monthly, 21-day horizon / logit",0.3253603002882674
+2,"D1 monthly, 21-day horizon / xgb",0.5040887057305686
+2,"D1 monthly, 21-day horizon / ensemble",0.419079287215493
+2,"D2 monthly, 63-day horizon / logit",0.2838473428192965
+2,"D2 monthly, 63-day horizon / xgb",0.35984513485726266
+2,"D2 monthly, 63-day horizon / ensemble",0.2941867207099492
+2,D3 recency-weighted training / logit,0.34518550172677337
+2,D3 recency-weighted training / xgb,0.19990528864242477
+2,D3 recency-weighted training / ensemble,0.22978609077777934
+2,D4 implied-volatility features / logit,0.19539412057613512
+2,D4 implied-volatility features / xgb,0.22214734925930538
+2,D4 implied-volatility features / ensemble,0.18181592953815232
+2,"D5 trend + vol target, filtered",0.5712105572143017
+2,E1 buy_and_hold at next open,0.48411073276354033
+2,E1 trend_200d at next open,0.4682421819888232
+2,E1 trend_200d + vol target at next open,0.5853339600658646
+2,E1 ensemble at next open,0.4601352146809585

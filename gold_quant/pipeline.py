@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from .backtest import buy_and_hold, performance, run_backtest, signal_from_probs, trend_signal
+from .backtest import buy_and_hold, performance, rebalance, run_backtest, signal_from_probs, trend_signal
 from .config import Config
 from .data import Dataset
 from .evaluation import classification_report
@@ -42,8 +42,11 @@ def walk_forward_predict(
     seed: int = 42,
     n_jobs: int = 1,
     model_params: dict | None = None,
+    sample_halflife: int | None = None,
 ):
-    """``model_params`` maps a model name to overrides passed to ``make_model``."""
+    """``model_params`` maps a model name to overrides passed to ``make_model``.
+    ``sample_halflife`` (trading days) down-weights older training samples; weights are
+    normalised to average 1 so the regularisation strength keeps its meaning."""
     model_params = model_params or {}
     folds = purged_walk_forward(len(X), horizon, min_train, refit_every, max_train, embargo)
     probs = {m: np.full(len(X), np.nan) for m in models}
@@ -57,10 +60,12 @@ def walk_forward_predict(
         if ytr.nunique() < 2:
             continue
         Xte = X.iloc[fold.test]
-        base[fold.test] = ytr.mean()
+        w = recency_weights(fold.train[ok], sample_halflife)
+        base[fold.test] = ytr.mean() if w is None else np.average(ytr, weights=w)
         for m in models:
             model = make_model(m, seed=seed, n_jobs=n_jobs, **model_params.get(m, {}))
-            model.fit(Xtr, ytr)
+            fit_kw = {} if w is None else ({"clf__sample_weight": w} if m == "logit" else {"sample_weight": w})
+            model.fit(Xtr, ytr, **fit_kw)
             probs[m][fold.test] = model.predict_proba(Xte)[:, 1]
             imps[m][X.index[fold.refit]] = feature_importance(m, model, cols)
     probs = pd.DataFrame(probs, index=X.index)
@@ -70,10 +75,32 @@ def walk_forward_predict(
     return probs, pd.Series(base, index=X.index, name="base_rate"), importances, folds
 
 
-def run_experiment(ds: Dataset, cfg: Config = Config(), model_params: dict | None = None) -> ExperimentResult:
+def recency_weights(positions: np.ndarray, halflife: int | None) -> np.ndarray | None:
+    """Exponential decay by distance from the newest training sample, mean 1."""
+    if halflife is None:
+        return None
+    w = 0.5 ** ((positions.max() - positions) / halflife)
+    return w / w.mean()
+
+
+def run_experiment(
+    ds: Dataset,
+    cfg: Config = Config(),
+    model_params: dict | None = None,
+    extra_features: pd.DataFrame | None = None,
+    labels: pd.DataFrame | None = None,
+) -> ExperimentResult:
+    """``extra_features`` are added to the standard set, and the sample starts once they
+    all exist; ``labels`` (columns label, fwd_ret, fwd_excess) replace the default
+    "GLD beats cash" target."""
     feats = make_features(ds, cross_asset_lag=cfg.cross_asset_lag)
-    labels = make_labels(ds.gld, ds.rf, cfg.horizon)
-    X, lab, dropped = modelling_frame(feats, labels)
+    if labels is None:
+        labels = make_labels(ds.gld, ds.rf, cfg.horizon)
+    if extra_features is not None:
+        feats = pd.concat([feats, extra_features.reindex(feats.index)], axis=1)
+        X, lab, dropped = modelling_frame(feats, labels, max_start_delay=10**6)
+    else:
+        X, lab, dropped = modelling_frame(feats, labels)
     if dropped:
         log.warning("Dropped features that start too late: %s", dropped)
     probs, base, imps, folds = walk_forward_predict(
@@ -88,6 +115,7 @@ def run_experiment(ds: Dataset, cfg: Config = Config(), model_params: dict | Non
         seed=cfg.seed,
         n_jobs=cfg.n_jobs,
         model_params=model_params,
+        sample_halflife=cfg.sample_halflife,
     )
     return ExperimentResult(cfg, X, lab, probs, base, imps, folds, dropped)
 
@@ -112,7 +140,7 @@ def evaluate(
     forecasts, backtests = {}, {}
     for m in oos.columns:
         forecasts[m] = classification_report(oos[m], res.labels["label"], res.labels["fwd_excess"], res.base_rate)
-        sig = signal_from_probs(oos[m], thr)
+        sig = rebalance(signal_from_probs(oos[m], thr), cfg.rebalance_every)
         backtests[m] = run_backtest(sig, asset_ret, ds.rf, cost, lag)
 
     start = min(bt.index[0] for bt in backtests.values())

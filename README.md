@@ -26,10 +26,13 @@ walk-forward without look-ahead, backtested with realistic execution.
 | `gold_quant/backtest.py` | Next-day execution, transaction costs, cash yield, volatility targeting, statistics |
 | `gold_quant/evaluation.py` | Forecast skill, block-bootstrap confidence intervals, deflated Sharpe ratio, timing test |
 | `gold_quant/pipeline.py` | End-to-end experiment |
+| `gold_quant/risk.py` | Volatility forecasts (EWMA, HAR, HAR + GVZ), QLIKE loss, Diebold-Mariano test |
+| `gold_quant/experiments.py` | Round-2 experiments, pre-registered with their success criteria |
 | `gold_quant/legacy.py` | Faithful port of `assets.ipynb`, with switches that remove one flaw at a time |
 | `gold_quant/plots.py` | Charts used by the notebook and the report |
 | `gold_quant/synthetic.py` | Synthetic data for tests and offline runs |
 | `scripts/run_analysis.py` | Reproduces every number and figure in ANALYSIS.md |
+| `scripts/run_round2.py` | Runs the round-2 experiments (ANALYSIS.md section 7) |
 | `scripts/calibrate_regularisation.py` | Chooses regularisation strength on synthetic data only |
 | `tests/` | Look-ahead, alignment, purging, timing and cost tests |
 | `reports/` | Generated summary tables, results JSON and figures |
@@ -73,6 +76,15 @@ Re-download fresh data:
 ```bash
 python scripts/run_analysis.py --refresh --force
 ```
+
+Run the round-2 experiments (after `run_analysis.py`, whose caches they reuse):
+
+```bash
+python scripts/run_round2.py
+```
+
+Data from 2027 onward is held out by default (`HOLDOUT_START` in
+`gold_quant/config.py`), so that a final model can be tested on it once.
 
 Then open `gold_model_v2.ipynb` to explore the model interactively.
 

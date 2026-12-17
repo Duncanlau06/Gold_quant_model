@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from .config import FRED_DAILY, FRED_MACRO, YAHOO_TICKERS
+from .config import FRED_DAILY, FRED_MACRO, HOLDOUT_START, YAHOO_TICKERS
 
 log = logging.getLogger(__name__)
 
@@ -98,6 +98,20 @@ def download_yahoo(symbol: str, start: str, end: str | None = None) -> pd.Series
     except Exception as exc:  # pragma: no cover - network dependent
         log.warning("yfinance failed for %s (%s); trying the chart API directly", symbol, exc)
     return _yahoo_chart(symbol, start, end)
+
+
+def download_yahoo_ohlc(symbol: str, start: str, end: str | None = None) -> pd.DataFrame:  # pragma: no cover
+    """Daily adjusted open, high, low and close of one Yahoo symbol."""
+    import yfinance as yf
+
+    df = yf.download(symbol, start=start, end=end, auto_adjust=True, progress=False, threads=False)
+    if df is None or not len(df):
+        raise RuntimeError(f"no OHLC data for {symbol}")
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    df = df[["Open", "High", "Low", "Close"]].astype("float64")
+    df.index = _naive_dates(df.index)
+    return df[~df.index.duplicated(keep="last")].dropna()
 
 
 def _yahoo_chart(symbol: str, start: str, end: str | None) -> pd.Series:  # pragma: no cover
@@ -184,6 +198,20 @@ def load_yahoo(
             _write_series(s, path)
         out[name] = s
     df = pd.DataFrame(out).sort_index()
+    df = df.loc[pd.Timestamp(start):]
+    return df.loc[: pd.Timestamp(end)] if end else df
+
+
+def load_yahoo_ohlc(
+    symbol: str, start: str, end: str | None = None, cache_dir: Path = DEFAULT_CACHE, refresh: bool = False
+) -> pd.DataFrame:
+    path = Path(cache_dir) / f"yahoo_ohlc_{_safe(symbol)}.csv"
+    if path.exists() and not refresh:
+        df = pd.read_csv(path, parse_dates=["date"], index_col="date")
+    else:
+        df = download_yahoo_ohlc(symbol, start, end)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(path, index_label="date")
     df = df.loc[pd.Timestamp(start):]
     return df.loc[: pd.Timestamp(end)] if end else df
 
@@ -280,6 +308,7 @@ class Dataset:
     fred: pd.DataFrame  # FRED daily series, usable from their availability date
     macro: pd.DataFrame  # macro features placed on their release dates
     info: dict = field(default_factory=dict)
+    gld_ohlc: pd.DataFrame | None = None  # adjusted open/high/low/close on the calendar
 
 
 def assemble_dataset(
@@ -327,6 +356,7 @@ def build_dataset(
     cache_dir: Path = DEFAULT_CACHE,
     refresh: bool = False,
     fred_api_key: str | None = None,
+    include_holdout: bool = False,
 ) -> Dataset:
     """Download (or read from cache) everything and align it point-in-time.
 
@@ -335,6 +365,7 @@ def build_dataset(
     """
     if fred_api_key is None:
         fred_api_key = os.getenv("FRED_API_KEY") or None
+    end = research_end(end, include_holdout)
     yahoo = load_yahoo(start, end, cache_dir=cache_dir, refresh=refresh)
     if "GLD" not in yahoo:
         raise RuntimeError("GLD prices could not be loaded; check network access to Yahoo Finance")
@@ -369,4 +400,19 @@ def build_dataset(
             log.warning("Skipping macro %s: %s", sid, exc)
 
     info = {"yahoo": list(yahoo.columns), "fred_daily": list(fred_daily), "macro_mode": mode}
-    return assemble_dataset(yahoo, fred_daily, macro_raw, info)
+    ds = assemble_dataset(yahoo, fred_daily, macro_raw, info)
+    try:
+        ohlc = load_yahoo_ohlc(YAHOO_TICKERS["GLD"], start, end, cache_dir, refresh)
+        ds.gld_ohlc = ohlc.reindex(ds.calendar)
+    except Exception as exc:  # pragma: no cover - network dependent
+        log.warning("GLD open/high/low unavailable (%s); range-based volatility disabled", exc)
+    return ds
+
+
+def research_end(end: str | None, include_holdout: bool = False) -> str | None:
+    """Last date research may use: the day before HOLDOUT_START unless the holdout is
+    explicitly requested (once, for the final evaluation)."""
+    if include_holdout:
+        return end
+    cap = (pd.Timestamp(HOLDOUT_START) - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    return cap if end is None or pd.Timestamp(end) > pd.Timestamp(cap) else end
