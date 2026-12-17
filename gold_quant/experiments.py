@@ -116,4 +116,25 @@ EXECUTION = [
     ),
 ]
 
-ALL = VOLATILITY + DIRECTION + EXECUTION
+# Added after the rest of round 2 had run, once the CFTC's data host became reachable,
+# and committed before this experiment was run. It is a new trial and counts as one.
+POSITIONING = [
+    Experiment(
+        "D7 CFTC positioning",
+        "gold-specific information (Commitments of Traders)",
+        "Weekly COMEX gold positioning adds information about gold's direction: crowding "
+        "(managed-money net long relative to open interest, as a z-score against its "
+        "trailing 3 years), its 4-week change, and producer/merchant hedging pressure "
+        "(their net position relative to open interest, z-scored the same way). Each "
+        "Tuesday report is used only from the following Tuesday's close, a week after "
+        "the reference date and after the Friday publication; reports delayed by the "
+        "2013, 2018-19 and 2025 government shutdowns are used only from a conservative "
+        "date after the backlog was cleared.",
+        "Ensemble AUC above the round-1 main model's on the same days (paired block "
+        "bootstrap), and Sharpe above buy and hold.",
+        {"horizon": 10, "features": ["cot_mm_net_z", "cot_mm_net_chg4", "cot_pm_net_z"],
+         "lag_days": 7, "z_window_weeks": 156},
+    ),
+]
+
+ALL = VOLATILITY + DIRECTION + EXECUTION + POSITIONING
