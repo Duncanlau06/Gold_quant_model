@@ -41,6 +41,9 @@ round,trial,sharpe
 2,D4 implied-volatility features / logit,0.19539412057613512
 2,D4 implied-volatility features / xgb,0.22214734925930538
 2,D4 implied-volatility features / ensemble,0.18181592953815232
+2,D7 CFTC positioning / logit,0.2726411355110825
+2,D7 CFTC positioning / xgb,0.11504338178997134
+2,D7 CFTC positioning / ensemble,0.2925876899695643
 2,"D5 trend + vol target, filtered",0.5712105572143017
 2,E1 buy_and_hold at next open,0.48411073276354033
 2,E1 trend_200d at next open,0.4682421819888232

@@ -36,7 +36,7 @@ from gold_quant.backtest import (  # noqa: E402
     vol_target_weights,
 )
 from gold_quant.config import Config  # noqa: E402
-from gold_quant.data import build_dataset  # noqa: E402
+from gold_quant.data import build_dataset, cot_features, load_cot  # noqa: E402
 from gold_quant.evaluation import (  # noqa: E402
     block_bootstrap_auc,
     bootstrap_sharpe_diff,
@@ -173,6 +173,16 @@ def direction(ds, cfg, main) -> dict:
     s["vs_round1_auc"] = {m: paired_auc_diff(res.probs[m], main_res.probs[m], main_res.labels["label"]) for m in MODELS}
     out[d4.name] = s
     log.info("%s done", d4.name)
+
+    d7 = E.POSITIONING[0]
+    cot = cot_features(load_cot(), ds.gld.index, lag_days=d7.params["lag_days"],
+                       z_window=d7.params["z_window_weeks"])
+    res = run_experiment(ds, Config(), extra_features=cot)
+    s, ev = _direction_summary(res, ds, block=21)
+    BACKTESTS.update({f"{d7.name} / {m}": ev["backtests"][m] for m in MODELS})
+    s["vs_round1_auc"] = {m: paired_auc_diff(res.probs[m], main_res.probs[m], main_res.labels["label"]) for m in MODELS}
+    out[d7.name] = s
+    log.info("%s done", d7.name)
 
     d6 = E.DIRECTION[5]
     h = d6.params["horizon"]

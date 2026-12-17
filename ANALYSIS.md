@@ -50,12 +50,13 @@ criterion before it ran.
 - **Volatility:** a HAR model with gold implied volatility forecasts the next month's
   volatility 26% better than the round-1 EWMA (Diebold-Mariano p < 0.001), but
   using it in the volatility target does not raise the Sharpe ratio.
-- **Direction:** none of six experiments meets its criterion. These were longer
+- **Direction:** none of seven experiments meets its criterion. These were longer
   horizons with monthly trading, recency-weighted training, implied-volatility
-  features, the model as a filter on the trend position, and gold against silver.
+  features, the model as a filter on the trend position, gold against silver, and
+  CFTC positioning. Positioning came closest: +0.017 AUC, not significant.
 - **Execution:** trading at the next open instead of the close changes nothing.
-- **Trials:** across all 47 configurations of both rounds, the best one is still the
-  unfitted trend filter with a volatility target. Its deflated Sharpe ratio is 0.93.
+- **Trials:** across all 50 configurations of both rounds, the best one is still the
+  unfitted trend filter with a volatility target. Its deflated Sharpe ratio is 0.92.
 
 ## 1. What the original notebook does
 
@@ -393,8 +394,9 @@ the status after that round is noted under each.
    - Futures term structure and lease rates; the Shanghai-London premium for Chinese
      demand.
 
-   *Status: implied volatility tested (7.3, D4), no direction signal. The CFTC host
-   is blocked here; ETF and central-bank data have no free point-in-time source.*
+   *Status: implied volatility tested (7.3, D4), no direction signal. CFTC
+   positioning tested (D7): the nearest miss, +0.017 AUC, not significant. ETF and
+   central-bank data have no free point-in-time source.*
 4. **Use longer horizons and slower rebalancing.** The only hint of skill came at a
    21-day horizon. Macro and valuation signals are more plausible at one to three
    months. Test monthly rebalancing with a one- to three-month target; there are
@@ -422,7 +424,7 @@ the status after that round is noted under each.
    - Commit configuration changes to `config.py` before running them.
 
    *Status: done. 2027 onward is held out by default, round 2 was pre-registered,
-   and all 47 trials are in `reports/trials.csv` (7.5).*
+   and all 50 trials are in `reports/trials.csv` (7.5).*
 8. **Make execution realistic.** Trade at the next open or by VWAP rather than the
    same close; for futures, add roll costs and margin; for a taxable account, add
    taxes (US investors pay the collectibles rate on GLD gains).
@@ -444,7 +446,8 @@ model can be tested on it once.
 
 **Outcome:** risk forecasts can be improved significantly. That improvement does not
 make the volatility overlay better. None of the six direction ideas meets its
-pre-stated criterion.
+pre-stated criterion, and neither does CFTC positioning, which was added once its
+data host became reachable (D7, pre-registered in commit c74cbec before it ran).
 
 ### 7.1 Forecasting volatility (V1, V2)
 
@@ -499,7 +502,7 @@ calm periods, when the position is at its cap either way. A better risk model is
 still worth having for sizing and for risk limits. As a way to raise the Sharpe
 ratio, the cheap EWMA already captures nearly all of the benefit.
 
-### 7.3 Direction experiments (D1-D6)
+### 7.3 Direction experiments (D1-D7)
 
 | experiment | criterion | result | verdict |
 |---|---|---|---|
@@ -509,6 +512,7 @@ ratio, the cheap EWMA already captures nearly all of the benefit.
 | D4: GVZ level and implied minus realised volatility as features | AUC above round 1 on the same days | +0.002 [-0.020, +0.025] | fail |
 | D5: halve the trend + volatility-target position when the model is bearish | Sharpe gain | -0.007 [-0.090, +0.084] | fail |
 | D6: gold against silver, 21 days | AUC CI above 0.5 | 0.507 [0.458, 0.559] | fail |
+| D7: CFTC positioning (crowding, its change, producer hedging) | AUC above round 1 on the same days, and Sharpe above buy and hold | +0.017 [-0.002, +0.035]; Sharpe 0.29 vs 0.33 | fail |
 
 Points of interest:
 
@@ -525,6 +529,20 @@ Points of interest:
 - **Recency weighting hurt.** D3's strategy Sharpe fell to 0.23 (ensemble) against
   0.48 for buy and hold, a significant shortfall. Down-weighting history leaves
   fewer effective observations, and the model chases the latest regime.
+- **Positioning is the nearest miss.**
+  - D7 adds three features from the CFTC's weekly Commitments of Traders report for
+    COMEX gold:
+    - managed-money net long as a share of open interest, as a z-score against its
+      trailing three years;
+    - its 4-week change;
+    - producer and merchant net positioning.
+  - Each report is used from the Tuesday after its reference date, after its Friday
+    publication. Reports held up by government shutdowns wait for a conservative
+    backlog date (`data.cot_available`, with a test).
+  - All three models improve on round 1 over the same days, by 0.010 to 0.017 AUC.
+    No interval excludes zero, and the AUC itself is still below 0.5 (0.485).
+  - A larger history or a cleaner contrarian rule might make this significant, but
+    as tested it is not.
 - **Implied volatility carries no direction signal.** D4 adds GVZ relative to its
   1-year mean and the variance risk premium; neither changes the AUC. GVZ helps with
   *how much* gold will move (V2), not *which way*.
@@ -546,17 +564,15 @@ None of the conclusions depends on the execution time.
 
 ### 7.5 Every trial counted
 
-`reports/trials.csv` lists all 47 strategy configurations of both rounds: 28 from
-round 1 and 19 from round 2. The best round-2 Sharpe ratio, 0.59, is the trend +
+`reports/trials.csv` lists all 50 strategy configurations of both rounds: 28 from
+round 1 and 22 from round 2. The best round-2 Sharpe ratio, 0.59, is the trend +
 volatility target traded at the open, a configuration that was not fitted to
 anything. Its deflated Sharpe ratio (Bailey and López de Prado), the probability
-that its true Sharpe ratio exceeds zero after allowing for the 47 trials and fat
-tails, is 0.93: suggestive, below the usual 0.95 bar.
+that its true Sharpe ratio exceeds zero after allowing for the 50 trials and fat
+tails, is 0.92: suggestive, below the usual 0.95 bar.
 
 ### 7.6 What could not be done here
 
-- **CFTC positioning (Commitments of Traders).** The CFTC's data host is not
-  reachable from this environment.
 - **ALFRED first-release vintages.** These need a free `FRED_API_KEY` in `.env`.
 - **Gold ETF flows and central-bank purchases.** No free source with point-in-time
   history was reachable. World Gold Council data is also quarterly, published with

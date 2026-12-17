@@ -109,6 +109,27 @@ Best forecast: HAR + GVZ.
 | xgb | -0.003 [-0.027, +0.019] | 2012-06-15 |
 | ensemble | +0.002 [-0.020, +0.025] | 2012-06-15 |
 
+### D7 CFTC positioning
+
+| model | AUC [95% CI] | log-loss skill | IC | n |
+|---|---|---|---|---|
+| logit | 0.483 [0.446, 0.530] | -0.006 | -0.028 | 4008 |
+| xgb | 0.485 [0.443, 0.532] | -0.008 | -0.017 | 4008 |
+| ensemble | 0.485 [0.443, 0.531] | -0.006 | -0.020 | 4008 |
+
+| strategy | period | CAGR | Sharpe | max DD | exposure | Sharpe vs buy & hold [95% CI] |
+|---|---|---|---|---|---|---|
+| logit | 2010-12-28 to 2026-12-16 | 4.7% | 0.27 | -45.7% | 80% | -0.055 [-0.258, +0.125] |
+| xgb | 2010-12-28 to 2026-12-16 | 2.2% | 0.12 | -54.8% | 77% | -0.212 [-0.414, -0.025] |
+| ensemble | 2010-12-28 to 2026-12-16 | 5.0% | 0.29 | -43.7% | 79% | -0.035 [-0.251, +0.172] |
+| buy_and_hold | 2010-12-28 to 2026-12-16 | 5.9% | 0.33 | -45.6% | 100% |  |
+
+| model | AUC minus round-1 main [95% CI] | from |
+|---|---|---|
+| logit | +0.010 [-0.004, +0.023] | 2010-12-27 |
+| xgb | +0.016 [-0.010, +0.041] | 2010-12-27 |
+| ensemble | +0.017 [-0.002, +0.035] | 2010-12-27 |
+
 ### D6 relative value: gold against silver
 
 | model | AUC [95% CI] | log-loss skill | IC | n |
@@ -137,4 +158,4 @@ Sharpe gain: -0.007 [-0.090, +0.084], p (no gain) 0.54
 
 ## Trials
 
-47 strategy configurations across both rounds (reports/trials.csv). Best round-2 Sharpe: E1 trend_200d + vol target at next open (0.59); deflated Sharpe 0.93.
+50 strategy configurations across both rounds (reports/trials.csv). Best round-2 Sharpe: E1 trend_200d + vol target at next open (0.59); deflated Sharpe 0.92.

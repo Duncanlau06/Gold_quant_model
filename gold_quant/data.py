@@ -416,3 +416,81 @@ def research_end(end: str | None, include_holdout: bool = False) -> str | None:
         return end
     cap = (pd.Timestamp(HOLDOUT_START) - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     return cap if end is None or pd.Timestamp(end) > pd.Timestamp(cap) else end
+
+
+# --- CFTC Commitments of Traders ---------------------------------------------------
+
+COT_URL = "https://publicreporting.cftc.gov/resource/72hh-3qpy.json"  # disaggregated, futures only
+COT_GOLD_CODE = "088691"  # COMEX gold
+COT_COLUMNS = {
+    "open_interest_all": "oi",
+    "m_money_positions_long_all": "mm_long",
+    "m_money_positions_short_all": "mm_short",
+    "prod_merc_positions_long": "pm_long",
+    "prod_merc_positions_short": "pm_short",
+}
+# Report dates whose publication was held up by a US government shutdown, and a
+# conservative date by which the backlog had been published. Upper bounds: using a
+# report later than it appeared would be look-ahead; using it later only makes it stale.
+COT_SHUTDOWN_DELAYS = [
+    ("2013-10-01", "2013-10-29", "2013-11-29"),
+    ("2018-12-18", "2019-03-05", "2019-03-15"),
+    ("2025-09-30", "2026-01-20", "2026-01-31"),
+]
+
+
+def download_cot(code: str = COT_GOLD_CODE) -> pd.DataFrame:  # pragma: no cover - network
+    params = {
+        "$where": f"cftc_contract_market_code='{code}'",
+        "$select": ",".join(["report_date_as_yyyy_mm_dd", *COT_COLUMNS]),
+        "$order": "report_date_as_yyyy_mm_dd",
+        "$limit": 50000,
+    }
+    rows = _get(COT_URL, params).json()
+    df = pd.DataFrame(rows).rename(columns=COT_COLUMNS)
+    df.index = _naive_dates(pd.to_datetime(df.pop("report_date_as_yyyy_mm_dd")))
+    df.index.name = "date"
+    return df.astype("float64").sort_index()
+
+
+def load_cot(cache_dir: Path = DEFAULT_CACHE, refresh: bool = False) -> pd.DataFrame:
+    path = Path(cache_dir) / f"cftc_cot_{COT_GOLD_CODE}.csv"
+    if path.exists() and not refresh:
+        return pd.read_csv(path, parse_dates=["date"], index_col="date")
+    df = download_cot()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(path, index_label="date")
+    return df
+
+
+def cot_available(report_dates: pd.DatetimeIndex, lag_days: int = 7) -> pd.DatetimeIndex:
+    """First day at whose close each weekly report may be used.
+
+    Positions as of Tuesday are published on Friday afternoon; using them from the
+    following Tuesday (``lag_days`` = 7) leaves a margin for holiday delays. Reports
+    delayed by a shutdown wait until the backlog date.
+    """
+    avail = pd.Series(pd.DatetimeIndex(report_dates) + pd.Timedelta(days=lag_days), index=report_dates)
+    for first, last, cleared in COT_SHUTDOWN_DELAYS:
+        hit = (avail.index >= pd.Timestamp(first)) & (avail.index <= pd.Timestamp(last))
+        avail[hit] = avail[hit].clip(lower=pd.Timestamp(cleared))
+    return pd.DatetimeIndex(avail.to_numpy())
+
+
+def cot_features(cot: pd.DataFrame, calendar: pd.DatetimeIndex, lag_days: int = 7,
+                 z_window: int = 156) -> pd.DataFrame:
+    """Weekly positioning features on the report calendar, then aligned to ``calendar``.
+
+    The z-scores use only reports up to and including each week, so every value
+    depends on data published by its availability date.
+    """
+    mm = (cot["mm_long"] - cot["mm_short"]) / cot["oi"]
+    pm = (cot["pm_long"] - cot["pm_short"]) / cot["oi"]
+
+    def z(s: pd.Series) -> pd.Series:
+        roll = s.rolling(z_window, min_periods=z_window // 2)
+        return (s - roll.mean()) / roll.std()
+
+    weekly = {"cot_mm_net_z": z(mm), "cot_mm_net_chg4": mm.diff(4), "cot_pm_net_z": z(pm)}
+    avail = cot_available(cot.index, lag_days)
+    return pd.DataFrame({k: asof_align(v, avail, calendar) for k, v in weekly.items()})

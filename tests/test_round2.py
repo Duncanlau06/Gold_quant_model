@@ -119,3 +119,27 @@ def test_holdout_is_cut_off_by_default():
     assert research_end("2030-01-01") == "2026-12-31"
     assert research_end("2020-01-01") == "2020-01-01"
     assert research_end(None, include_holdout=True) is None
+
+
+def test_cot_features_use_only_published_reports():
+    from gold_quant.data import cot_available, cot_features
+
+    weeks = pd.date_range("2010-01-05", periods=400, freq="7D")  # Tuesdays
+    rng = np.random.default_rng(0)
+    cot = pd.DataFrame({"oi": 1000.0, "mm_long": rng.uniform(300, 600, 400), "mm_short": 200.0,
+                        "pm_long": 100.0, "pm_short": rng.uniform(200, 500, 400)}, index=weeks)
+    cal = pd.bdate_range("2010-01-01", weeks[-1] + pd.Timedelta(days=30))
+    base = cot_features(cot, cal)
+    # a report is first used a week after its reference date, never earlier
+    assert base.loc[: weeks[0] + pd.Timedelta(days=6)].isna().all().all()
+    # changing a report leaves every day before its availability unchanged
+    k = 300
+    bumped = cot.copy()
+    bumped.iloc[k, bumped.columns.get_loc("mm_long")] += 500
+    alt = cot_features(bumped, cal)
+    cut = weeks[k] + pd.Timedelta(days=7)
+    pd.testing.assert_frame_equal(base.loc[: cut - pd.Timedelta(days=1)], alt.loc[: cut - pd.Timedelta(days=1)])
+    assert not base.loc[cut].equals(alt.loc[cut])
+    # shutdown-delayed reports wait for the backlog date
+    av = cot_available(pd.DatetimeIndex(["2019-01-08", "2019-04-02"]))
+    assert av[0] == pd.Timestamp("2019-03-15") and av[1] == pd.Timestamp("2019-04-09")

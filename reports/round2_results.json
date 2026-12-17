@@ -100,6 +100,22 @@
    "hypothesis": "Trading at the next day's open instead of the signal day's close changes the results of the main strategies by less than their uncertainty.",
    "success": "Report the Sharpe change for buy and hold, trend, trend + volatility target and the round-1 ensemble.",
    "params": {}
+  },
+  {
+   "name": "D7 CFTC positioning",
+   "idea": "gold-specific information (Commitments of Traders)",
+   "hypothesis": "Weekly COMEX gold positioning adds information about gold's direction: crowding (managed-money net long relative to open interest, as a z-score against its trailing 3 years), its 4-week change, and producer/merchant hedging pressure (their net position relative to open interest, z-scored the same way). Each Tuesday report is used only from the following Tuesday's close, a week after the reference date and after the Friday publication; reports delayed by the 2013, 2018-19 and 2025 government shutdowns are used only from a conservative date after the backlog was cleared.",
+   "success": "Ensemble AUC above the round-1 main model's on the same days (paired block bootstrap), and Sharpe above buy and hold.",
+   "params": {
+    "horizon": 10,
+    "features": [
+     "cot_mm_net_z",
+     "cot_mm_net_chg4",
+     "cot_pm_net_z"
+    ],
+    "lag_days": 7,
+    "z_window_weeks": 156
+   }
   }
  ],
  "volatility": {
@@ -645,6 +661,128 @@
     }
    }
   },
+  "D7 CFTC positioning": {
+   "forecasts": {
+    "logit": {
+     "auc": 0.483311,
+     "auc_ci": [
+      0.446072,
+      0.529605
+     ],
+     "log_loss_skill": -0.006355,
+     "ic": -0.028496,
+     "n": 4008.0,
+     "base_rate": 0.529441
+    },
+    "xgb": {
+     "auc": 0.48488,
+     "auc_ci": [
+      0.442668,
+      0.532014
+     ],
+     "log_loss_skill": -0.007779,
+     "ic": -0.016683,
+     "n": 4008.0,
+     "base_rate": 0.529441
+    },
+    "ensemble": {
+     "auc": 0.484504,
+     "auc_ci": [
+      0.443401,
+      0.531274
+     ],
+     "log_loss_skill": -0.005775,
+     "ic": -0.020404,
+     "n": 4008.0,
+     "base_rate": 0.529441
+    }
+   },
+   "performance": {
+    "logit": {
+     "start": "2010-12-28",
+     "end": "2026-12-16",
+     "cagr": 0.046803,
+     "vol": 0.152009,
+     "sharpe": 0.272641,
+     "max_drawdown": -0.456676,
+     "exposure": 0.80234,
+     "turnover_per_year": 11.103809
+    },
+    "xgb": {
+     "start": "2010-12-28",
+     "end": "2026-12-16",
+     "cagr": 0.021883,
+     "vol": 0.155051,
+     "sharpe": 0.115043,
+     "max_drawdown": -0.548213,
+     "exposure": 0.765995,
+     "turnover_per_year": 10.225541
+    },
+    "ensemble": {
+     "start": "2010-12-28",
+     "end": "2026-12-16",
+     "cagr": 0.050116,
+     "vol": 0.152924,
+     "sharpe": 0.292588,
+     "max_drawdown": -0.436931,
+     "exposure": 0.787652,
+     "turnover_per_year": 8.218073
+    },
+    "buy_and_hold": {
+     "start": "2010-12-28",
+     "end": "2026-12-16",
+     "cagr": 0.05868,
+     "vol": 0.169929,
+     "sharpe": 0.327446,
+     "max_drawdown": -0.45555,
+     "exposure": 1.0,
+     "turnover_per_year": 0.0
+    }
+   },
+   "vs_buy_and_hold": {
+    "logit": {
+     "diff": -0.054805,
+     "ci_low": -0.258032,
+     "ci_high": 0.125183,
+     "p_value_a_not_better": 0.7205
+    },
+    "xgb": {
+     "diff": -0.212403,
+     "ci_low": -0.414353,
+     "ci_high": -0.024907,
+     "p_value_a_not_better": 0.9855
+    },
+    "ensemble": {
+     "diff": -0.034859,
+     "ci_low": -0.250618,
+     "ci_high": 0.172147,
+     "p_value_a_not_better": 0.645
+    }
+   },
+   "vs_round1_auc": {
+    "logit": {
+     "diff": 0.009543,
+     "ci_low": -0.004044,
+     "ci_high": 0.023328,
+     "n": 4008,
+     "start": "2010-12-27"
+    },
+    "xgb": {
+     "diff": 0.015658,
+     "ci_low": -0.010087,
+     "ci_high": 0.041148,
+     "n": 4008,
+     "start": "2010-12-27"
+    },
+    "ensemble": {
+     "diff": 0.016924,
+     "ci_low": -0.001782,
+     "ci_high": 0.035068,
+     "n": 4008,
+     "start": "2010-12-27"
+    }
+   }
+  },
   "D6 relative value: gold against silver": {
    "forecasts": {
     "logit": {
@@ -826,9 +964,9 @@
   }
  },
  "trials": {
-  "n": 47,
+  "n": 50,
   "best_round2": "E1 trend_200d + vol target at next open",
   "best_sharpe": 0.585334,
-  "deflated_sharpe": 0.92712
+  "deflated_sharpe": 0.917
  }
 }
