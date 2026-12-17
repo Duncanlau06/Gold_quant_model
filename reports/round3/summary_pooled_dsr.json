@@ -1,0 +1,106 @@
+{
+  "n_trials_total": 207,
+  "n_trials_rounds_1_2": 50,
+  "n_trials_round_3": 157,
+  "trial_sharpe_sd": 0.118201356640821,
+  "luck_hurdle_sharpe": 0.3282156377508016,
+  "assumed_days": 4500,
+  "experiments": [
+    {
+      "experiment": "r3_hmm",
+      "direction": "Regime-switching HMMs",
+      "strategies": 16,
+      "best strategy": "H4-A2 trend+VT x (1-P risky)",
+      "best Sharpe": 0.666,
+      "pooled deflated Sharpe": 0.923
+    },
+    {
+      "experiment": "r3_online",
+      "direction": "Online learning + expert weighting",
+      "strategies": 11,
+      "best strategy": "O1 sgd lr.002",
+      "best Sharpe": 0.596,
+      "pooled deflated Sharpe": 0.871
+    },
+    {
+      "experiment": "r3_dist",
+      "direction": "Quantile forecasts + sizing",
+      "strategies": 22,
+      "best strategy": "S3 trend x tail target / linqr / h21",
+      "best Sharpe": 0.565,
+      "pooled deflated Sharpe": 0.841
+    },
+    {
+      "experiment": "r3_kernel",
+      "direction": "SVM / k-NN / LDA / naive Bayes",
+      "strategies": 14,
+      "best strategy": "knn300",
+      "best Sharpe": 0.56,
+      "pooled deflated Sharpe": 0.836
+    },
+    {
+      "experiment": "r3_feat_data2",
+      "direction": "ETF flows, SKEW, VIX term structure",
+      "strategies": 9,
+      "best strategy": "G6 / logit",
+      "best Sharpe": 0.515,
+      "pooled deflated Sharpe": 0.785
+    },
+    {
+      "experiment": "r3_nn",
+      "direction": "MLP / LSTM / 1-D CNN",
+      "strategies": 6,
+      "best strategy": "cnn8",
+      "best Sharpe": 0.513,
+      "pooled deflated Sharpe": 0.783
+    },
+    {
+      "experiment": "r3_feat_data",
+      "direction": "More data sources",
+      "strategies": 18,
+      "best strategy": "G2 / logit",
+      "best Sharpe": 0.506,
+      "pooled deflated Sharpe": 0.773
+    },
+    {
+      "experiment": "r3_forest",
+      "direction": "Random forest / extra trees",
+      "strategies": 7,
+      "best strategy": "rf_leaf200",
+      "best Sharpe": 0.484,
+      "pooled deflated Sharpe": 0.745
+    },
+    {
+      "experiment": "r3_sparse",
+      "direction": "L1 / elastic net, 21-63 day horizons",
+      "strategies": 30,
+      "best strategy": "h42_l1_tranche",
+      "best Sharpe": 0.483,
+      "pooled deflated Sharpe": 0.743
+    },
+    {
+      "experiment": "r3_gbm",
+      "direction": "LightGBM / CatBoost",
+      "strategies": 8,
+      "best strategy": "lgb_mono",
+      "best Sharpe": 0.475,
+      "pooled deflated Sharpe": 0.732
+    },
+    {
+      "experiment": "r3_meta",
+      "direction": "Meta-labelling the 200-day trend",
+      "strategies": 7,
+      "best strategy": "ensemble S",
+      "best Sharpe": 0.472,
+      "pooled deflated Sharpe": 0.728
+    },
+    {
+      "experiment": "r3_feat",
+      "direction": "New cross-asset features",
+      "strategies": 9,
+      "best strategy": "B / logit",
+      "best Sharpe": 0.31,
+      "pooled deflated Sharpe": 0.469
+    }
+  ]
+}
