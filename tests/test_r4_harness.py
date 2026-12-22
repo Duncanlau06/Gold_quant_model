@@ -102,11 +102,33 @@ def test_panel_skill_test():
         return pd.DataFrame({a: np.tanh(np.log(p.series(a)).diff(63) / (np.log(p.series(a)).diff().std() * 8)) for a in p.assets})
 
     strong = synthetic_panel(10, seed=1, momentum=0.08)
-    r = H.evaluate_panel(scores(strong), strong, 21, end="2014-12-31")
+    r = H.evaluate_panel(scores(strong), strong, 21, end="2014-12-31", synthetic=True)
     assert r["ic_ci"][0] > 0 and r["timing_sharpe"] > 0.5 and r["n_assets"] == 9  # GOLD is excluded
     none = synthetic_panel(10, seed=2, momentum=0.0)
-    r0 = H.evaluate_panel(scores(none), none, 21, end="2014-12-31")
+    r0 = H.evaluate_panel(scores(none), none, 21, end="2014-12-31", synthetic=True)
     assert r0["ic_ci"][0] < 0.0 < r0["ic_ci"][1] + 0.06
+
+
+def test_the_panel_test_period_is_guarded(tmp_path):
+    p = synthetic_panel(5, seed=3, end="2012-12-31")
+    s = pd.DataFrame({a: np.log(p.series(a)).diff(63) for a in p.assets})
+    H.evaluate_panel(s, p, 21, start="2000-01-03", end="2008-11-28", reports=tmp_path)  # development: free
+    assert not (tmp_path / "panel_ledger.csv").exists()
+    with pytest.raises(PermissionError):
+        H.evaluate_panel(s, p, 21, end="2012-12-31", reports=tmp_path)
+    H.register("me", "x", 21, {}, "h", "s", reports=tmp_path)
+    H.evaluate_panel(s, p, 21, end="2012-12-31", agent="me", name="x", reports=tmp_path)
+    log = pd.read_csv(tmp_path / "panel_ledger.csv")
+    assert len(log) == 1 and log["n_assets"].iloc[0] == 4 and log["ic_lo"].iloc[0] <= log["mean_ic"].iloc[0]
+
+
+def test_sizing_with_another_volatility_forecast(market):
+    s = _score(market, 0.0)
+    base = H.score_metrics(s, 10, market, end="2020-12-31", rotations=0)
+    same = H.score_metrics(s, 10, market, end="2020-12-31", rotations=0, vol=H.sizing_vol(market.close))
+    high = H.score_metrics(s, 10, market, end="2020-12-31", rotations=0, vol=H.sizing_vol(market.close) * 2)
+    assert same["performance"]["model"] == base["performance"]["model"]
+    assert high["performance"]["model"]["exposure"] < 0.7 * base["performance"]["model"]["exposure"]
 
 
 def test_ensemble_uses_only_the_past(market):

@@ -59,6 +59,15 @@ def gold_market() -> Market:
     return Market(ds.gld.loc[:AS_OF], ds.rf.loc[:AS_OF])
 
 
+@lru_cache(maxsize=1)
+def extended_market() -> Market:
+    """Gold since August 2000 (COMEX futures before GLD): for development, with ``dev_metrics``."""
+    from .store import base_store, cash_return, gold_close
+
+    st = base_store()
+    return Market(gold_close(st), cash_return(st))
+
+
 def sizing_vol(close: pd.Series, lam: float = 0.94) -> pd.Series:
     """Annualised RiskMetrics volatility from returns up to and including each day."""
     r2 = close.pct_change().fillna(0.0) ** 2
@@ -182,15 +191,18 @@ def rotation_test(score: pd.Series, close: pd.Series, rf: pd.Series, vol: pd.Ser
 
 
 # ---------------------------------------------------------------- score metrics
-def score_metrics(score: pd.Series, horizon: int, market: Market, start=TEST_START, end=AS_OF, rotations: int = 300) -> dict:
+def score_metrics(score: pd.Series, horizon: int, market: Market, start=TEST_START, end=AS_OF, rotations: int = 300,
+                  vol: pd.Series | None = None) -> dict:
     """All metrics of a gold score between two dates. Missing days are treated as neutral
-    and counted in ``coverage``."""
+    and counted in ``coverage``. ``vol`` (annualised) replaces the standard EWMA volatility
+    in the sizing rule of the model and of the neutral strategy."""
     days = market.close.index[(market.close.index >= pd.Timestamp(start)) & (market.close.index <= pd.Timestamp(end))]
     s = score.reindex(days)
     coverage = float(s.notna().mean())
     s = s.fillna(0.0).clip(-3, 3)
     close, rf = market.close.loc[: days[-1]], market.rf.loc[: days[-1]]
-    ret, vol = close.pct_change(), sizing_vol(close)
+    ret = close.pct_change()
+    vol = sizing_vol(close) if vol is None else vol.reindex(close.index).fillna(sizing_vol(close))
 
     out = {"start": str(days[0].date()), "end": str(days[-1].date()), "n": len(days), "coverage": coverage, "horizon": horizon}
     for h in sorted({horizon, 10, 21}):
@@ -279,7 +291,7 @@ def register(agent: str, name: str, horizon: int, params: dict, hypothesis: str,
 
 
 def evaluate_gold(score: pd.Series, agent: str, name: str, bugfix: str | None = None, market: Market | None = None,
-                  reports: Path = REPORTS) -> dict:
+                  reports: Path = REPORTS, vol: pd.Series | None = None) -> dict:
     """Evaluate a registered score on gold's test period and record it.
 
     Evaluating the same numbers again is free. New numbers under an old name need
@@ -289,12 +301,12 @@ def evaluate_gold(score: pd.Series, agent: str, name: str, bugfix: str | None = 
     if not len(row):
         raise PermissionError(f"{agent}/{name} is not registered: call register(...) before looking at test results")
     horizon, role = int(row["horizon"].iloc[0]), row["role"].iloc[0]
-    digest = _score_hash(score)
+    digest = _score_hash(score) if vol is None else _hash(_score_hash(score) + _score_hash(vol))
     ledger = _read(reports / "ledger.csv")
     seen = ledger[(ledger["agent"] == agent) & (ledger["name"] == name)] if len(ledger) else ledger
     if len(seen) and digest not in set(seen["score_hash"]) and not bugfix:
         raise PermissionError(f"{agent}/{name} was already evaluated with other numbers; pass bugfix='what was wrong'")
-    m = score_metrics(score, horizon, market or gold_market())
+    m = score_metrics(score, horizon, market or gold_market(), vol=vol)
     if not (len(seen) and digest in set(seen["score_hash"])):
         p = m["performance"]
         ic = m[f"ic_{horizon}"]
@@ -332,8 +344,13 @@ def load_score(agent: str, name: str) -> pd.Series:
 
 # ------------------------------------------------------------------ panel skill
 def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_START, end=AS_OF, precious: bool = False,
-                   skip: int = 1, n_boot: int = 1000, seed: int = 0) -> dict:
+                   skip: int = 1, n_boot: int = 1000, seed: int = 0, agent: str | None = None, name: str | None = None,
+                   synthetic: bool = False, reports: Path = REPORTS) -> dict:
     """Skill of a model across many markets: the high-power test gold alone cannot give.
+
+    In the development period (``end`` <= DEV_END) it is free to use. Any later period is a
+    test: pass the ``agent`` and ``name`` of a registered configuration, and the result is
+    appended to ``panel_ledger.csv``. (``synthetic=True`` is for made-up data in tests.)
 
     ``scores`` is date x asset, each asset on its own trading days. Precious metals and
     miners are excluded unless ``precious``. Returns are measured from one day after the
@@ -345,6 +362,11 @@ def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_
       risk in every asset each day. Scores are centred on each model's usual forecast, so
       this rewards timing, not a permanent long position."""
     start, end = pd.Timestamp(start), pd.Timestamp(end)
+    is_test = end > DEV_END and not synthetic
+    if is_test:
+        pre = _read(reports / "prereg.csv")
+        if not len(pre) or not ((pre["agent"] == agent) & (pre["name"] == name)).any():
+            raise PermissionError("this period is a test: register the configuration, then pass agent= and name=")
     contrib, pnl, rows = {}, {}, {}
     for a in scores.columns:
         if bool(panel.meta.at[a, "precious"]) != precious:
@@ -375,12 +397,19 @@ def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_
         ics[i] = total[j].sum() / count[j].sum()
         srs[i] = _sr(book[stationary_indices(len(book), 21, rng)])
     q = lambda v: (float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5)))  # noqa: E731
-    return {
+    out = {
         "start": str(c.index[0].date()), "end": str(c.index[-1].date()), "horizon": horizon, "n_assets": len(rows),
         "n_obs": int(count.sum()), "mean_ic": float(total.sum() / count.sum()), "ic_ci": q(ics), "ic_p": float((ics <= 0).mean()),
         "share_positive_ic": float((table["ic"].astype(float) > 0).mean()),
         "timing_sharpe": _sr(book), "sharpe_ci": q(srs), "sharpe_p": float((srs <= 0).mean()), "by_asset": table,
     }
+    if is_test:
+        flat = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in out.items() if not isinstance(v, (tuple, pd.DataFrame))}
+        _append(reports / "panel_ledger.csv", {
+            "time": _now(), "agent": agent, "name": name, "markets": "precious" if precious else "non-precious", **flat,
+            "ic_lo": round(out["ic_ci"][0], 4), "ic_hi": round(out["ic_ci"][1], 4),
+            "sharpe_lo": round(out["sharpe_ci"][0], 4), "sharpe_hi": round(out["sharpe_ci"][1], 4)})
+    return out
 
 
 # --------------------------------------------------------------------- printing
