@@ -7,7 +7,9 @@ Writes reports/multi/results.json, and tables.md.
 import argparse
 import hashlib
 import json
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +34,11 @@ def table(rows: dict, digits=3) -> str:
     return head + "\n".join(f"| {i} |" + "|".join(fmt(v) for v in r) + "|" for i, r in zip(df.index, df.to_numpy()))
 
 
+def pooled_auc(prices, rf):
+    p, y = m.pooled_probs(prices, rf)
+    return m.mean_within_asset_auc(p.loc[m.EVAL_START:], y)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--refresh", action="store_true")
@@ -53,24 +60,25 @@ def main():
     bt["SPY buy & hold"] = buy_and_hold(R["SPY"], rf, start=m.EVAL_START)
     ex = pd.DataFrame({k: b["excess"] for k, b in bt.items()})
 
-    perf = {k: {c: performance(b)[c] for c in KEEP} | {"avg_net": b["position"].mean()} for k, b in bt.items()}
+    perf = {k: {c: performance(b.assign(asset_ret=b["ret"]))[c] for c in KEEP} | {"avg_net": b["position"].mean()} for k, b in bt.items()}
     res = {"data": {"start": str(ex.index[0].date()), "end": str(ex.index[-1].date()), "days": len(ex),
                     "sha256": hashlib.sha256(prices.round(6).to_csv().encode()).hexdigest()},
            "performance": perf}
 
     g = "gold trend+VT"
-    res["A_vs_gold"] = {k: bootstrap_sharpe_diff(ex[k], ex[g]) for k in W}
-    res["M1_vs_M0"] = bootstrap_sharpe_diff(ex["M1"], ex["M0"])
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:  # the slow parts, side by side
+        auc = pool.submit(pooled_auc, prices, rf)
+        vs_gold = {k: pool.submit(bootstrap_sharpe_diff, ex[k], ex[g]) for k in W}
+        vs_m0 = pool.submit(bootstrap_sharpe_diff, ex["M1"], ex["M0"])
+        res["A_vs_gold"] = {k: f.result() for k, f in vs_gold.items()}
+        res["M1_vs_M0"] = vs_m0.result()
+        res["C_pooled_auc"] = auc.result()
     res["B_alpha_over_M0"] = {k: m.alpha(ex[k], ex["M0"]) for k in ("M1", "M2", "M3", "M4")}
     static = pd.DataFrame({a: R[a] - rf for a in ("SPY", "IEF", "GLD")}).loc[m.EVAL_START:]
     res["alpha_over_SPY_IEF_GLD"] = {k: m.alpha(ex[k], static) for k in W}
     n = 4
     z = (1 - EULER_GAMMA) * norm.ppf(1 - 1 / n) + EULER_GAMMA * norm.ppf(1 - 1 / (n * np.e))
     res["luck_hurdle_appraisal_ratio"] = z * np.sqrt(252 / len(ex))
-
-    p, y = m.pooled_probs(prices, rf)
-    p = p.loc[m.EVAL_START:]
-    res["C_pooled_auc"] = m.mean_within_asset_auc(p, y)
 
     rob = {"base": bt["M1"], "3x costs": m.run_portfolio(W["M1"], R, rf, m.COST_BPS * 3),
            "one day later": m.run_portfolio(W["M1"], R, rf, lag=2)}
@@ -88,6 +96,16 @@ def main():
     held = bt["M1"].attrs["held"]
     res["M1_avg_weight_by_class"] = {c: float(held[a].sum(axis=1).mean()) for c, a in m.UNIVERSE.items()}
 
+    # Post hoc, not in PREREG.md: the exact gold rule on each asset held alone.
+    single = {}
+    for a in m.ASSETS:
+        r = prices[a].dropna().pct_change()
+        s = run_backtest(trend_signal(prices[a].dropna()) * vol_target_weights(r), r, rf, m.COST_BPS[a]).loc[m.EVAL_START:]
+        h = buy_and_hold(r, rf).loc[s.index[0]:]
+        single[a] = {"buy & hold": sharpe(h["excess"]), "gold rule": sharpe(s["excess"]),
+                     "max DD held": performance(h)["max_drawdown"], "max DD rule": performance(s)["max_drawdown"]}
+    res["posthoc_gold_rule_per_asset"] = single
+
     (OUT / "results.json").write_text(json.dumps(res, indent=2, default=float))
     diff = {k: {"diff": v["diff"], "low": v["ci_low"], "high": v["ci_high"]} for k, v in res["A_vs_gold"].items()}
     al = {k: {"alpha/yr": v["alpha_annual"], "t": v["t"], "appraisal": v["appraisal_ratio"]} for k, v in res["B_alpha_over_M0"].items()}
@@ -97,7 +115,8 @@ def main():
           "## Alpha over M0", table(al), "## M1 Sharpe, robustness", table(rows),
           "## Sharpe by period", table(res["subperiod_sharpe"], 2),
           "## Pooled forecast: within-asset AUC",
-          "{auc:.3f} [{ci_low:.3f}, {ci_high:.3f}]".format(**res["C_pooled_auc"]), table({"AUC": res["C_pooled_auc"]["per_asset"]})]
+          "{auc:.3f} [{ci_low:.3f}, {ci_high:.3f}]".format(**res["C_pooled_auc"]), table({"AUC": res["C_pooled_auc"]["per_asset"]}),
+          "## Post hoc: the gold rule on each asset alone (Sharpe, worst drawdown)", table(single, 2)]
     (OUT / "tables.md").write_text("\n\n".join(md) + "\n")
     print("\n\n".join(md))
     print({k: res[k] for k in ("M1_vs_M0", "luck_hurdle_appraisal_ratio", "alpha_over_SPY_IEF_GLD", "correlation_with_M1", "M1_avg_weight_by_class")})
