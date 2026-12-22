@@ -353,8 +353,10 @@ def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_
     appended to ``panel_ledger.csv``. (``synthetic=True`` is for made-up data in tests.)
 
     ``scores`` is date x asset, each asset on its own trading days. Precious metals and
-    miners are excluded unless ``precious``. Returns are measured from one day after the
-    score (``skip``) because these markets close at different times.
+    miners are excluded unless ``precious``. Volatility indices are always excluded: nobody
+    can hold them, and they revert to their mean by construction, which would pass for skill.
+    Returns are measured from one day after the score (``skip``) because these markets close
+    at different times.
 
     * ``mean_ic``: Spearman IC averaged over assets; interval from resampling blocks of
       *dates*, so correlation between assets is respected.
@@ -369,7 +371,7 @@ def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_
             raise PermissionError("this period is a test: register the configuration, then pass agent= and name=")
     contrib, pnl, rows = {}, {}, {}
     for a in scores.columns:
-        if bool(panel.meta.at[a, "precious"]) != precious:
+        if bool(panel.meta.at[a, "precious"]) != precious or panel.meta.at[a, "cls"] == "vol":
             continue
         close = panel.series(a).loc[:end]
         s = scores[a].reindex(close.index).loc[start:end]

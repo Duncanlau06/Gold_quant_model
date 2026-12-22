@@ -109,6 +109,17 @@ def test_panel_skill_test():
     assert r0["ic_ci"][0] < 0.0 < r0["ic_ci"][1] + 0.06
 
 
+def test_volatility_indices_do_not_count_as_skill():
+    p = synthetic_panel(6, seed=4, end="2012-12-31")
+    rng = np.random.default_rng(0)
+    level = pd.Series(rng.normal(0, 0.05, len(p.close)), index=p.close.index).ewm(halflife=5).mean() * 8
+    p.close["VIX"] = 20 * np.exp(level)  # reverts to its mean: trivially "predictable"
+    p.meta.loc["VIX"] = {"ticker": "VIX", "cls": "vol", "kind": "index", "precious": False, "same_close": False, "funded": False}
+    s = pd.DataFrame({a: -np.log(p.series(a) / p.series(a).rolling(250).mean()) for a in p.assets})
+    r = H.evaluate_panel(s, p, 21, end="2012-12-31", synthetic=True)
+    assert "VIX" not in r["by_asset"].index and r["n_assets"] == 5
+
+
 def test_the_panel_test_period_is_guarded(tmp_path):
     p = synthetic_panel(5, seed=3, end="2012-12-31")
     s = pd.DataFrame({a: np.log(p.series(a)).diff(63) for a in p.assets})

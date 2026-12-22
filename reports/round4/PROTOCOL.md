@@ -117,3 +117,14 @@ significant". That is a limit of the data, and it is stated wherever results are
 - Cite a paper only if you found its record through a search in this session, and say so if you read only the abstract.
 - Finish with a report of at most 150 lines at the path in your brief: what you built, the evidence, what failed, what is
   uncertain, how to reproduce it. A null result is a result. Do not oversell, and do not hide a problem you noticed.
+
+## 8. Amendments
+
+Changes made after the first version, each before any result it affects existed.
+
+- **22 December 2026, before any panel test was run.** `evaluate_panel` leaves out volatility indices (VIX, MOVE, GVZ). They are
+  in the panel as inputs, but they cannot be held and they revert to their mean by construction, so forecasting them is not
+  evidence of skill. Question 3 therefore covers the non-precious markets that can be traded.
+- **22 December 2026, before any fitted model was registered.** Expected signs and other priors taken from papers count as
+  knowledge only from the paper's publication. A prior from work published after December 2008 may enter only from its
+  publication date, or not at all.
