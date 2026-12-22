@@ -1,0 +1,123 @@
+"""Round-4 harness: finds planted skill, finds none in noise, and records every look."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from gold_quant.r4 import ensemble as E
+from gold_quant.r4 import harness as H
+from gold_quant.r4.core import forward_targets, synthetic_panel
+
+
+@pytest.fixture(scope="module")
+def market():
+    cal = pd.bdate_range("2004-11-18", "2020-12-31")
+    rng = np.random.default_rng(5)
+    px = pd.Series(100 * np.exp(np.cumsum(rng.normal(0.0002, 0.01, len(cal)))), index=cal)
+    return H.Market(px, pd.Series(0.00005, index=cal))
+
+
+def _score(market, skill, seed=0, horizon=10):
+    """Noise plus ``skill`` times the (standardised) future return."""
+    y = forward_targets(market.close, horizon)["y"].fillna(0.0)
+    noise = pd.Series(np.random.default_rng(seed).normal(0, 1, len(y)), index=y.index)
+    noise = noise.ewm(span=21).mean()
+    s = skill * y + noise / noise.std()
+    return (s / s.std()).clip(-3, 3)
+
+
+def test_sizing_rule():
+    idx = pd.bdate_range("2020-01-01", periods=7)
+    vol = pd.Series(0.20, index=idx)
+    pos = H.size_position(pd.Series([0.0, 0.1, 2.0, 5.0, -2.0, -1.9, 0.0], index=idx), vol)
+    assert pos.iloc[0] == pytest.approx(0.5)  # neutral: risk budget / volatility
+    assert pos.iloc[1] == pos.iloc[0]  # small changes are not traded
+    assert pos.iloc[2] == pytest.approx(1.0) and pos.iloc[3] == pytest.approx(1.0)  # never above the cap
+    assert pos.iloc[4] == 0.0  # a wanted position of zero is taken
+    assert pos.iloc[5] == 0.0 and pos.iloc[6] == pytest.approx(0.5)
+    assert H.size_position(pd.Series(-3.0, index=idx), vol, floor=-1.0).iloc[0] == pytest.approx(-0.25)
+
+
+def test_skill_is_found_and_noise_is_not(market):
+    good = H.score_metrics(_score(market, 0.25), 10, market, end="2020-12-31", rotations=100)
+    assert good["ic_10"]["lo"] > 0.05 and good["vs neutral"]["diff"] > 0.2 and good["timing"]["p"] < 0.05
+    noise = [H.score_metrics(_score(market, 0.0, s), 10, market, end="2020-12-31", rotations=0) for s in range(4)]
+    assert abs(np.mean([m["ic_10"]["ic"] for m in noise])) < 0.05
+    assert abs(np.mean([m["vs neutral"]["diff"] for m in noise])) < 0.15
+
+
+def test_same_day_knowledge_earns_nothing(market):
+    """A score that only knows today's own return must not profit: positions start tomorrow."""
+    today = (market.close.pct_change() * 100).clip(-3, 3).fillna(0.0)
+    m = H.score_metrics(today, 10, market, end="2020-12-31", rotations=0)
+    assert abs(m["vs neutral"]["diff"]) < 0.35
+
+
+def test_registration_is_enforced(market, tmp_path):
+    s = _score(market, 0.0).loc["2008-12-04":]
+    with pytest.raises(PermissionError):
+        H.evaluate_gold(s, "me", "x", market=market, reports=tmp_path)
+    H.register("me", "x", 10, {"a": 1}, "h", "s", "primary", reports=tmp_path)
+    with pytest.raises(ValueError):
+        H.register("me", "x", 10, {"a": 2}, "h", "s", reports=tmp_path)
+    with pytest.raises(ValueError):
+        H.register("me", "y", 10, {}, "h", "s", "primary", reports=tmp_path)  # one primary each
+    H.evaluate_gold(s, "me", "x", market=market, reports=tmp_path)
+    H.evaluate_gold(s, "me", "x", market=market, reports=tmp_path)  # same numbers: free
+    assert len(pd.read_csv(tmp_path / "ledger.csv")) == 1
+    with pytest.raises(PermissionError):
+        H.evaluate_gold(s * 0.5, "me", "x", market=market, reports=tmp_path)
+    H.evaluate_gold(s * 0.5, "me", "x", bugfix="scaling was wrong", market=market, reports=tmp_path)
+    assert len(pd.read_csv(tmp_path / "ledger.csv")) == 2
+    for k in range(H.MAX_CONFIGS_PER_AGENT - 1):
+        H.register("me", f"extra{k}", 10, {}, "h", "s", reports=tmp_path)
+    with pytest.raises(ValueError):
+        H.register("me", "one too many", 10, {}, "h", "s", reports=tmp_path)
+
+
+def test_fast_versions_match_the_reference_code(market):
+    """The rotation test and the AUC interval use faster arithmetic than rounds 1-3; same numbers."""
+    from gold_quant.backtest import run_backtest
+    from gold_quant.evaluation import block_bootstrap_auc, sharpe
+
+    s = _score(market, 0.1).loc["2008-12-04":]
+    vol = H.sizing_vol(market.close)
+    slow = run_backtest(H.size_position(s, vol), market.close.pct_change(), market.rf, H.COST_BPS)["excess"].loc[s.index[1]:]
+    fast = H.rotation_test(s, market.close, market.rf, vol, n=2)
+    assert fast["sharpe"] == pytest.approx(sharpe(slow.to_numpy()), abs=1e-9)
+    y = forward_targets(market.close, 10)["y"].reindex(s.index)
+    lab = (y > 0).astype(float).where(y.notna())
+    a = H.auc_interval(s, lab, n_boot=50)
+    np.testing.assert_allclose([a["lo"], a["hi"]], block_bootstrap_auc(s, lab, n_boot=50), atol=1e-9)
+
+
+def test_stationary_bootstrap_has_the_right_block_length():
+    idx = H.stationary_indices(20000, 21, np.random.default_rng(0))
+    assert idx.min() >= 0 and idx.max() < 20000
+    jumps = ((np.diff(idx) != 1) & (np.diff(idx) != -19999)).mean()
+    assert 1 / jumps == pytest.approx(21, rel=0.1)
+
+
+def test_panel_skill_test():
+    def scores(p):
+        return pd.DataFrame({a: np.tanh(np.log(p.series(a)).diff(63) / (np.log(p.series(a)).diff().std() * 8)) for a in p.assets})
+
+    strong = synthetic_panel(10, seed=1, momentum=0.08)
+    r = H.evaluate_panel(scores(strong), strong, 21, end="2014-12-31")
+    assert r["ic_ci"][0] > 0 and r["timing_sharpe"] > 0.5 and r["n_assets"] == 9  # GOLD is excluded
+    none = synthetic_panel(10, seed=2, momentum=0.0)
+    r0 = H.evaluate_panel(scores(none), none, 21, end="2014-12-31")
+    assert r0["ic_ci"][0] < 0.0 < r0["ic_ci"][1] + 0.06
+
+
+def test_ensemble_uses_only_the_past(market):
+    rng = np.random.default_rng(0)
+    S = pd.DataFrame(rng.normal(0, 1, (len(market.close), 5)), index=market.close.index, columns=E.FAMILIES).ewm(span=10).mean()
+    cut = pd.Timestamp("2014-03-03")
+    pd.testing.assert_series_equal(E.equal_weight(S).loc[:cut], E.equal_weight(S.loc[:cut]))
+    full, w = E.shrunk_weights(S, market.close, market.rf)
+    part, _ = E.shrunk_weights(S.loc[:cut], market.close.loc[:cut], market.rf.loc[:cut])
+    pd.testing.assert_series_equal(full.loc[:cut], part)
+    assert np.allclose(w.sum(axis=1), 1) and (w >= 0).all().all()
+    t = E.trend_score(market.close)
+    pd.testing.assert_series_equal(t.loc[:cut], E.trend_score(market.close.loc[:cut]))
+    assert t.abs().max() <= 2
