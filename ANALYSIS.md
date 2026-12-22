@@ -543,6 +543,10 @@ Points of interest:
     No interval excludes zero, and the AUC itself is still below 0.5 (0.485).
   - A larger history or a cleaner contrarian rule might make this significant, but
     as tested it is not.
+  - Correction (round 4): the numbers above used six reports a few weeks before they were
+    published, because the outage at the clearing vendor ION in February 2023 was missing
+    from the backlog table. With the right dates the ensemble's gain is +0.016
+    [-0.003, +0.035] and its Sharpe ratio 0.27 instead of 0.29. The verdict is unchanged.
 - **Implied volatility carries no direction signal.** D4 adds GVZ relative to its
   1-year mean and the variance risk premium; neither changes the AUC. GVZ helps with
   *how much* gold will move (V2), not *which way*.
