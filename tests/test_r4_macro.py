@@ -20,7 +20,7 @@ def visible(table, ref, on):
 @pytest.mark.parametrize("table, ref, hidden, shown", [
     ("mac_rates", "2010-01-08", "2010-01-08", "2010-01-11"),
     ("mac_tp", "2010-01-04", "2010-01-13", "2010-01-14"),
-    ("mac_cpi", "2010-01-01", "2010-02-12", "2010-02-22"),
+    ("mac_cpi", "2010-01-01", "2010-02-26", "2010-03-01"),
     ("mac_labor", "2010-01-01", "2010-02-11", "2010-02-12"),
     ("mac_h41", "2010-01-06", "2010-01-07", "2010-01-08"),
     ("mac_h41", "2010-11-24", "2010-11-26", "2010-11-29"),  # Thanksgiving week
@@ -89,8 +89,8 @@ def test_cpi_value_appears_on_its_release_day():
     cpi = store["mac_cpi"]["CPIAUCSL"]
     yoy = lambda m: 100 * (cpi[day(m)] / cpi[day(m) - pd.DateOffset(years=1)] - 1)
     x = macro.build(store)["mac_cpi_yoy"]
-    assert x[day("2010-02-19")] == pytest.approx(yoy("2009-12-01"))
-    assert x[day("2010-02-22")] == pytest.approx(yoy("2010-01-01"))
+    assert x[day("2010-02-26")] == pytest.approx(yoy("2009-12-01"))
+    assert x[day("2010-03-01")] == pytest.approx(yoy("2010-01-01"))
 
 
 def test_discontinued_series_goes_missing():

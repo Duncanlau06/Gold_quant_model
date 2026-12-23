@@ -124,13 +124,57 @@ def test_the_panel_test_period_is_guarded(tmp_path):
     p = synthetic_panel(5, seed=3, end="2012-12-31")
     s = pd.DataFrame({a: np.log(p.series(a)).diff(63) for a in p.assets})
     H.evaluate_panel(s, p, 21, start="2000-01-03", end="2008-11-28", reports=tmp_path)  # development: free
+    H.evaluate_panel(s, p, 21, start="2000-01-03", end="2008-11-28", precious=True, version=1, reports=tmp_path)
     assert not (tmp_path / "panel_ledger.csv").exists()
+    test = dict(end="2012-12-31", reports=tmp_path)
     with pytest.raises(PermissionError):
-        H.evaluate_panel(s, p, 21, end="2012-12-31", reports=tmp_path)
+        H.evaluate_panel(s, p, 21, **test)
     H.register("me", "x", 21, {}, "h", "s", reports=tmp_path)
-    H.evaluate_panel(s, p, 21, end="2012-12-31", agent="me", name="x", reports=tmp_path)
+    test |= dict(agent="me", name="x")
+    for forbidden in (dict(precious=True), dict(version=1)):  # gold itself, and the measure used before the audit
+        with pytest.raises(PermissionError):
+            H.evaluate_panel(s, p, 21, **test, **forbidden)
+    with pytest.raises(ValueError):  # leaving out markets that went badly
+        H.evaluate_panel(s.drop(columns="A02"), p, 21, **test)
+    H.evaluate_panel(s, p, 21, **test)
+    H.evaluate_panel(s, p, 21, **test)  # same numbers: free
     log = pd.read_csv(tmp_path / "panel_ledger.csv")
-    assert len(log) == 1 and log["n_assets"].iloc[0] == 4 and log["ic_lo"].iloc[0] <= log["mean_ic"].iloc[0]
+    assert len(log) == 1 and log["n_assets"].iloc[0] == 4 and log["ic_lo_4"].iloc[0] <= log["ic_lo"].iloc[0] <= log["mean_ic"].iloc[0]
+    with pytest.raises(PermissionError):
+        H.evaluate_panel(-s, p, 21, **test)
+    H.evaluate_panel(-s, p, 21, **test, bugfix="sign was wrong")
+    assert pd.read_csv(tmp_path / "panel_ledger.csv")["bugfix"].tolist()[1:] == ["sign was wrong"]
+
+
+def test_only_what_can_be_bought_counts_as_skill():
+    p = synthetic_panel(6, seed=4, end="2012-12-31")
+    before = H.skill_markets(p)
+    assert before == [a for a in p.assets if a != "GOLD"] and H.skill_markets(p, precious=True) == ["GOLD"]
+    for name, cls, kind in (("VWEHX", "bond", "fund"), ("CNY", "fx", "spot"), ("VIX", "vol", "index")):
+        p.close[name] = p.close["A01"]
+        p.meta.loc[name] = {"ticker": name, "cls": cls, "kind": kind, "precious": False, "same_close": True, "funded": False}
+    assert H.skill_markets(p) == before
+
+
+def test_interest_is_not_skill(monkeypatch):
+    """Funds that earn the T-bill rate plus noise: knowing the rate must not look like a forecast."""
+    p, rng = synthetic_panel(8, seed=5, end="2014-12-31"), np.random.default_rng(1)
+    cal = p.close.index
+    rate = pd.Series(np.where(cal.year % 4 < 2, 0.08, 0.0) / 252, cal)
+    monkeypatch.setattr(H, "cash_returns", lambda: rate)
+    for a in p.assets:
+        p.close[a] = 100 * np.exp(np.cumsum(np.log1p(rate.to_numpy()) + rng.normal(0, 0.002, len(cal))))
+    p.meta["funded"] = True
+    s = pd.DataFrame({a: rate / rate.std() for a in p.assets})
+    total, over_cash = (H.evaluate_panel(s, p, 21, end="2014-12-31", synthetic=True, version=v, n_boot=200) for v in (1, 2))
+    assert total["mean_ic"] > 0.25 and abs(over_cash["mean_ic"]) < 0.08
+    assert total["timing_sharpe"] > 2 and abs(over_cash["timing_sharpe"]) < 0.8
+
+
+def test_rotation_p_value_is_never_zero(market):
+    s = _score(market, 1.0).loc["2008-12-04":]  # a score that knows the future
+    r = H.rotation_test(s, market.close, market.rf, H.sizing_vol(market.close), n=50)
+    assert r["p"] == pytest.approx(1 / 51)
 
 
 def test_sizing_with_another_volatility_forecast(market):

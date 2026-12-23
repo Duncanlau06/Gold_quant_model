@@ -128,3 +128,21 @@ Changes made after the first version, each before any result it affects existed.
 - **22 December 2026, before any fitted model was registered.** Expected signs and other priors taken from papers count as
   knowledge only from the paper's publication. A prior from work published after December 2008 may enter only from its
   publication date, or not at all.
+- **Panel test. 23 December 2026, before any panel test was run.** The audit showed with random scores and made-up panels that
+  `evaluate_panel` could report skill where there is none. It now (a) measures markets that have to be paid for on returns over
+  T-bills; (b) also leaves out the 8 mutual funds, whose prices are stale, and seven managed currencies (CNY, INR, TWD, THB, SGD, KRW,
+  DKK), which leaves 80 markets; they may stay in training; (c) resamples blocks of three horizons, because labels overlap;
+  (d) accepts one set of scores per registered name, and others only with `bugfix="..."`; (e) refuses precious metals in the test period,
+  because they show gold; (f) refuses scores that skip more than 10% of the markets. **Question 3 is answered with yes for a model
+  only if the intervals of its mean IC and of its timing Sharpe ratio are both above zero**, at 98.75% instead of 95%, because
+  up to four models are tested. (Ranks over a fixed period favour reversal scores; the timing Sharpe ratio does not.) The older
+  measure stays available as `version=1` for comparisons within the development period.
+- **Gold test. 23 December 2026, after the three macro configurations had been evaluated and before any other model was.** The
+  intervals of IC and AUC resample blocks of three horizons instead of 21 days: persistent random scores had passed the 5% test in 10
+  to 14% of the cases. The p-value of the timing test counts the real score. Sharpe ratios and their comparisons, on which
+  questions 1 and 2 rest, are unchanged.
+- **Features. 23 December 2026, at the same point.** Two small leaks found by the audit were closed: positioning reports that
+  followed a backlog were used before the backlog was published (15 test days), and CPI, PPI and the Treasury statement were up to four
+  closes early in a few months (20 test days). Weeks with two positioning reports now count once, and four features no longer use a
+  shifted closing price from before March 2005. Only the macro family reads these features; it is trained and evaluated again with
+  `bugfix="..."`, and its first rows stay in the ledger.

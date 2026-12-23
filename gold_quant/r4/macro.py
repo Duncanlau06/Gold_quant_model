@@ -49,7 +49,9 @@ SERIES: dict[str, tuple[str, ...]] = {
 
 # Releases held up by government shutdowns: (first ref date, last ref date, not before).
 SHUTDOWN_DELAYS: dict[str, list[tuple[str, str, str]]] = {
-    "mac_cpi": [("2013-09-01", "2013-09-01", "2013-11-01"),  # CPI came 30 Oct 2013
+    "mac_cpi": [("2004-01-01", "2004-01-01", "2004-03-18"),  # PPI held up by new industry codes
+                ("2004-02-01", "2004-02-01", "2004-04-01"),
+                ("2013-09-01", "2013-09-01", "2013-11-01"),  # CPI came 30 Oct 2013
                 ("2013-10-01", "2013-10-01", "2013-11-22"),  # PPI came 21 Nov
                 ("2025-09-01", "2025-09-01", "2025-11-28"),  # CPI came 24 Oct, PPI 25 Nov
                 ("2025-10-01", "2025-11-01", "2026-01-16"),  # PPI for Oct and Nov came 14 Jan
@@ -94,15 +96,15 @@ def release_dates(table: str, ref: pd.DatetimeIndex) -> pd.DatetimeIndex:
         holidays = USFederalHolidayCalendar().holidays("1989-01-01", "2030-12-31")  # Thanksgiving week
         out = pd.DatetimeIndex(np.busday_offset(ref.values.astype("datetime64[D]"), 2, roll="backward",
                                                 holidays=holidays.values.astype("datetime64[D]")))
-    elif table == "mac_cpi":  # CPI and PPI: 20th of the next month
-        out = fixed_release_dates("CPI", ref)
+    elif table in ("mac_cpi", "mac_deficit"):  # 27th of the next month: CPI came as late as the 26th in 2015
+        out = ref + months(months=1, days=26)
     elif table == "mac_pce":  # end of the next month -> 5th of the month after
         out = ref + months(months=2, days=4)
     elif table == "mac_labor":  # 12th of the next month
         out = fixed_release_dates("PAYROLLS", ref)
     elif table == "mac_claims":  # week ending Saturday, out Thursday -> Friday
         out = ref + days(days=6)
-    elif table in ("mac_indpro", "mac_deficit", "mac_intl"):
+    elif table in ("mac_indpro", "mac_intl"):
         out = ref + months(months=1, days=19)
     elif table == "mac_umich":  # final at the end of the month, on FRED a month later
         out = ref + months(months=1, days=4)

@@ -43,6 +43,10 @@ SLOPE = 0.5  # a score of -2 closes the position, +2 doubles the risk budget
 BAND = 0.10  # trade only when the wanted position moves by more than this
 COST_BPS = 2.0
 
+# Currencies a central bank held in a narrow band or a crawl: their spot rates trend by
+# decree, and the forward discount that pays for it is missing from the data.
+MANAGED = ("CNY", "INR", "TWD", "THB", "SGD", "KRW", "DKK")
+
 
 # ---------------------------------------------------------------------- market
 @dataclass(frozen=True)
@@ -66,6 +70,15 @@ def extended_market() -> Market:
 
     st = base_store()
     return Market(gold_close(st), cash_return(st))
+
+
+@lru_cache(maxsize=1)
+def cash_returns() -> pd.Series:
+    """Simple daily T-bill return since 1960, from the yield known the day before (Yahoo ^IRX)."""
+    from ..data import load_yahoo
+
+    y = load_yahoo("1960-01-01", tickers={"IRX": "^IRX"}, cache_dir=ROOT / "data" / "r4" / "cash")["IRX"].dropna()
+    return (y.loc[:AS_OF] / 100 / 252).shift(1).fillna(0.0).clip(lower=0.0)
 
 
 def sizing_vol(close: pd.Series, lam: float = 0.94) -> pd.Series:
@@ -172,8 +185,8 @@ def auc_interval(score: pd.Series, label: pd.Series, block: int = 21, n_boot: in
 def rotation_test(score: pd.Series, close: pd.Series, rf: pd.Series, vol: pd.Series, n: int = 300,
                   min_shift: int = 252, seed: int = 0) -> dict:
     """Timing test: rotate the score in time. Rotations keep its distribution, persistence
-    and turnover but destroy its alignment with returns. ``p`` is the share of rotated
-    copies whose Sharpe ratio is at least as high as the real one's."""
+    and turnover but destroy its alignment with returns. ``p`` is the share of copies, the
+    real one included, whose Sharpe ratio is at least as high as the real one's."""
     vals, v_ = score.to_numpy(float), vol.reindex(score.index).to_numpy(float)
     over_cash = (close.pct_change() - rf).reindex(score.index).fillna(0.0).to_numpy()[1:]
 
@@ -187,7 +200,7 @@ def rotation_test(score: pd.Series, close: pd.Series, rf: pd.Series, vol: pd.Ser
         return {"sharpe": real, "null_mean": np.nan, "p": np.nan}
     rng = np.random.default_rng(seed)
     null = np.array([run(np.roll(vals, s)) for s in rng.integers(min_shift, len(vals) - min_shift, size=n)])
-    return {"sharpe": real, "null_mean": float(null.mean()), "p": float((null >= real).mean())}
+    return {"sharpe": real, "null_mean": float(null.mean()), "p": float((1 + (null >= real).sum()) / (n + 1))}
 
 
 # ---------------------------------------------------------------- score metrics
@@ -207,9 +220,9 @@ def score_metrics(score: pd.Series, horizon: int, market: Market, start=TEST_STA
     out = {"start": str(days[0].date()), "end": str(days[-1].date()), "n": len(days), "coverage": coverage, "horizon": horizon}
     for h in sorted({horizon, 10, 21}):
         y = forward_targets(close, h, rf)["y"].reindex(days)
-        out[f"ic_{h}"] = rank_ic(s, y, block=max(21, h))
+        out[f"ic_{h}"] = rank_ic(s, y, block=3 * h)  # labels overlap for h days: shorter blocks are too optimistic
         if h == 10:
-            out["auc_10"] = auc_interval(s, (y > 0).astype(float).where(y.notna()))
+            out["auc_10"] = auc_interval(s, (y > 0).astype(float).where(y.notna()), block=3 * h)
 
     def bt(pos):
         return run_backtest(pos.reindex(days), ret, rf, COST_BPS).loc[days[1] :]
@@ -343,51 +356,95 @@ def load_score(agent: str, name: str) -> pd.Series:
 
 
 # ------------------------------------------------------------------ panel skill
+def skill_markets(panel: Panel, precious: bool = False) -> list[str]:
+    """Markets on which a forecast counts as skill: things that could be bought at the price
+    in the data. Not among them: volatility indices (nobody can hold them, and they revert to
+    their mean by construction), mutual funds (stale prices) and managed currencies."""
+    m = panel.meta
+    keep = (m["precious"].astype(bool) == precious) & (m["cls"] != "vol") & (m["kind"] != "fund") & ~m.index.isin(MANAGED)
+    return m.index[keep].tolist()
+
+
+def _panel_hash(scores: pd.DataFrame) -> str:
+    x = scores.sort_index().sort_index(axis=1)
+    return _hash(x.loc[(x.index >= TEST_START) & (x.index <= AS_OF)].dropna(how="all").round(6).to_csv())
+
+
 def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_START, end=AS_OF, precious: bool = False,
-                   skip: int = 1, n_boot: int = 1000, seed: int = 0, agent: str | None = None, name: str | None = None,
-                   synthetic: bool = False, reports: Path = REPORTS) -> dict:
+                   skip: int = 1, n_boot: int = 4000, seed: int = 0, agent: str | None = None, name: str | None = None,
+                   synthetic: bool = False, reports: Path = REPORTS, bugfix: str | None = None, version: int = 2) -> dict:
     """Skill of a model across many markets: the high-power test gold alone cannot give.
 
     In the development period (``end`` <= DEV_END) it is free to use. Any later period is a
     test: pass the ``agent`` and ``name`` of a registered configuration, and the result is
-    appended to ``panel_ledger.csv``. (``synthetic=True`` is for made-up data in tests.)
+    appended to ``panel_ledger.csv``. The same scores can be evaluated again for free, other
+    scores under the same name need ``bugfix`` = what was wrong. (``synthetic=True`` is for
+    made-up data in tests.)
 
-    ``scores`` is date x asset, each asset on its own trading days. Precious metals and
-    miners are excluded unless ``precious``. Volatility indices are always excluded: nobody
-    can hold them, and they revert to their mean by construction, which would pass for skill.
-    Returns are measured from one day after the score (``skip``) because these markets close
-    at different times.
+    ``scores`` is date x asset, each asset on its own trading days. Only ``skill_markets``
+    count, and precious metals and miners only with ``precious=True``, which is refused in the
+    test period because it would show gold. Returns are measured from one day after the score
+    (``skip``) because these markets close at different times, and over T-bills for markets
+    that have to be paid for, so that earning interest does not pass for skill.
 
     * ``mean_ic``: Spearman IC averaged over assets; interval from resampling blocks of
       *dates*, so correlation between assets is respected.
     * ``timing_sharpe``: Sharpe ratio, before costs, of holding clip(score, -2, 2) units of
       risk in every asset each day. Scores are centred on each model's usual forecast, so
-      this rewards timing, not a permanent long position."""
+      this rewards timing, not a permanent long position.
+
+    Skill needs both: ranks over a fixed period favour reversal scores a little even when
+    nothing can be predicted, and the timing Sharpe ratio does not have that bias. ``ic_lo_4``
+    and ``sharpe_lo_4`` are the lower ends of 98.75% intervals, for four models tested at once.
+
+    ``version=1`` is the measure used before the audit of 23 December 2026 (total returns, all
+    markets but volatility indices, shorter blocks). It is kept so that development runs stay
+    comparable, and is refused in the test period."""
     start, end = pd.Timestamp(start), pd.Timestamp(end)
     is_test = end > DEV_END and not synthetic
     if is_test:
         pre = _read(reports / "prereg.csv")
         if not len(pre) or not ((pre["agent"] == agent) & (pre["name"] == name)).any():
             raise PermissionError("this period is a test: register the configuration, then pass agent= and name=")
+        whole = (start, end) == (pd.Timestamp(TEST_START), pd.Timestamp(AS_OF))
+        if precious or version != 2 or (reports == REPORTS and not whole):
+            raise PermissionError("the test is one fixed measure: all non-precious skill markets, the whole test period")
+        log = _read(reports / "panel_ledger.csv")
+        seen = log[(log["agent"] == agent) & (log["name"] == name)] if len(log) else log
+        digest = _panel_hash(scores)
+        known = len(seen) > 0 and digest in set(seen["score_hash"])
+        if len(seen) and not known and not bugfix:
+            raise PermissionError(f"{agent}/{name} was already evaluated with other numbers; pass bugfix='what was wrong'")
+    m = panel.meta
+    if version == 1:
+        allowed = m.index[(m["precious"].astype(bool) == precious) & (m["cls"] != "vol")].tolist()
+    else:
+        allowed = skill_markets(panel, precious)
     contrib, pnl, rows = {}, {}, {}
-    for a in scores.columns:
-        if bool(panel.meta.at[a, "precious"]) != precious or panel.meta.at[a, "cls"] == "vol":
-            continue
+    for a in [c for c in scores.columns if c in set(allowed)]:
         close = panel.series(a).loc[:end]
         s = scores[a].reindex(close.index).loc[start:end]
         if s.notna().sum() < 252:
             continue
-        t = forward_targets(close, horizon, skip=skip).reindex(s.index)
+        cash = None
+        if version != 1 and bool(m.at[a, "funded"]):
+            rf = cash_returns()
+            cash = rf.reindex(rf.index.union(close.index)).ffill().reindex(close.index).fillna(0.0)
+        t = forward_targets(close, horizon, cash, skip=skip).reindex(s.index)
         d = pd.concat({"s": s, "y": t["y"]}, axis=1).dropna()
         if len(d) < 252 or d["s"].nunique() < 2:
             continue
         z = [(r - r.mean()) / r.std() for r in (d["s"].rank(), d["y"].rank())]
         contrib[a] = z[0] * z[1]
-        one = np.log(close).diff().shift(-(skip + 1)).reindex(s.index) / t["vol"]
-        pnl[a] = s.clip(-2, 2) * one
-        rows[a] = {"cls": panel.meta.at[a, "cls"], "ic": float(contrib[a].mean()), "n": len(d), "sharpe": _sr(pnl[a].dropna().to_numpy())}
+        daily = np.log(close).diff() if cash is None else np.log(close).diff() - np.log1p(cash)
+        pnl[a] = s.clip(-2, 2) * daily.shift(-(skip + 1)).reindex(s.index) / t["vol"]
+        rows[a] = {"cls": m.at[a, "cls"], "ic": float(contrib[a].mean()), "n": len(d), "sharpe": _sr(pnl[a].dropna().to_numpy())}
     if not rows:
         raise ValueError("no asset has enough scores in this period")
+    eligible = [a for a in allowed if panel.series(a).loc[start:end].shape[0] >= 2 * 252]
+    missing = sorted(set(eligible) - set(rows))
+    if is_test and len(missing) > 0.1 * len(eligible):
+        raise ValueError(f"scores are missing for {len(missing)} of {len(eligible)} markets: {missing}")
     table = pd.DataFrame(rows).T
     c = pd.DataFrame(contrib).sort_index()
     total, count = c.sum(axis=1).to_numpy(), c.notna().sum(axis=1).to_numpy()
@@ -395,20 +452,22 @@ def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_
     rng = np.random.default_rng(seed)
     ics, srs = np.empty(n_boot), np.empty(n_boot)
     for i in range(n_boot):
-        j = stationary_indices(len(total), max(21, horizon), rng)
+        j = stationary_indices(len(total), max(21, horizon if version == 1 else 3 * horizon), rng)
         ics[i] = total[j].sum() / count[j].sum()
         srs[i] = _sr(book[stationary_indices(len(book), 21, rng)])
     q = lambda v: (float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5)))  # noqa: E731
     out = {
         "start": str(c.index[0].date()), "end": str(c.index[-1].date()), "horizon": horizon, "n_assets": len(rows),
-        "n_obs": int(count.sum()), "mean_ic": float(total.sum() / count.sum()), "ic_ci": q(ics), "ic_p": float((ics <= 0).mean()),
+        "n_eligible": len(eligible), "n_obs": int(count.sum()), "mean_ic": float(total.sum() / count.sum()), "ic_ci": q(ics),
+        "ic_p": float((ics <= 0).mean()), "ic_lo_4": float(np.percentile(ics, 0.625)),
         "share_positive_ic": float((table["ic"].astype(float) > 0).mean()),
-        "timing_sharpe": _sr(book), "sharpe_ci": q(srs), "sharpe_p": float((srs <= 0).mean()), "by_asset": table,
+        "timing_sharpe": _sr(book), "sharpe_ci": q(srs), "sharpe_p": float((srs <= 0).mean()),
+        "sharpe_lo_4": float(np.percentile(srs, 0.625)), "by_asset": table,
     }
-    if is_test:
+    if is_test and not known:
         flat = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in out.items() if not isinstance(v, (tuple, pd.DataFrame))}
         _append(reports / "panel_ledger.csv", {
-            "time": _now(), "agent": agent, "name": name, "markets": "precious" if precious else "non-precious", **flat,
+            "time": _now(), "agent": agent, "name": name, "score_hash": digest, "bugfix": bugfix or "", **flat,
             "ic_lo": round(out["ic_ci"][0], 4), "ic_hi": round(out["ic_ci"][1], 4),
             "sharpe_lo": round(out["sharpe_ci"][0], 4), "sharpe_hi": round(out["sharpe_ci"][1], 4)})
     return out

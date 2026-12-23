@@ -244,8 +244,9 @@ def fixed_release_dates(name: str, ref_dates: pd.DatetimeIndex) -> pd.DatetimeIn
     Typical schedules: CPI between the 10th and 15th of the following month; payrolls
     on the first Friday of the following month (occasionally the second); the Fed's
     H.4.1 balance sheet (Wednesday level) on Thursday at 16:30 ET, after the close.
-    Government shutdowns (2013, 2025) delayed some releases beyond these rules; only
-    the ALFRED vintage path handles those exactly.
+    Government shutdowns (2013, 2025) delayed some releases beyond these rules, and between
+    June 2014 and April 2015 five CPI reports came one to four trading days after the 20th;
+    only the ALFRED vintage path handles those exactly. (Round 4 has its own, later rule.)
     """
     ref_dates = pd.DatetimeIndex(ref_dates)
     if name == "CPI":
@@ -472,13 +473,14 @@ def cot_available(report_dates: pd.DatetimeIndex, lag_days: int = 7) -> pd.Datet
 
     Positions as of Tuesday are published on Friday afternoon; using them from the
     following Tuesday (``lag_days`` = 7) leaves a margin for holiday delays. Reports held
-    up by a shutdown or an outage (``COT_DELAYS``) wait until the backlog date.
+    up by a shutdown or an outage (``COT_DELAYS``) wait until the backlog date, and so do the
+    reports after them: their changes and z-scores look back over the ones held back.
     """
     avail = pd.Series(pd.DatetimeIndex(report_dates) + pd.Timedelta(days=lag_days), index=report_dates)
     for first, last, cleared in COT_DELAYS:
         hit = (avail.index >= pd.Timestamp(first)) & (avail.index <= pd.Timestamp(last))
         avail[hit] = avail[hit].clip(lower=pd.Timestamp(cleared))
-    return pd.DatetimeIndex(avail.to_numpy())
+    return pd.DatetimeIndex(avail.cummax().to_numpy())
 
 
 def cot_features(cot: pd.DataFrame, calendar: pd.DatetimeIndex, lag_days: int = 7,

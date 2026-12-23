@@ -220,7 +220,8 @@ def _cached(name: str, fetch, refresh: bool) -> pd.DataFrame:
 def cot_release(report_dates: pd.DatetimeIndex) -> pd.Series:
     """First day at whose close each report may be used: 7 days after the report date
     (``cot_available``, which also handles shutdowns); 21 days before November 2000, when
-    reports came out every other week; and after the 2023 ION backlog."""
+    reports came out every other week; after the 2023 ION backlog; and never before an older
+    report, because the features look back over several of them."""
     dates = pd.DatetimeIndex(report_dates)
     avail = pd.Series(cot_available(dates, 7), index=dates)
     early = dates < WEEKLY_RELEASE_FROM
@@ -228,7 +229,7 @@ def cot_release(report_dates: pd.DatetimeIndex) -> pd.Series:
     first, last, cleared = map(pd.Timestamp, ION_DELAY)
     hit = (dates >= first) & (dates <= last)
     avail[hit] = avail[hit].clip(lower=cleared)
-    return avail
+    return avail.cummax()
 
 
 def trust_table(df: pd.DataFrame) -> RawTable:
@@ -237,6 +238,9 @@ def trust_table(df: pd.DataFrame) -> RawTable:
 
 def cot_table(df: pd.DataFrame) -> RawTable:
     df = df[~df.index.duplicated(keep="last")].sort_index().astype("float64")
+    # The features count weeks, but there are two reports a week since 16 December 2026 (and
+    # there were in December 1997, December 2001 and February 2003): keep the first.
+    df = df[~df.index.to_period("W").duplicated()]
     return RawTable(df, cot_release(df.index), _COT)
 
 
@@ -353,7 +357,11 @@ def _cot_features(table: str, d: pd.DataFrame) -> dict[str, pd.Series]:
 
 def build(store: RawStore) -> pd.DataFrame:
     """Features on ``store.calendar``: computed at each table's own frequency, then aligned."""
-    blocks = [("gld_trust", _trust_features(store["gld_trust"]), 10),
+    # The archive's closing price runs a day ahead until February 2005: take ours there.
+    trust, gold = store["gld_trust"], store["gold"]
+    ours = gold["close"].where(gold["is_gld"] == 1).reindex(trust.index).where(trust.index < "2005-03-01")
+    trust = trust.assign(close=ours.fillna(trust["close"]))
+    blocks = [("gld_trust", _trust_features(trust), 10),
               ("gold", _price_features(store["gold"]), 10)]
     blocks += [(t, _cot_features(t, store[t]), 45) for t in COT_TABLES]
     cols = {}
