@@ -381,7 +381,8 @@ def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_
 
     In the development period (``end`` <= DEV_END) it is free to use. Any later period is a
     test: pass the ``agent`` and ``name`` of a registered configuration, and the result is
-    appended to ``panel_ledger.csv``. The same scores can be evaluated again for free, other
+    appended to ``panel_ledger.csv``. It uses the registered horizon, and at least nine out of
+    ten markets and trading days must have a score. The same scores can be evaluated again for free, other
     scores under the same name need ``bugfix`` = what was wrong. (``synthetic=True`` is for
     made-up data in tests.)
 
@@ -408,8 +409,11 @@ def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_
     is_test = end > DEV_END and not synthetic
     if is_test:
         pre = _read(reports / "prereg.csv")
-        if not len(pre) or not ((pre["agent"] == agent) & (pre["name"] == name)).any():
+        mine = pre[(pre["agent"] == agent) & (pre["name"] == name)] if len(pre) else pre
+        if not len(mine):
             raise PermissionError("this period is a test: register the configuration, then pass agent= and name=")
+        if skip != 1 or horizon != int(mine["horizon"].iloc[-1]):
+            raise PermissionError(f"the test uses skip=1 and the registered horizon of {int(mine['horizon'].iloc[-1])} days")
         whole = (start, end) == (pd.Timestamp(TEST_START), pd.Timestamp(AS_OF))
         if precious or version != 2 or (reports == REPORTS and not whole):
             raise PermissionError("the test is one fixed measure: all non-precious skill markets, the whole test period")
@@ -449,6 +453,10 @@ def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_
     missing = sorted(set(eligible) - set(rows))
     if is_test and len(missing) > 0.1 * len(eligible):
         raise ValueError(f"scores are missing for {len(missing)} of {len(eligible)} markets: {missing}")
+    possible = sum(panel.series(a).loc[start:end].shape[0] - horizon - skip for a in eligible)
+    scored = sum(rows[a]["n"] for a in eligible if a in rows)
+    if is_test and scored < 0.9 * possible:
+        raise ValueError(f"scores cover only {scored / possible:.0%} of the markets' trading days")
     table = pd.DataFrame(rows).T
     c = pd.DataFrame(contrib).sort_index()
     total, count = c.sum(axis=1).to_numpy(), c.notna().sum(axis=1).to_numpy()

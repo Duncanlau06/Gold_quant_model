@@ -149,3 +149,6 @@ Changes made after the first version, each before any result it affects existed.
 - **Disaggregated positioning report. 23 December 2026, after the macro family's second evaluation.** The CFTC published this report
   from 4 September 2009 and its history on 20 October 2009, but three features used it from December 2008 (220 test days). They are now
   missing until 21 October 2009, and the macro family is evaluated a third time in the same way.
+- **Two more guards on the panel test. 23 December 2026, after the panel family's evaluation and before the sparse and sequence
+  families'.** It now also refuses another horizon than the registered one, and scores that cover less than 90% of the markets' trading
+  days. The measure is the same; the panel family's scores cover 99.9%.

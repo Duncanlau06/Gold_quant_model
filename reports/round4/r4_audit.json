@@ -41,65 +41,8 @@
   "scale": 8.0,
   "seconds": 0.5,
   "tables": 38,
-  "tables_with_inversions": {
-   "gld_cot_gold": [
-    "2000-11-07",
-    "2013-11-05",
-    "2013-11-12",
-    "2013-11-19",
-    "2023-03-14"
-   ],
-   "gld_cot_disagg": [
-    "2013-11-05",
-    "2013-11-12",
-    "2013-11-19",
-    "2023-03-14"
-   ],
-   "gld_cot_silver": [
-    "2000-11-07",
-    "2013-11-05",
-    "2013-11-12",
-    "2013-11-19",
-    "2023-03-14"
-   ],
-   "gld_cot_copper": [
-    "2000-11-07",
-    "2013-11-05",
-    "2013-11-12",
-    "2013-11-19",
-    "2023-03-14"
-   ],
-   "gld_cot_dxy": [
-    "2013-11-05",
-    "2013-11-12",
-    "2013-11-19",
-    "2023-03-14"
-   ],
-   "gld_cot_t10": [
-    "2000-11-07",
-    "2013-11-05",
-    "2013-11-12",
-    "2013-11-19",
-    "2023-03-14"
-   ]
-  },
-  "cot_days_ahead_in_test": [
-   "2013-11-12",
-   "2013-11-13",
-   "2013-11-14",
-   "2013-11-15",
-   "2013-11-18",
-   "2013-11-19",
-   "2013-11-20",
-   "2013-11-21",
-   "2013-11-22",
-   "2013-11-25",
-   "2013-11-26",
-   "2013-11-27",
-   "2023-03-21",
-   "2023-03-22",
-   "2023-03-23"
-  ],
+  "tables_with_inversions": {},
+  "cot_days_ahead_in_test": [],
   "cot_reports_since_nov_2026": [
    "2026-11-03 Tue",
    "2026-11-10 Tue",
@@ -107,127 +50,13 @@
    "2026-11-24 Tue",
    "2026-12-01 Tue",
    "2026-12-08 Tue",
-   "2026-12-14 Mon",
-   "2026-12-16 Wed"
+   "2026-12-14 Mon"
   ],
-  "early_releases": [
-   {
-    "series": "CPI",
-    "month": "2005-01",
-    "published": "2005-02-23",
-    "rule": "2005-02-20",
-    "closes_too_early": 1
-   },
-   {
-    "series": "CPI",
-    "month": "2005-02",
-    "published": "2005-03-23",
-    "rule": "2005-03-20",
-    "closes_too_early": 2
-   },
-   {
-    "series": "CPI",
-    "month": "2007-01",
-    "published": "2007-02-21",
-    "rule": "2007-02-20",
-    "closes_too_early": 1
-   },
-   {
-    "series": "CPI",
-    "month": "2014-06",
-    "published": "2014-07-22",
-    "rule": "2014-07-20",
-    "closes_too_early": 1
-   },
-   {
-    "series": "CPI",
-    "month": "2014-09",
-    "published": "2014-10-22",
-    "rule": "2014-10-20",
-    "closes_too_early": 2
-   },
-   {
-    "series": "CPI",
-    "month": "2015-01",
-    "published": "2015-02-26",
-    "rule": "2015-02-20",
-    "closes_too_early": 4
-   },
-   {
-    "series": "CPI",
-    "month": "2015-02",
-    "published": "2015-03-24",
-    "rule": "2015-03-20",
-    "closes_too_early": 2
-   },
-   {
-    "series": "CPI",
-    "month": "2015-04",
-    "published": "2015-05-22",
-    "rule": "2015-05-20",
-    "closes_too_early": 2
-   },
-   {
-    "series": "PPI",
-    "month": "2004-01",
-    "published": "2004-03-18",
-    "rule": "2004-02-20",
-    "closes_too_early": 19
-   },
-   {
-    "series": "PPI",
-    "month": "2004-02",
-    "published": "2004-04-01",
-    "rule": "2004-03-20",
-    "closes_too_early": 8
-   },
-   {
-    "series": "PPI",
-    "month": "2004-03",
-    "published": "2004-04-22",
-    "rule": "2004-04-20",
-    "closes_too_early": 2
-   },
-   {
-    "series": "PPI",
-    "month": "2008-01",
-    "published": "2008-02-26",
-    "rule": "2008-02-20",
-    "closes_too_early": 4
-   },
-   {
-    "series": "PPI",
-    "month": "2010-03",
-    "published": "2010-04-22",
-    "rule": "2010-04-20",
-    "closes_too_early": 2
-   },
-   {
-    "series": "MTS",
-    "month": "2019-09",
-    "published": "2019-10-25",
-    "rule": "2019-10-20",
-    "closes_too_early": 4
-   },
-   {
-    "series": "MTS",
-    "month": "2021-09",
-    "published": "2021-10-22",
-    "rule": "2021-10-20",
-    "closes_too_early": 2
-   },
-   {
-    "series": "MTS",
-    "month": "2022-09",
-    "published": "2022-10-21",
-    "rule": "2022-10-20",
-    "closes_too_early": 1
-   }
-  ]
+  "early_releases": []
  },
  "corruption": {
   "scale": 8.0,
-  "seconds": 133.2,
+  "seconds": 129.3,
   "cutoffs": [
    "2013-11-20",
    "2004-11-18",
@@ -255,44 +84,7 @@
    "2005-01-03"
   ],
   "features": 191,
-  "leaks": {
-   "2013-11-20 gold_specific": {
-    "gld_cot_spec_net_z": "2013-11-12",
-    "gld_cot_spec_net_chg4": "2013-11-12",
-    "gld_cot_spec_net_pct": "2013-11-12",
-    "gld_cot_spec_long_z": "2013-11-12",
-    "gld_cot_spec_short_z": "2013-11-12",
-    "gld_cot_mm_net_z": "2013-11-12",
-    "gld_cot_mm_net_chg4": "2013-11-12",
-    "gld_cot_comm_net_z": "2013-11-12",
-    "gld_cot_producer_net_z": "2013-11-12",
-    "gld_cot_conc4_long_z": "2013-11-12",
-    "gld_cot_conc4_short_z": "2013-11-12",
-    "gld_cot_traders_z": "2013-11-12",
-    "gld_cot_silver_spec_net_z": "2013-11-12",
-    "gld_cot_copper_spec_net_z": "2013-11-12",
-    "gld_cot_dxy_spec_net_z": "2013-11-12",
-    "gld_cot_t10_spec_net_z": "2013-11-12"
-   },
-   "2023-03-22 gold_specific": {
-    "gld_cot_spec_net_z": "2023-03-21",
-    "gld_cot_spec_net_chg4": "2023-03-21",
-    "gld_cot_spec_net_pct": "2023-03-21",
-    "gld_cot_spec_long_z": "2023-03-21",
-    "gld_cot_spec_short_z": "2023-03-21",
-    "gld_cot_mm_net_z": "2023-03-21",
-    "gld_cot_mm_net_chg4": "2023-03-21",
-    "gld_cot_comm_net_z": "2023-03-21",
-    "gld_cot_producer_net_z": "2023-03-21",
-    "gld_cot_conc4_long_z": "2023-03-21",
-    "gld_cot_conc4_short_z": "2023-03-21",
-    "gld_cot_traders_z": "2023-03-21",
-    "gld_cot_silver_spec_net_z": "2023-03-21",
-    "gld_cot_copper_spec_net_z": "2023-03-21",
-    "gld_cot_dxy_spec_net_z": "2023-03-21",
-    "gld_cot_t10_spec_net_z": "2023-03-21"
-   }
-  },
+  "leaks": {},
   "columns_moved_after_cutoff": {
    "market_state": 40,
    "macro": 47,
@@ -1057,6 +849,205 @@
     "IC interval above 0": 0.010417,
     "mean timing Sharpe": -0.028154,
     "Sharpe p<.05": 0.03125
+   }
+  }
+ },
+ "question_3": {
+  "scale": 2.0,
+  "seconds": 393.5,
+  "replicates, random scores": 100,
+  "replicates, made-up panels": 24,
+  "markets": 80,
+  "max_gap_to_harness": 1.1102e-16,
+  "rates": {
+   "random, independent, half-life 5": {
+    "mean IC": 0.00034542,
+    "mean timing Sharpe": -0.014884,
+    "IC p<.05": 0.08,
+    "Sharpe p<.05": 0.03,
+    "IC above 0 at 98.75%": 0.03,
+    "Sharpe above 0 at 98.75%": 0.01,
+    "question 3 says yes": 0.0
+   },
+   "random, independent, half-life 21": {
+    "mean IC": -0.00023747,
+    "mean timing Sharpe": -0.0015514,
+    "IC p<.05": 0.06,
+    "Sharpe p<.05": 0.06,
+    "IC above 0 at 98.75%": 0.01,
+    "Sharpe above 0 at 98.75%": 0.01,
+    "question 3 says yes": 0.0
+   },
+   "random, independent, half-life 126": {
+    "mean IC": 0.00040445,
+    "mean timing Sharpe": 0.040558,
+    "IC p<.05": 0.1,
+    "Sharpe p<.05": 0.08,
+    "IC above 0 at 98.75%": 0.01,
+    "Sharpe above 0 at 98.75%": 0.01,
+    "question 3 says yes": 0.0
+   },
+   "random, mixed, half-life 5": {
+    "mean IC": -0.00055996,
+    "mean timing Sharpe": -0.004893,
+    "IC p<.05": 0.01,
+    "Sharpe p<.05": 0.08,
+    "IC above 0 at 98.75%": 0.0,
+    "Sharpe above 0 at 98.75%": 0.01,
+    "question 3 says yes": 0.0
+   },
+   "random, mixed, half-life 21": {
+    "mean IC": 0.00019044,
+    "mean timing Sharpe": -0.00041667,
+    "IC p<.05": 0.05,
+    "Sharpe p<.05": 0.05,
+    "IC above 0 at 98.75%": 0.0,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "random, mixed, half-life 126": {
+    "mean IC": -0.00083307,
+    "mean timing Sharpe": -0.0054844,
+    "IC p<.05": 0.05,
+    "Sharpe p<.05": 0.06,
+    "IC above 0 at 98.75%": 0.01,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "random, common, half-life 5": {
+    "mean IC": -0.0010141,
+    "mean timing Sharpe": 0.052364,
+    "IC p<.05": 0.05,
+    "Sharpe p<.05": 0.05,
+    "IC above 0 at 98.75%": 0.02,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "random, common, half-life 21": {
+    "mean IC": -0.0082001,
+    "mean timing Sharpe": -0.053265,
+    "IC p<.05": 0.03,
+    "Sharpe p<.05": 0.02,
+    "IC above 0 at 98.75%": 0.0,
+    "Sharpe above 0 at 98.75%": 0.01,
+    "question 3 says yes": 0.0
+   },
+   "random, common, half-life 126": {
+    "mean IC": 0.0034629,
+    "mean timing Sharpe": 0.03726,
+    "IC p<.05": 0.09,
+    "Sharpe p<.05": 0.04,
+    "IC above 0 at 98.75%": 0.01,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "T-bill yield": {
+    "mean IC": -0.0029144,
+    "mean timing Sharpe": -0.04139,
+    "IC p<.05": 0.041667,
+    "Sharpe p<.05": 0.0,
+    "IC above 0 at 98.75%": 0.0,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "momentum 21": {
+    "mean IC": -0.0014214,
+    "mean timing Sharpe": -0.010228,
+    "IC p<.05": 0.041667,
+    "Sharpe p<.05": 0.083333,
+    "IC above 0 at 98.75%": 0.041667,
+    "Sharpe above 0 at 98.75%": 0.041667,
+    "question 3 says yes": 0.041667
+   },
+   "reversal 21": {
+    "mean IC": 0.0014214,
+    "mean timing Sharpe": 0.010228,
+    "IC p<.05": 0.125,
+    "Sharpe p<.05": 0.083333,
+    "IC above 0 at 98.75%": 0.0,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "momentum 63": {
+    "mean IC": -0.013759,
+    "mean timing Sharpe": -0.03842,
+    "IC p<.05": 0.0,
+    "Sharpe p<.05": 0.041667,
+    "IC above 0 at 98.75%": 0.0,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "reversal 63": {
+    "mean IC": 0.013759,
+    "mean timing Sharpe": 0.03842,
+    "IC p<.05": 0.16667,
+    "Sharpe p<.05": 0.083333,
+    "IC above 0 at 98.75%": 0.0,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "momentum 252": {
+    "mean IC": -0.020652,
+    "mean timing Sharpe": -0.0028212,
+    "IC p<.05": 0.0,
+    "Sharpe p<.05": 0.083333,
+    "IC above 0 at 98.75%": 0.0,
+    "Sharpe above 0 at 98.75%": 0.041667,
+    "question 3 says yes": 0.0
+   },
+   "reversal 252": {
+    "mean IC": 0.020652,
+    "mean timing Sharpe": 0.0028212,
+    "IC p<.05": 0.33333,
+    "Sharpe p<.05": 0.041667,
+    "IC above 0 at 98.75%": 0.16667,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "momentum 756": {
+    "mean IC": -0.035892,
+    "mean timing Sharpe": 0.031118,
+    "IC p<.05": 0.0,
+    "Sharpe p<.05": 0.083333,
+    "IC above 0 at 98.75%": 0.0,
+    "Sharpe above 0 at 98.75%": 0.041667,
+    "question 3 says yes": 0.0
+   },
+   "reversal 756": {
+    "mean IC": 0.035892,
+    "mean timing Sharpe": -0.031118,
+    "IC p<.05": 0.70833,
+    "Sharpe p<.05": 0.0,
+    "IC above 0 at 98.75%": 0.29167,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "premium: reversal 756": {
+    "mean IC": 0.02816,
+    "mean timing Sharpe": -0.60636,
+    "IC p<.05": 0.45833,
+    "Sharpe p<.05": 0.0,
+    "IC above 0 at 98.75%": 0.25,
+    "Sharpe above 0 at 98.75%": 0.0,
+    "question 3 says yes": 0.0
+   },
+   "premium: 1 + reversal 756": {
+    "mean IC": 0.02816,
+    "mean timing Sharpe": 0.11788,
+    "IC p<.05": 0.45833,
+    "Sharpe p<.05": 0.16667,
+    "IC above 0 at 98.75%": 0.25,
+    "Sharpe above 0 at 98.75%": 0.041667,
+    "question 3 says yes": 0.041667
+   },
+   "premium: 1 + random, half-life 63": {
+    "mean IC": 7.6272e-05,
+    "mean timing Sharpe": 0.83271,
+    "IC p<.05": 0.083333,
+    "Sharpe p<.05": 1.0,
+    "IC above 0 at 98.75%": 0.0,
+    "Sharpe above 0 at 98.75%": 0.91667,
+    "question 3 says yes": 0.0
    }
   }
  }

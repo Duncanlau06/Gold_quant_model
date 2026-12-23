@@ -1,7 +1,6 @@
 """Audit of round 4: an independent backtest, corrupted futures, release dates, size of the tests.
 
-The helpers live in scripts/r4_audit.py. Tests marked ``xfail`` describe open findings of
-reports/round4/r4_audit.md; remove the mark together with the bug.
+The helpers live in scripts/r4_audit.py, the findings behind the tests in reports/round4/r4_audit.md.
 """
 import sys
 from pathlib import Path
@@ -94,7 +93,6 @@ def test_wrong_future_numbers_do_not_change_past_positioning():
     assert _moved(["2009-01-02", "2013-09-30", "2013-10-22", "2019-02-15", "2024-02-20"]) == {}
 
 
-@pytest.mark.xfail(reason="open finding: reports after a backlog are usable before the backlog (cot_available, cot_release)", strict=False)
 def test_wrong_future_numbers_do_not_change_past_positioning_after_a_backlog():
     assert _moved(["2013-11-13", "2013-11-20", "2023-03-22"]) == {}
 
@@ -117,18 +115,15 @@ def test_macro_rows_become_public_in_order(table, freq):
     assert A.inversions(pd.Series(M.release_dates(table, ref), index=ref)) == []
 
 
-@pytest.mark.xfail(reason="open finding: use avail.cummax() in cot_available and cot_release", strict=False)
 def test_positioning_reports_become_public_in_order():
     weeks = pd.date_range("2000-06-06", "2026-06-30", freq="W-TUE")
     assert A.inversions(G.cot_release(weeks)) == []
 
 
-@pytest.mark.xfail(reason="open finding: CPI, PPI and the Treasury statement can come after the 20th", strict=False)
 def test_no_number_is_used_before_its_known_release():
     assert A.early_releases().empty
 
 
-@pytest.mark.xfail(reason="open finding: two reports a week since December 2026, windows count rows", strict=False)
 def test_positioning_has_one_report_per_week():
     twice = pd.bdate_range("2027-01-04", "2027-03-31")
     twice = twice[twice.dayofweek.isin([0, 2])]
@@ -169,14 +164,19 @@ def test_fast_tests_equal_the_harness(market):
         assert auc(S[:, j]) == pytest.approx((b["lo"], b["hi"]), abs=2e-3)  # ties at the clip are split
 
 
-def test_fast_panel_test_equals_the_harness():
+@pytest.mark.parametrize("version", [1, 2])
+def test_fast_panel_test_equals_the_harness(version, monkeypatch):
     panel = synthetic_panel(8, "2004-01-01", "2014-12-31", seed=3)
-    F = A.PanelTest(panel, end="2014-12-31", n_boot=100)
+    panel.meta["funded"] = np.arange(len(panel.meta)) % 2 == 0
+    cash = pd.Series(np.where(panel.close.index.year % 4 < 2, 0.06, 0.0) / 252, panel.close.index)
+    monkeypatch.setattr(H, "cash_returns", lambda: cash[::2])  # T-bills are not quoted on every trading day
+    F = A.PanelTest(panel, end="2014-12-31", n_boot=100, version=version)
     S = A.panel_scores("mixed", 21, len(F.days), len(F.assets), np.random.default_rng(1))
-    a = F(S)
-    b = H.evaluate_panel(pd.DataFrame(S, index=F.days, columns=F.assets), panel, 21, end="2014-12-31", n_boot=100, synthetic=True)
+    a, scores = F(S), pd.DataFrame(S, index=F.days, columns=F.assets)
+    b = H.evaluate_panel(scores, panel, 21, end="2014-12-31", n_boot=100, synthetic=True, version=version)
     assert a["mean_ic"] == pytest.approx(b["mean_ic"], abs=1e-6) and a["ic_lo"] == pytest.approx(b["ic_ci"][0], abs=1e-5)
     assert (a["ic_p"], a["sharpe_p"]) == (b["ic_p"], b["sharpe_p"]) and a["sharpe"] == pytest.approx(b["timing_sharpe"], abs=1e-6)
+    assert a["ic_lo_4"] == pytest.approx(b["ic_lo_4"], abs=1e-5) and a["sharpe_lo_4"] == pytest.approx(b["sharpe_lo_4"], abs=1e-4)
 
 
 def test_random_scores_rarely_look_skilful(market):

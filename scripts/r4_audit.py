@@ -5,8 +5,8 @@ Only random scores and the three public strategies (neutral, champion, buy and h
 of the test period. Signals made from real prices or yields are used before 28 November 2008, or
 on panels whose returns were made unpredictable by random signs.
 
-    python scripts/r4_audit.py                    # about 4 minutes
-    python scripts/r4_audit.py --scale 8          # replicate counts of the report (about 30 minutes)
+    python scripts/r4_audit.py                    # about 5 minutes
+    python scripts/r4_audit.py --scale 8          # replicate counts of the report (about 40 minutes)
     python scripts/r4_audit.py --only dsr,targets # some checks; results are merged into the .json
 """
 from __future__ import annotations
@@ -19,6 +19,7 @@ import sys
 import time
 import warnings
 from dataclasses import replace
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -509,35 +510,56 @@ def check_size_gold(scale: float) -> dict:
         for j0 in range(0, few, 20):
             copies = np.concatenate([S[:, j][turn] for j in range(j0, min(few, j0 + 20))], axis=1)
             z = _sr(excess_many(positions_many(copies, v), ex)).reshape(-1, n_rot)
-            rot += list((z >= sr[j0 : j0 + len(z)][:, None]).mean(1))
+            rot += list((1 + (z >= sr[j0 : j0 + len(z)][:, None]).sum(1)) / (n_rot + 1))
         row["rotation_test p<.05"] = float((np.array(rot) < 0.05).mean())
         out["rates"][label] = row
     return out
 
 
 # ----------------------------------------------------------------- panel test
+@lru_cache(maxsize=4)
+def _panel_draws(m: int, m1: int, block: int, n_boot: int, seed: int, blocks: tuple) -> tuple[dict, np.ndarray]:
+    """How often each resample takes each day; the order of the draws is the harness's."""
+    rng, w, w1 = np.random.default_rng(seed), [], []
+    for _ in range(n_boot):
+        w.append(np.bincount(H.stationary_indices(m, block, rng), minlength=m).astype(np.float32))
+        w1.append(np.bincount(H.stationary_indices(m1, 21, rng), minlength=m1).astype(np.float32))
+    W = {"": np.stack(w)}
+    for b in blocks:
+        r = np.random.default_rng([seed, b])
+        W[f"_{b}"] = _counts(lambda: H.stationary_indices(m, b, r), m, n_boot)  # noqa: B023
+    return W, np.stack(w1)
+
+
 class PanelTest:
-    """``harness.evaluate_panel`` for score matrices (days x assets), with the labels and the
-    resampled days computed once. ``rf`` (annual yield in percent by day) turns the total returns of funded
-    assets into returns over cash, which the harness does not do. ``blocks`` are further mean block lengths
-    at which the IC test is repeated."""
+    """``harness.evaluate_panel`` for score matrices (days x assets), with the labels and the resampled days
+    computed once. ``version=1`` is the measure this audit examined first; there, ``rf`` (annual yield in percent
+    by day) turns the total returns of funded assets into returns over cash, which version 2 always does.
+    ``blocks`` are further mean block lengths at which the IC test is repeated."""
 
     def __init__(self, panel: Panel, horizon: int = 21, skip: int = 1, start=TEST_START, end=AS_OF, n_boot: int = 1000, seed: int = 0,
-                 blocks=(), rf: pd.Series | None = None, drop=()):
+                 blocks=(), rf: pd.Series | None = None, drop=(), version: int = 2):
         start, end = pd.Timestamp(start), pd.Timestamp(end)
         idx = panel.close.index
         self.days = idx[(idx >= start) & (idx <= end)]
         n = len(self.days)
+        meta = panel.meta
+        simple = H.cash_returns() if version == 2 and meta["funded"].astype(bool).any() else None
+        allowed = H.skill_markets(panel) if version == 2 else [a for a in panel.assets if not meta.at[a, "precious"] and meta.at[a, "cls"] != "vol"]
         self.items, self.assets = [], []
         self.count, self.live = np.zeros(n), np.zeros(n)
-        for a in panel.assets:
-            if panel.meta.at[a, "precious"] or panel.meta.at[a, "cls"] == "vol" or a in drop:
+        for a in allowed:
+            if a in drop:
                 continue
             c = panel.series(a).loc[:end]
             own = c.loc[start:].index
             if len(own) < 273:
                 continue
-            cash = _daily_cash(rf, c.index) if rf is not None and bool(panel.meta.at[a, "funded"]) else None
+            cash = None
+            if bool(meta.at[a, "funded"]) and version == 2:
+                cash = simple.reindex(simple.index.union(c.index)).ffill().reindex(c.index).fillna(0.0)
+            elif bool(meta.at[a, "funded"]) and rf is not None:
+                cash = _daily_cash(rf, c.index)
             t = forward_targets(c, horizon, cash, skip=skip)
             r1 = np.log(c).diff() - (0.0 if cash is None else np.log1p(cash))
             y, one = t["y"].reindex(own).to_numpy(), (r1.shift(-(skip + 1)) / t["vol"]).reindex(own).to_numpy()
@@ -549,15 +571,7 @@ class PanelTest:
             self.live[pos[ok1]] += 1
         self.keep, self.keep1 = self.count > 0, self.live > 0
         m, m1 = int(self.keep.sum()), int(self.keep1.sum())
-        rng, w, w1 = np.random.default_rng(seed), [], []
-        for _ in range(n_boot):  # the order of the draws is the harness's
-            w.append(np.bincount(H.stationary_indices(m, max(21, horizon), rng), minlength=m))
-            w1.append(np.bincount(H.stationary_indices(m1, 21, rng), minlength=m1))
-        self.W1 = np.stack(w1).astype(np.float32)
-        self.W = {"": np.stack(w).astype(np.float32)}
-        for b in blocks:
-            r = np.random.default_rng([seed, b])
-            self.W[f"_{b}"] = _counts(lambda: H.stationary_indices(m, b, r), m, n_boot)  # noqa: B023
+        self.W, self.W1 = _panel_draws(m, m1, max(21, horizon if version == 1 else 3 * horizon), n_boot, seed, tuple(blocks))
         self.wc = {b: W @ self.count[self.keep] for b, W in self.W.items()}
 
     def __call__(self, S: np.ndarray) -> dict:
@@ -575,7 +589,8 @@ class PanelTest:
         m1, m2 = self.W1 @ book / len(book), self.W1 @ (book * book) / len(book)
         sr = m1 / np.sqrt((m2 - m1**2) * len(book) / (len(book) - 1)) * YEAR
         out = {"mean_ic": total.sum() / self.count.sum(), "ic_boot_sd": draws[""].std(), "sharpe": H._sr(book),
-               "sharpe_p": (sr <= 0).mean(), "ics": np.array(ics)}
+               "sharpe_p": (sr <= 0).mean(), "ics": np.array(ics), "ic_lo_4": np.percentile(draws[""], 0.625),
+               "sharpe_lo_4": np.percentile(sr, 0.625)}
         for b, d in draws.items():
             out |= {f"ic_p{b}": (d <= 0).mean(), f"ic_lo{b}": np.percentile(d, 2.5)}
         return out
@@ -614,14 +629,14 @@ def _rate(d: pd.DataFrame) -> dict:
 
 
 def check_size_panel(scale: float) -> dict:
-    """The same question for ``evaluate_panel`` on the real panel."""
+    """The same question for the first version of ``evaluate_panel`` on the real panel."""
     from gold_quant.r4.panel import load_panel
 
     panel, R = load_panel(), max(20, int(50 * scale))
-    F = PanelTest(panel, blocks=(63, 126))
+    F = PanelTest(panel, blocks=(63, 126), version=1)
     n, k = len(F.days), len(F.assets)
     S = panel_scores("mixed", 21, n, k, np.random.default_rng(5))
-    a, b = F(S), H.evaluate_panel(pd.DataFrame(S, index=F.days, columns=F.assets), panel, 21, synthetic=True)
+    a, b = F(S), H.evaluate_panel(pd.DataFrame(S, index=F.days, columns=F.assets), panel, 21, synthetic=True, version=1, n_boot=1000)
     out = {"replicates": R, "markets": k, "rates": {},
            "max_gap_to_harness": max(abs(a["mean_ic"] - b["mean_ic"]), abs(a["ic_lo"] - b["ic_ci"][0]), abs(a["ic_p"] - b["ic_p"]),
                                      abs(a["sharpe"] - b["timing_sharpe"]), abs(a["sharpe_p"] - b["sharpe_p"]))}
@@ -633,17 +648,18 @@ def check_size_panel(scale: float) -> dict:
 
 
 # ------------------------------------------- scores made from past prices, and cash
-def without_predictability(panel: Panel, rng, start="2002-06-01", cash: pd.Series | None = None) -> Panel:
+def without_predictability(panel: Panel, rng, start="2002-06-01", cash: pd.Series | None = None, premium: float = 0.0) -> Panel:
     """The panel with every day's cross-section of demeaned returns multiplied by one random sign.
     Volatility clustering and the correlation between markets survive; no return is predictable.
-    ``cash`` (annual yield in percent) is added back to the funded markets as a drift."""
+    ``cash`` (annual yield in percent) is added back to the funded markets as a drift, and ``premium``
+    (an annual Sharpe ratio) to every market."""
     keep = [a for a in panel.assets if not panel.meta.at[a, "precious"] and panel.meta.at[a, "cls"] != "vol"]
     px = panel.close.loc[start:AS_OF, keep]
     sign = pd.Series(rng.choice([-1.0, 1.0], size=len(px)), index=px.index)
     out = {}
     for a in keep:
         r = np.log(px[a].dropna()).diff().iloc[1:]
-        r = (r - r.mean()).clip(-10 * r.std(), 10 * r.std()) * sign.reindex(r.index)
+        r = (r - r.mean()).clip(-10 * r.std(), 10 * r.std()) * sign.reindex(r.index) + premium * r.std() / YEAR
         if cash is not None and bool(panel.meta.at[a, "funded"]):
             r = r + np.log1p(_daily_cash(cash, r.index))
         out[a] = np.exp(r.cumsum())
@@ -660,7 +676,7 @@ def past_return_scores(panel: Panel, days: pd.DatetimeIndex, assets: list[str], 
 
 
 def check_panel_bias(scale: float) -> dict:
-    """Mean IC of rules based on past prices, and of the T-bill yield, when nothing is predictable."""
+    """Mean IC of rules based on past prices, and of the T-bill yield, when nothing is predictable (first version)."""
     from gold_quant.r4.panel import load_panel
 
     panel, y, R = load_panel(), tbill_yield(), max(8, int(12 * scale))
@@ -668,7 +684,7 @@ def check_panel_bias(scale: float) -> dict:
     for i in range(R):
         rng = np.random.default_rng([77, i])
         q = without_predictability(panel, rng)
-        F = PanelTest(q, n_boot=300, seed=i)
+        F = PanelTest(q, n_boot=300, seed=i, version=1)
         for w in (21, 63, 252, 756):
             S = past_return_scores(q, F.days, F.assets, w)
             rows.setdefault(f"momentum {w}", []).append(F(S))
@@ -677,10 +693,56 @@ def check_panel_bias(scale: float) -> dict:
         level = y.reindex(y.index.union(F.days)).ffill().reindex(F.days).to_numpy()
         level = np.repeat(((level - level.mean()) / level.std())[:, None], len(F.assets), axis=1)
         for label, rf in (("total returns", None), ("returns over cash", y)):
-            F = PanelTest(q, n_boot=300, seed=i, rf=rf)
+            F = PanelTest(q, n_boot=300, seed=i, rf=rf, version=1)
             rows.setdefault(f"T-bill yield as score, {label}", []).append(F(level))
             rows.setdefault(f"momentum 252 with cash, {label}", []).append(F(past_return_scores(q, F.days, F.assets, 252)))
     return {"replicates": R, "rates": {k: _rate(pd.DataFrame(v)) for k, v in rows.items()}}
+
+
+def _rate_q3(d: pd.DataFrame) -> dict:
+    ic, sr = d["ic_lo_4"] > 0, d["sharpe_lo_4"] > 0
+    return {"mean IC": float(d["mean_ic"].mean()), "mean timing Sharpe": float(d["sharpe"].mean()), "IC p<.05": float((d["ic_p"] < 0.05).mean()),
+            "Sharpe p<.05": float((d["sharpe_p"] < 0.05).mean()), "IC above 0 at 98.75%": float(ic.mean()),
+            "Sharpe above 0 at 98.75%": float(sr.mean()), "question 3 says yes": float((ic & sr).mean())}
+
+
+def check_question_3(scale: float) -> dict:
+    """How often the present measure (version 2) says yes to question 3 without any skill, that is, how often the
+    98.75% intervals of the mean IC and of the timing Sharpe ratio both lie above zero. Random scores meet the
+    real panel; past prices, the T-bill yield and scores that are long on average meet panels without
+    predictability, with interest and (where stated) a constant premium of Sharpe 0.3 per market."""
+    from gold_quant.r4.panel import load_panel
+
+    panel, y, R, Q = load_panel(), tbill_yield(), max(20, int(50 * scale)), max(8, int(12 * scale))
+    F = PanelTest(panel, n_boot=4000)
+    n, k = len(F.days), len(F.assets)
+    S = panel_scores("mixed", 21, n, k, np.random.default_rng(5))
+    a, b = F(S), H.evaluate_panel(pd.DataFrame(S, index=F.days, columns=F.assets), panel, 21, synthetic=True)
+    out = {"replicates, random scores": R, "replicates, made-up panels": Q, "markets": k,
+           "max_gap_to_harness": max(abs(a["mean_ic"] - b["mean_ic"]), abs(a["sharpe"] - b["timing_sharpe"]), abs(a["ic_p"] - b["ic_p"]),
+                                     abs(a["ic_lo_4"] - b["ic_lo_4"]), abs(a["sharpe_lo_4"] - b["sharpe_lo_4"])), "rates": {}}
+    for kind in ("independent", "mixed", "common"):
+        for hl in (5, 21, 126):
+            rows = [F(panel_scores(kind, hl, n, k, np.random.default_rng([i, hl, len(kind), 2]))) for i in range(R)]
+            out["rates"][f"random, {kind}, half-life {hl}"] = _rate_q3(pd.DataFrame(rows))
+    rows: dict[str, list] = {}
+    for i in range(Q):
+        q = without_predictability(panel, np.random.default_rng([78, i]), cash=y)
+        F = PanelTest(q, n_boot=4000)
+        level = y.reindex(y.index.union(F.days)).ffill().reindex(F.days).to_numpy()
+        rows.setdefault("T-bill yield", []).append(F(np.repeat(((level - level.mean()) / level.std())[:, None], len(F.assets), axis=1)))
+        for w in (21, 63, 252, 756):
+            S = past_return_scores(q, F.days, F.assets, w)
+            rows.setdefault(f"momentum {w}", []).append(F(S))
+            rows.setdefault(f"reversal {w}", []).append(F(-S))
+        q = without_predictability(panel, np.random.default_rng([78, i]), cash=y, premium=0.3)
+        F = PanelTest(q, n_boot=4000)
+        S = past_return_scores(q, F.days, F.assets, 756)
+        rows.setdefault("premium: reversal 756", []).append(F(-S))
+        rows.setdefault("premium: 1 + reversal 756", []).append(F(1 - S))
+        rows.setdefault("premium: 1 + random, half-life 63", []).append(F(1 + ar_scores(63, len(F.days), len(F.assets), np.random.default_rng([79, i]))))
+    out["rates"] |= {k: _rate_q3(pd.DataFrame(v)) for k, v in rows.items()}
+    return out
 
 
 def reversing_jumps(close: pd.Series) -> list[str]:
@@ -697,7 +759,7 @@ def check_panel_markets(scale: float) -> dict:
     from gold_quant.r4.panel import load_panel
 
     panel, y = load_panel(), tbill_yield()
-    kw = {"start": "1999-02-01", "end": DEV_END, "n_boot": 300}
+    kw = {"start": "1999-02-01", "end": DEV_END, "n_boot": 300, "version": 1}
     F, G = PanelTest(panel, **kw), PanelTest(panel, rf=y, **kw)
     m21, m252 = (past_return_scores(panel, F.days, F.assets, w) for w in (21, 252))
     level = np.repeat(y.reindex(y.index.union(F.days)).ffill().reindex(F.days).to_numpy()[:, None], len(F.assets), axis=1)
@@ -776,7 +838,7 @@ def check_dsr(scale: float) -> dict:
 # ----------------------------------------------------------------------- main
 CHECKS = {"calendar": check_calendar, "availability": check_availability, "corruption": check_corruption, "backtest": check_backtest,
           "targets": check_targets, "dsr": check_dsr, "panel_markets": check_panel_markets, "size_gold": check_size_gold,
-          "size_panel": check_size_panel, "panel_bias": check_panel_bias}
+          "size_panel": check_size_panel, "panel_bias": check_panel_bias, "question_3": check_question_3}
 
 
 def _round(x):

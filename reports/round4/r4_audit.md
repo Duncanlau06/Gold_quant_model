@@ -4,12 +4,12 @@
 
 The audit met the test period with random scores and the three public strategies only. The first fitted models were evaluated on gold
 (macro family, 00:06 UTC on the 23rd) while this was being written; nothing here uses them, and findings 3 and 4 touch their inputs.
-Numbers: `r4_audit.json` (`python scripts/r4_audit.py --scale 8`; the default run takes about 4 minutes). Regression tests:
-`tests/test_r4_audit.py`. Four of them are marked `xfail` and describe findings 3 to 5; remove the marks with the bugs.
+Numbers: `r4_audit.json` (`python scripts/r4_audit.py --scale 8`; the default run takes about 5 minutes). Regression tests:
+`tests/test_r4_audit.py`. File and line numbers refer to the code before the repairs.
 
 **Verdict.** Nothing critical. The harness's arithmetic is right to the cent, and the 191 features survive 180 corrupted futures
-with one exception (finding 3). The weak spot is `evaluate_panel`: it can answer question 3, and with it the adoption rule,
-with yes for reasons that are not skill. No panel test has been run yet, so findings 1, 2, 6 and 7 can be fixed for free now.
+with one exception (finding 3). The weak spot was `evaluate_panel`: it could answer question 3, and with it the adoption rule,
+with yes for reasons that are not skill. Findings 1 to 7 were repaired before any panel test was run; see "Fixes verified".
 
 ### Moderate
 
@@ -119,3 +119,38 @@ instead of first-released values (needs vintages); FOMC and jobs dates only from
 Sources found by search: BLS releases for the months above and its note on the 2004 PPI delay; Treasury statements sm806, jy0428, jy1043; CFTC 9316-26,
 9336-26, 6745-13; Federal Reserve H.15 and H.10 pages; Treasury yield curve methodology; matteoiacoviello.com/gpr.htm. Papers (record or abstract only): Bailey
 and Lopez de Prado 2014, Stambaugh 1999, Miffre and Rallis 2007, Erb and Harvey 2006.
+
+## Fixes verified (23 December 2026, 04:35 UTC)
+
+Findings 1 to 7 are repaired, and the repairs hold. Finding 8 will be stated next to the result it concerns. The rates for question 3 were
+measured (04:31 UTC) before the first panel test was recorded (04:33 UTC).
+
+- **New panel measure.** A plain loop over days gives the same IC (8 digits) and Sharpe ratio (6 digits) for SHY, SPX, N225, SENSEX, EUR, CORN and HYG.
+  `cash_returns()` is yesterday's T-bill yield / 252 on all 16,728 days since 1960, without gaps.
+- **Question 3 without skill** (`--only question_3 --scale 2`; both 98.75% intervals above zero):
+
+| scores without skill | cases | IC above 0 | timing Sharpe above 0 | question 3 says yes |
+|---|---|---|---|---|
+| random, real panel (three kinds, half-lives 5, 21, 126) | 900 | 1.0% | 0.6% | **0 of 900** |
+| momentum and reversal over 21 to 756 days, made-up panels | 192 | 6.3% | 1.6% | **1 of 192** |
+| reversal over 756 days alone | 24 | 29% | 0% | 0 of 24 |
+| T-bill yield, made-up panels with interest | 24 | 0% | 0% | 0 of 24 |
+| random + 1 (always long), panels with a premium of Sharpe 0.3 per market | 24 | 0% | 92% | 0 of 24 |
+| reversal 756 + 1, the same panels | 24 | 25% | 4% | 1 of 24 |
+
+  Neither half means anything alone: old losers push up the IC, a long position pushes up the Sharpe ratio. Quote both or none.
+  The lower rows rest on 24 made-up panels, so their shares are rough (up to 9 points of standard error), and the 192 cases are not independent.
+- **Guard.** Refused as intended: unregistered names, other scores without `bugfix`, precious metals, `version=1`, nine missing markets.
+- **Features.** No leak at 24 cutoffs for all modules and at 73 more around the backlogs for the two repaired ones; no table runs backwards; no known
+  release is used early; one positioning report a week; `features.pkl` equals a rebuild. The four tests that were expected to fail now pass.
+- **Minor findings.** The archive's closing price and the p-value of `rotation_test` are repaired. The duplicate feature stays: it belongs to a
+  registered configuration.
+- **Gold.** Blocks of 63 days lower the error of the IC test from 7-14% to 6-9%, not to 5%. Read a p-value between 0.02 and 0.05 as weak.
+
+Still open, all minor (`harness.py`, branch `is_test` of `evaluate_panel`):
+
+- `horizon` and `skip` are not compared with the registration. Known scores can be evaluated at another horizon without a new ledger row.
+  *Fix:* refuse unless `skip == 1` and `horizon` equals the registered one.
+- Missing days are not noticed: scores for every second day were accepted. *Fix:* refuse if `n_obs` is below 90% of the days the eligible markets
+  offer (full scores give 359,122). Until then, compare `n_obs` in the ledger.
+- `synthetic=True` and another `reports` folder still allow unrecorded looks. Phase 2 will search the scripts for them.

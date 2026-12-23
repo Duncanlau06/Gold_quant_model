@@ -137,8 +137,13 @@ def test_the_panel_test_period_is_guarded(tmp_path):
     for forbidden in (dict(precious=True), dict(version=1)):  # gold itself, and the measure used before the audit
         with pytest.raises(PermissionError):
             H.evaluate_panel(s, p, 21, **test, **forbidden)
+    for horizon, skip in ((63, 1), (21, 5)):  # known scores at another horizon would be an unrecorded second look
+        with pytest.raises(PermissionError):
+            H.evaluate_panel(s, p, horizon, skip=skip, **test)
     with pytest.raises(ValueError):  # leaving out markets that went badly
         H.evaluate_panel(s.drop(columns="A02"), p, 21, **test)
+    with pytest.raises(ValueError):  # or days
+        H.evaluate_panel(s.iloc[::2], p, 21, **test)
     H.evaluate_panel(s, p, 21, **test)
     H.evaluate_panel(s, p, 21, **test)  # same numbers: free
     log = pd.read_csv(tmp_path / "panel_ledger.csv")
