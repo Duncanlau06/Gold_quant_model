@@ -77,7 +77,7 @@ An independent agent tried to break the data, the tests and the models.
 - **Data.** A few positioning, inflation and Treasury figures were used some days before publication (35 test days), and one positioning report before
   it existed (220 test days). Both were repaired, and the macro family was scored again: its Sharpe ratio went from 0.50 to 0.49.
 - **Models: no leak found.** Replacing all data after a cut-off with wrong numbers changed no earlier forecast in any of the four families. Every
-  recorded result, the final model included, was reproduced with separate code.
+  result that counts, the final model included, was reproduced with separate code.
 - **The code does not hide this kind of skill.** In made-up markets with a weak trend planted in them, all nine models that learn from many markets found it. That proves the
   machinery for trends, not for every pattern a market may hold.
 - **One flaw stays.** Part of the sparse family learns from days its encoder has already seen, which can cost skill. It was found after the test, so
@@ -87,7 +87,8 @@ Details: [r4_audit.md](r4_audit.md).
 
 ## What to keep in mind
 
-- **Power.** With 18 years of one asset, a true gain in Sharpe ratio below about 0.3 cannot be told from luck. A small edge may exist; it is not shown.
+- **Power.** With 18 years of one asset, a forecast that truly adds 0.2 to the Sharpe ratio would have been noticed in about four cases of five, one that
+  adds 0.1 in only two of five. A small edge may exist; it is not shown.
 - **One early look.** A trial run of `r4_final.py` showed the trend family's test result before the other models were finished. It has nothing to fit and was
   already registered, and no choice was made from it. Trend rules had also done well on these years in rounds 1-3.
 - **Trading at the same close.** Signals trade at the close they are computed from. One close later the Sharpe ratios are 0.51 (final model), 0.57 (champion) and

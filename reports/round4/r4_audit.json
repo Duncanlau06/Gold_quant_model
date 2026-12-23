@@ -1053,7 +1053,7 @@
  },
  "ledger": {
   "scale": 4.0,
-  "seconds": 20.6,
+  "seconds": 43.3,
   "neutral": {
    "same close": 0.52983,
    "next close": 0.48995
@@ -1234,32 +1234,210 @@
     0.17265
    ]
   },
+  "chart_themes_sparse": {
+   "saved score is the evaluated one": true,
+   "days": 4539,
+   "gap to the ledger": 4.5214e-05,
+   "sharpe": 0.57244,
+   "sharpe, next close": 0.53442,
+   "gain, next close": 0.044471,
+   "ic": 0.068958,
+   "ic that 5% of random scores exceed": 0.13992,
+   "p of the ic, random phases": 0.2059,
+   "p of the ic, ledger": 0.137,
+   "p of the sharpe, ledger": 0.093,
+   "p of the ic, rotated by 252 days or more": 0.048291,
+   "p of the sharpe, rotated by 252 days or more": 0.083952,
+   "p of the ic, rotated by 63 days or more": 0.10938,
+   "p of the sharpe, rotated by 63 days or more": 0.13723,
+   "autocorrelation at 1, 5, 21, 63, 126, 252 days": [
+    0.97501,
+    0.89651,
+    0.65707,
+    0.38031,
+    0.38473,
+    0.21272
+   ]
+  },
+  "chart_themes_dense": {
+   "saved score is the evaluated one": true,
+   "days": 4539,
+   "gap to the ledger": 4.256e-05,
+   "sharpe": 0.52332,
+   "sharpe, next close": 0.48546,
+   "gain, next close": -0.0044883,
+   "ic": 0.065743,
+   "ic that 5% of random scores exceed": 0.1413,
+   "p of the ic, random phases": 0.22739,
+   "p of the ic, ledger": 0.18,
+   "p of the sharpe, ledger": 0.2193,
+   "p of the ic, rotated by 252 days or more": 0.046805,
+   "p of the sharpe, rotated by 252 days or more": 0.20282,
+   "p of the ic, rotated by 63 days or more": 0.10734,
+   "p of the sharpe, rotated by 63 days or more": 0.25408,
+   "autocorrelation at 1, 5, 21, 63, 126, 252 days": [
+    0.98372,
+    0.90961,
+    0.66075,
+    0.35838,
+    0.38838,
+    0.19348
+   ]
+  },
+  "chart_themes_untrained": {
+   "saved score is the evaluated one": true,
+   "days": 4539,
+   "gap to the ledger": 3.9255e-05,
+   "sharpe": 0.51702,
+   "sharpe, next close": 0.51268,
+   "gain, next close": 0.022737,
+   "ic": 0.040639,
+   "ic that 5% of random scores exceed": 0.128,
+   "p of the ic, random phases": 0.30435,
+   "p of the ic, ledger": 0.293,
+   "p of the sharpe, ledger": 0.2392,
+   "p of the ic, rotated by 252 days or more": 0.14339,
+   "p of the sharpe, rotated by 252 days or more": 0.25186,
+   "p of the ic, rotated by 63 days or more": 0.20788,
+   "p of the sharpe, rotated by 63 days or more": 0.30367,
+   "autocorrelation at 1, 5, 21, 63, 126, 252 days": [
+    0.96417,
+    0.86259,
+    0.5838,
+    0.30318,
+    0.34435,
+    0.22422
+   ]
+  },
+  "chart_sparse": {
+   "saved score is the evaluated one": true,
+   "days": 4539,
+   "gap to the ledger": 4.0115e-05,
+   "sharpe": 0.6003,
+   "sharpe, next close": 0.57737,
+   "gain, next close": 0.087421,
+   "ic": 0.06974,
+   "ic that 5% of random scores exceed": 0.13729,
+   "p of the ic, random phases": 0.21339,
+   "p of the ic, ledger": 0.116,
+   "p of the sharpe, ledger": 0.0365,
+   "p of the ic, rotated by 252 days or more": 0.043091,
+   "p of the sharpe, rotated by 252 days or more": 0.029718,
+   "p of the ic, rotated by 63 days or more": 0.10734,
+   "p of the sharpe, rotated by 63 days or more": 0.08288,
+   "autocorrelation at 1, 5, 21, 63, 126, 252 days": [
+    0.97481,
+    0.89956,
+    0.66739,
+    0.37015,
+    0.39552,
+    0.25548
+   ]
+  },
+  "lstm_ensemble": {
+   "saved score is the evaluated one": true,
+   "days": 4539,
+   "gap to the ledger": 3.2599e-05,
+   "sharpe": 0.55709,
+   "sharpe, next close": 0.49481,
+   "gain, next close": 0.0048625,
+   "ic": 0.086373,
+   "ic that 5% of random scores exceed": 0.12287,
+   "p of the ic, random phases": 0.12644,
+   "p of the ic, ledger": 0.067,
+   "p of the sharpe, ledger": 0.1495,
+   "p of the ic, rotated by 252 days or more": 0.014859,
+   "p of the sharpe, rotated by 252 days or more": 0.12927,
+   "p of the ic, rotated by 63 days or more": 0.076766,
+   "p of the sharpe, rotated by 63 days or more": 0.18546,
+   "autocorrelation at 1, 5, 21, 63, 126, 252 days": [
+    0.97904,
+    0.81987,
+    0.43066,
+    0.29623,
+    0.27309,
+    0.17056
+   ]
+  },
+  "linear_ensemble": {
+   "saved score is the evaluated one": true,
+   "days": 4539,
+   "gap to the ledger": 4.2498e-05,
+   "sharpe": 0.56196,
+   "sharpe, next close": 0.56319,
+   "gain, next close": 0.073245,
+   "ic": 0.083529,
+   "ic that 5% of random scores exceed": 0.14336,
+   "p of the ic, random phases": 0.18241,
+   "p of the ic, ledger": 0.101,
+   "p of the sharpe, ledger": 0.1163,
+   "p of the ic, rotated by 252 days or more": 0.033432,
+   "p of the sharpe, rotated by 252 days or more": 0.12481,
+   "p of the ic, rotated by 63 days or more": 0.097826,
+   "p of the sharpe, rotated by 63 days or more": 0.18478,
+   "autocorrelation at 1, 5, 21, 63, 126, 252 days": [
+    0.99066,
+    0.92758,
+    0.63453,
+    0.37741,
+    0.38132,
+    0.22715
+   ]
+  },
+  "equal_weight": {
+   "saved score is the evaluated one": true,
+   "days": 4539,
+   "gap to the ledger": 4.0352e-05,
+   "sharpe": 0.5538,
+   "sharpe, next close": 0.50914,
+   "gain, next close": 0.019193,
+   "ic": 0.07766,
+   "ic that 5% of random scores exceed": 0.13896,
+   "p of the ic, random phases": 0.18841,
+   "p of the ic, ledger": 0.115,
+   "p of the sharpe, ledger": 0.1429,
+   "p of the ic, rotated by 252 days or more": 0.026003,
+   "p of the sharpe, rotated by 252 days or more": 0.14339,
+   "p of the ic, rotated by 63 days or more": 0.092391,
+   "p of the sharpe, rotated by 63 days or more": 0.20109,
+   "autocorrelation at 1, 5, 21, 63, 126, 252 days": [
+    0.98725,
+    0.9189,
+    0.71145,
+    0.4788,
+    0.40493,
+    0.21848
+   ]
+  },
+  "equal_weight_vol_forecast": "scores not saved here",
+  "shrunk_weights": "scores not saved here",
+  "trend": "scores not saved here",
   "best of all": {
    "ic, rotated by 252 days or more": {
     "smallest p": 0.014126,
-    "p as small by chance": 0.067658,
-    "distance as large by chance": 0.19182
+    "p as small by chance": 0.085502,
+    "distance as large by chance": 0.12862
    },
    "sharpe, rotated by 252 days or more": {
-    "smallest p": 0.050558,
-    "p as small by chance": 0.22751,
-    "distance as large by chance": 0.2
+    "smallest p": 0.028996,
+    "p as small by chance": 0.18959,
+    "distance as large by chance": 0.23941
    },
    "ic, rotated by 63 days or more": {
-    "smallest p": 0.086336,
-    "p as small by chance": 0.26717,
-    "distance as large by chance": 0.27396
+    "smallest p": 0.076139,
+    "p as small by chance": 0.24881,
+    "distance as large by chance": 0.25901
    },
    "sharpe, rotated by 63 days or more": {
     "smallest p": 0.078178,
-    "p as small by chance": 0.2964,
-    "distance as large by chance": 0.2692
+    "p as small by chance": 0.33243,
+    "distance as large by chance": 0.2998
    }
   }
  },
  "panel_ledger": {
   "scale": 4.0,
-  "seconds": 2.6,
+  "seconds": 8.0,
   "pooled_average": {
    "markets": 80,
    "n_obs": 358900,
@@ -1295,6 +1473,60 @@
    "saved scores are the evaluated ones": true,
    "n_obs in the ledger": 358900,
    "gap to the ledger": 3.7777e-05
+  },
+  "chart_themes_sparse": {
+   "markets": 80,
+   "n_obs": 358900,
+   "mean_ic": -0.028915,
+   "timing_sharpe": -0.16371,
+   "saved scores are the evaluated ones": true,
+   "n_obs in the ledger": 358900,
+   "gap to the ledger": 1.4897e-05
+  },
+  "chart_themes_dense": {
+   "markets": 80,
+   "n_obs": 358900,
+   "mean_ic": -0.035895,
+   "timing_sharpe": -0.2241,
+   "saved scores are the evaluated ones": true,
+   "n_obs in the ledger": 358900,
+   "gap to the ledger": 4.9345e-06
+  },
+  "chart_themes_untrained": {
+   "markets": 80,
+   "n_obs": 358900,
+   "mean_ic": -0.025236,
+   "timing_sharpe": -0.17869,
+   "saved scores are the evaluated ones": true,
+   "n_obs in the ledger": 358900,
+   "gap to the ledger": 3.6284e-05
+  },
+  "chart_sparse": {
+   "markets": 80,
+   "n_obs": 358900,
+   "mean_ic": -0.033082,
+   "timing_sharpe": -0.20058,
+   "saved scores are the evaluated ones": true,
+   "n_obs in the ledger": 358900,
+   "gap to the ledger": 1.7678e-05
+  },
+  "lstm_ensemble": {
+   "markets": 80,
+   "n_obs": 358900,
+   "mean_ic": -0.025684,
+   "timing_sharpe": -0.025924,
+   "saved scores are the evaluated ones": true,
+   "n_obs in the ledger": 358900,
+   "gap to the ledger": 2.3982e-05
+  },
+  "linear_ensemble": {
+   "markets": 80,
+   "n_obs": 358900,
+   "mean_ic": -0.037996,
+   "timing_sharpe": -0.224,
+   "saved scores are the evaluated ones": true,
+   "n_obs in the ledger": 358900,
+   "gap to the ledger": 3.9922e-06
   }
  },
  "model_leaks": {
@@ -1418,6 +1650,421 @@
    "sd of timing Sharpe": 0.22401,
    "Sharpe in the ledger": -0.223,
    "share with a Sharpe as low": 0.21667
+  }
+ },
+ "final": {
+  "scale": 1.0,
+  "seconds": 13.7,
+  "saved combined score against mine": 8.8818e-16,
+  "largest gap in Sharpe ratio and drawdown": 6.7724e-15,
+  "results": {
+   "model": {
+    "sharpe": 0.5538,
+    "max_drawdown": -0.3471
+   },
+   "neutral": {
+    "sharpe": 0.52983,
+    "max_drawdown": -0.35182
+   },
+   "trend + vol target": {
+    "sharpe": 0.57764,
+    "max_drawdown": -0.29044
+   },
+   "equal_weight_vol_forecast": {
+    "sharpe": 0.56035,
+    "max_drawdown": -0.33379
+   },
+   "shrunk_weights": {
+    "sharpe": 0.53977,
+    "max_drawdown": -0.34728
+   },
+   "trend": {
+    "sharpe": 0.54989,
+    "max_drawdown": -0.3521
+   }
+  },
+  "trials": {
+   "rounds 1-3": 207,
+   "ledger rows": 23,
+   "all": 253,
+   "final.json": 253
+  },
+  "deflated sharpe": {
+   "model": 0.78819,
+   "neutral": 0.75949,
+   "trend + vol target": 0.81713
+  },
+  "largest gap in the deflated sharpe": 5.218e-15,
+  "p, model against": {
+   "neutral": 0.41175,
+   "trend + vol target": 0.60575
+  },
+  "question 3": {
+   "opus_panel": false,
+   "opus_sparse": false,
+   "opus_sequence": false
+  },
+  "adoption": {
+   "sharpe at least the champion's": false,
+   "drawdown at most 5 points deeper": false,
+   "question 2 (p < 0.10) or 3": false
+  },
+  "one close later": {
+   "model": 0.50914,
+   "neutral": 0.48995,
+   "trend + vol target": 0.56839
+  },
+  "leave one out": {
+   "without trend": 0.56589,
+   "without panel": 0.54819,
+   "without sparse": 0.5628,
+   "without macro": 0.57214,
+   "without sequence": 0.55105,
+   "largest gap": 1.0325e-14
+  },
+  "five families are worth": 1.9331,
+  "correlation with trend": {
+   "trend": 1.0,
+   "panel": 0.75777,
+   "sparse": 0.9036,
+   "macro": 0.37375,
+   "sequence": 0.78224
+  },
+  "sharpe by period": {
+   "2008-2022": {
+    "model": 0.31814,
+    "neutral": 0.36228,
+    "trend + vol target": 0.33317
+   },
+   "2008-2012": {
+    "model": 1.0474,
+    "neutral": 1.288,
+    "trend + vol target": 1.1082
+   },
+   "2013-2018": {
+    "model": -0.67057,
+    "neutral": -0.4193,
+    "trend + vol target": -0.43241
+   },
+   "2019-2022": {
+    "model": 0.47383,
+    "neutral": 0.60047,
+    "trend + vol target": 0.19213
+   },
+   "2023-2026": {
+    "model": 1.2145,
+    "neutral": 1.106,
+    "trend + vol target": 1.2819
+   }
+  },
+  "deflated sharpe of the model with the leave-one-out runs counted": 0.78628,
+  "volatility forecast": {
+   "gap to the saved forecast": 9.7145e-17,
+   "2012-10-30": {
+    "scores before": 983,
+    "largest change before": 0.0,
+    "same gaps before": true,
+    "mean change after": 28.913
+   },
+   "2018-12-05": {
+    "scores before": 2518,
+    "largest change before": 0.0,
+    "same gaps before": true,
+    "mean change after": 23.331
+   }
+  }
+ },
+ "network_scores": {
+  "scale": 1.0,
+  "seconds": 28.6,
+  "lstm_ensemble, GOLD, refit 2008-12-04": {
+   "days": 252,
+   "training days": 1812,
+   "largest gap": 3.563e-07
+  },
+  "lstm_ensemble, GOLD, refit 2016-12-07": {
+   "days": 252,
+   "training days": 3828,
+   "largest gap": 2.0418e-07
+  },
+  "lstm_ensemble, GOLD, refit 2026-12-17": {
+   "days": 3,
+   "training days": 6348,
+   "largest gap": 3.1498e-08
+  },
+  "lstm_ensemble, N225, refit 2012-12-06": {
+   "days": 245,
+   "training days": 2307,
+   "largest gap": 1.9925e-07
+  },
+  "lstm_ensemble, EUR, refit 2012-12-06": {
+   "days": 251,
+   "training days": 649,
+   "largest gap": 2.3722e-07
+  },
+  "linear_ensemble, GOLD, refit 2008-12-04": {
+   "days": 252,
+   "training days": 1812,
+   "largest gap": 3.829e-07
+  },
+  "linear_ensemble, GOLD, refit 2016-12-07": {
+   "days": 252,
+   "training days": 3828,
+   "largest gap": 2.1013e-07
+  },
+  "linear_ensemble, GOLD, refit 2026-12-17": {
+   "days": 3,
+   "training days": 6348,
+   "largest gap": 9.9763e-08
+  },
+  "linear_ensemble, N225, refit 2012-12-06": {
+   "days": 245,
+   "training days": 2307,
+   "largest gap": 3.2003e-07
+  },
+  "linear_ensemble, EUR, refit 2012-12-06": {
+   "days": 251,
+   "training days": 649,
+   "largest gap": 1.8354e-07
+  }
+ },
+ "planted": {
+  "scale": 1.0,
+  "seconds": 290.6,
+  "the drift itself": {
+   "mean ic": 0.035572,
+   "timing sharpe": 1.0096,
+   "sharpe interval": [
+    0.33679,
+    1.7004
+   ],
+   "correlation with the drift": 1.0,
+   "on gold": 1.0
+  },
+  "momentum formula, raw": {
+   "mean ic": 0.012128,
+   "timing sharpe": 0.83992,
+   "sharpe interval": [
+    0.23971,
+    1.4905
+   ],
+   "correlation with the drift": 0.8195,
+   "on gold": 0.81618
+  },
+  "pooled_average": {
+   "mean ic": 0.041547,
+   "timing sharpe": 0.99488,
+   "sharpe interval": [
+    0.34786,
+    1.5507
+   ],
+   "correlation with the drift": 0.82057,
+   "on gold": 0.78616
+  },
+  "momentum_formula": {
+   "mean ic": 0.012053,
+   "timing sharpe": 0.82423,
+   "sharpe interval": [
+    0.16945,
+    1.4457
+   ],
+   "correlation with the drift": 0.79755,
+   "on gold": 0.81618
+  },
+  "pooled_linear": {
+   "mean ic": 0.037903,
+   "timing sharpe": 0.92018,
+   "sharpe interval": [
+    0.31185,
+    1.4709
+   ],
+   "correlation with the drift": 0.78334,
+   "on gold": 0.77148
+  },
+  "pooled_trees": {
+   "mean ic": 0.04071,
+   "timing sharpe": 1.0209,
+   "sharpe interval": [
+    0.40516,
+    1.5496
+   ],
+   "correlation with the drift": 0.79686,
+   "on gold": 0.74844
+  },
+  "lstm_ensemble": {
+   "mean ic": 0.04244,
+   "timing sharpe": 0.77362,
+   "sharpe interval": [
+    0.13104,
+    1.4259
+   ],
+   "correlation with the drift": 0.94685,
+   "on gold": 0.94975
+  },
+  "linear_ensemble": {
+   "mean ic": 0.037673,
+   "timing sharpe": 0.78677,
+   "sharpe interval": [
+    0.12056,
+    1.4575
+   ],
+   "correlation with the drift": 0.95222,
+   "on gold": 0.95588
+  },
+  "chart_themes_sparse": {
+   "mean ic": 0.027599,
+   "timing sharpe": 0.78558,
+   "sharpe interval": [
+    0.085686,
+    1.3891
+   ],
+   "correlation with the drift": 0.85669,
+   "on gold": 0.83246
+  },
+  "chart_themes_dense": {
+   "mean ic": 0.026126,
+   "timing sharpe": 0.73622,
+   "sharpe interval": [
+    0.068981,
+    1.3569
+   ],
+   "correlation with the drift": 0.89518,
+   "on gold": 0.8812
+  },
+  "chart_themes_untrained": {
+   "mean ic": 0.025187,
+   "timing sharpe": 0.8621,
+   "sharpe interval": [
+    0.21699,
+    1.4629
+   ],
+   "correlation with the drift": 0.86079,
+   "on gold": 0.85453
+  },
+  "chart_sparse": {
+   "mean ic": 0.029611,
+   "timing sharpe": 0.81622,
+   "sharpe interval": [
+    0.12496,
+    1.4147
+   ],
+   "correlation with the drift": 0.85626,
+   "on gold": 0.82903
+  }
+ },
+ "network_leaks": {
+  "scale": 1.0,
+  "seconds": 606.1,
+  "lstm_ensemble": {
+   "networks trained again": 6,
+   "largest change of a weight or of an output on training days": 0.0,
+   "scores before": 10131,
+   "largest change before": 0.0,
+   "same gaps before": true,
+   "mean change after": 0.99583
+  },
+  "linear_ensemble": {
+   "networks trained again": 6,
+   "largest change of a weight or of an output on training days": 0.0,
+   "scores before": 10131,
+   "largest change before": 0.0,
+   "same gaps before": true,
+   "mean change after": 1.0763
+  },
+  "chart_themes_sparse": {
+   "gap to the evaluated scores": 0.0,
+   "largest change of a regression weight, wrong after the refit day": 0.0,
+   "largest change of a regression weight, wrong inside": 0.0,
+   "scores before": 10131,
+   "largest change before": 0.0,
+   "same gaps before": true,
+   "mean change after": 0.86497
+  },
+  "chart_themes_dense": {
+   "gap to the evaluated scores": 0.0,
+   "largest change of a regression weight, wrong after the refit day": 0.0,
+   "largest change of a regression weight, wrong inside": 0.0,
+   "scores before": 10131,
+   "largest change before": 0.0,
+   "same gaps before": true,
+   "mean change after": 0.98133
+  },
+  "chart_themes_untrained": {
+   "gap to the evaluated scores": 0.0,
+   "largest change of a regression weight, wrong after the refit day": 0.0,
+   "largest change of a regression weight, wrong inside": 0.0,
+   "scores before": 10131,
+   "largest change before": 0.0,
+   "same gaps before": true,
+   "mean change after": 0.92904
+  },
+  "chart_sparse": {
+   "gap to the evaluated scores": 0.0,
+   "largest change of a regression weight, wrong after the refit day": 0.0,
+   "largest change of a regression weight, wrong inside": 0.0,
+   "scores before": 10131,
+   "largest change before": 0.0,
+   "same gaps before": true,
+   "mean change after": 1.0732
+  },
+  "encoders with other training data": 0
+ },
+ "network_days": {
+  "scale": 1.0,
+  "seconds": 234.9,
+  "GOLD up on 2013-03-13, lstm_ensemble": {
+   "its own score moves on": "2013-03-13",
+   "by, 21 days": 2.3007,
+   "gold moves on": "2013-03-13",
+   "others, public at 16:00": {},
+   "others, public later": {}
+  },
+  "GOLD up on 2013-03-13, chart_themes_sparse": {
+   "its own score moves on": "2013-03-13",
+   "by, 21 days": 0.93729,
+   "gold moves on": "2013-03-13",
+   "others, public at 16:00": {
+    "2013-03-13": 57
+   },
+   "others, public later": {
+    "2013-03-13": 58
+   }
+  },
+  "N225 up on 2013-03-13, lstm_ensemble": {
+   "its own score moves on": "2013-03-13",
+   "by, 21 days": 0.23216,
+   "gold moves on": null,
+   "others, public at 16:00": {},
+   "others, public later": {}
+  },
+  "N225 up on 2013-03-13, chart_themes_sparse": {
+   "its own score moves on": "2013-03-13",
+   "by, 21 days": 0.33841,
+   "gold moves on": "2013-03-13",
+   "others, public at 16:00": {
+    "2013-03-13": 57
+   },
+   "others, public later": {
+    "2013-03-13": 58
+   }
+  },
+  "EUR up on 2013-03-13, lstm_ensemble": {
+   "its own score moves on": "2013-03-13",
+   "by, 21 days": 1.2713,
+   "gold moves on": null,
+   "others, public at 16:00": {},
+   "others, public later": {}
+  },
+  "EUR up on 2013-03-13, chart_themes_sparse": {
+   "its own score moves on": "2013-03-13",
+   "by, 21 days": 0.84258,
+   "gold moves on": "2013-03-14",
+   "others, public at 16:00": {
+    "2013-03-14": 58
+   },
+   "others, public later": {
+    "2013-03-14": 57
+   }
   }
  }
 }

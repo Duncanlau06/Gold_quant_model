@@ -8,7 +8,8 @@ are used before 28 November 2008, or on prices made unpredictable by random sign
     python scripts/r4_audit.py                    # about 4 minutes
     python scripts/r4_audit.py --scale 8          # replicate counts of the report (about 40 minutes)
     python scripts/r4_audit.py --only dsr,targets # some checks; results are merged into the .json
-    python scripts/r4_audit.py --only model_leaks # evaluated models under wrong futures (4 minutes; needs the saved scores)
+    python scripts/r4_audit.py --only model_leaks # panel and macro models under wrong futures (4 minutes; needs the saved scores)
+    python scripts/r4_audit.py --only network_leaks,network_days,planted  # networks, and a pattern that must be found (15 minutes)
 """
 from __future__ import annotations
 
@@ -226,12 +227,16 @@ def hold_rule(day, i, px, vol, held):
 
 
 def loop_backtest(close: pd.Series, rf: pd.Series, rule, start, end, bps: float = 2.0, equity: float = 1e6, delay: int = 0,
-                  drift: bool = False) -> pd.Series:
+                  drift: bool = False, forecast: pd.Series | None = None) -> pd.Series:
     """Equity curve in dollars, one day after the other: the weight decided at a close earns the
     next day's return, cash earns T-bills, turnover costs 2 bp. ``delay`` executes a decision that many
-    closes later; ``drift`` lets the weight move with the price between trades (the harness resets it daily, free)."""
+    closes later; ``drift`` lets the weight move with the price between trades (the harness resets it daily, free);
+    ``forecast`` replaces the usual volatility where it exists."""
     px, cash, days = [float(x) for x in close], [float(x) for x in rf], list(close.index)
     vol = loop_vol(px)
+    if forecast is not None:
+        better = forecast.dropna().to_dict()
+        vol = [better.get(d, v) for d, v in zip(days, vol)]
     held, cost, out = None, 0.0, {}
     for i, day in enumerate(days):
         if day < pd.Timestamp(start) or day > pd.Timestamp(end):
@@ -1044,18 +1049,407 @@ def macro_leaks(cuts=("2009-10-19", "2012-10-30", "2013-11-20", "2018-12-05", "2
     return out | {c: _change(full, run(corrupt(store, c, 500 + i)), c) for i, c in enumerate(cuts)}
 
 
+def rescore(panel: Panel, name: str, refit) -> pd.DataFrame:
+    """Scores of one evaluated configuration of the sequence family from its stored networks of one refit, for any panel."""
+    import r4_sequence as RQ
+    import torch
+
+    from gold_quant.r4 import models_sequence as M
+
+    cfg = RQ.FINAL[name]["config"]
+    S, refit = M.build_samples(panel, cfg, max(cfg.holds)), pd.Timestamp(refit)
+    end = [b for a, b in M._splits(panel.series("GOLD").index, TEST_START, 252) if a == refit][0]
+    test = np.flatnonzero((S.date >= np.datetime64(refit)) & (S.date < np.datetime64(end)))
+    seen = np.flatnonzero(trainable(pd.Series(S.known), refit).to_numpy() & ((S.nth % 5 == 0) | (S.asset == S.assets.index("GOLD"))))
+    X, raw, usual = torch.from_numpy(S.X), [], []
+    for seed in cfg.seeds:
+        z = np.load(RQ.CACHE / "final" / cfg.key() / f"{refit.date()}_s{seed}.npz")
+        net = M.Net(S.X.shape[1], cfg).eval()
+        net.load_state_dict({k[2:]: torch.from_numpy(z[k]) for k in z.files if k.startswith("w:")})
+        raw.append(M.outputs(net, S, test, cfg, X)), usual.append(M.outputs(net, S, seen, cfg, X))
+    return M._standardise(S, [(test, seen, np.array(raw), np.array(usual))], lambda v: v.mean(axis=0))
+
+
+def first_moves(new: pd.DataFrame, old: pd.DataFrame) -> dict[str, str]:
+    """First day on which each market's score differs."""
+    d = (new - old).abs() > 1e-9
+    return {a: str(d.index[d[a].to_numpy().argmax()].date()) for a in d.columns[d.any()]}
+
+
+def jump(panel: Panel, asset: str, day) -> Panel:
+    """The panel with all closes of one market 10% higher from ``day`` on."""
+    close = panel.close.copy()
+    close.loc[close.index >= pd.Timestamp(day), asset] *= 1.1
+    return Panel(close, panel.meta)
+
+
+def saved_panel_scores(agent: str, name: str, like: pd.DataFrame) -> pd.DataFrame:
+    s = pd.read_pickle(H.ROOT / "reports" / "cache" / "r4" / "panel_scores" / f"{agent}__{name}.pkl")
+    return s.reindex(index=like.index, columns=like.columns)
+
+
+def network_leaks(refit="2012-12-06", cut="2013-04-15") -> dict:
+    """Sequence and sparse family, registered settings, one refit. Everything public after the last training day is wrong
+    and all models are trained again: their weights must equal those of the evaluated models. Then everything public after
+    ``cut`` is wrong: scores up to ``cut`` must equal the evaluated ones."""
+    import tempfile
+
+    import r4_sequence as RQ
+    import r4_sparse as RS
+
+    from gold_quant.r4 import models_sequence as MQ
+    from gold_quant.r4 import models_sparse as MS
+    from gold_quant.r4.panel import load_panel
+
+    panel, refit, cut, out = load_panel(), pd.Timestamp(refit), pd.Timestamp(cut), {}
+    known, saved = lambda s: MQ.by_availability(s, panel), saved_panel_scores  # noqa: E731
+    before, inside = wrong_futures(panel, refit - pd.offsets.BDay(1), 1), wrong_futures(panel, cut, 2)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        for name, v in RQ.FINAL.items():
+            cfg = v["config"]
+            MQ.walk_forward(before, cfg, panel.series("GOLD").index, refit, 252, tmp, last=refit)
+            gap = []
+            for seed in cfg.seeds:
+                new, old = (np.load(d / cfg.key() / f"{refit.date()}_s{seed}.npz") for d in (tmp, RQ.CACHE / "final"))
+                gap += [float(np.abs(new[k] - old[k]).max()) for k in old.files if k.startswith("w:") or k == "seen"]
+            scores = rescore(inside, name, refit)
+            out[name] = {"networks trained again": len(cfg.seeds), "largest change of a weight or of an output on training days": max(gap)} | _change(
+                known(saved(RQ.AGENT, name, scores)), known(scores), cut)
+        split = [s for s in RS.test_splits(panel) if s.refit == refit]
+        every = MS.Config(tuple(dict.fromkeys(b for _, c, *_ in RS.REGISTERED.values() for b in c.branches)), seeds=5)
+        beta, files = {}, {}
+        for label, p in (("true", panel), ("after the refit day", wrong_futures(panel, refit, 3)), ("inside", inside)):
+            data = MS.load_inputs(p, every)
+            for name, v in RS.REGISTERED.items():
+                res = MS.walk_forward(p, v[1], split, data=data, cache=tmp / "encoders")
+                old, b = saved(RS.AGENT, name, res.scores), np.concatenate([h.beta.ravel() for x in res.last.values() if isinstance(x, dict) for _, h, _ in x["fits"]])
+                if label == "true":
+                    beta[name], out[name] = b, {"gap to the evaluated scores": float((res.scores - old).abs().max().max())}
+                    continue
+                out[name][f"largest change of a regression weight, wrong {label}"] = float(np.abs(b - beta[name]).max())
+                if label == "inside":
+                    out[name] |= _change(known(old), known(res.scores), cut)
+            files[label] = len(list((tmp / "encoders").glob("*.npz")))  # named by a hash of their training data
+    return out | {"encoders with other training data": files["inside"] - files["true"]}
+
+
+def check_network_days(scale: float, refit="2012-12-06", day="2013-03-13") -> dict:
+    """The primaries of the sequence and sparse families when all closes of one market are 10% higher from ``day`` on (4 minutes;
+    only on request). The market's own score must move on that day, not earlier or later; other markets only through the sparse
+    family's themes: at once if the close is public at 16:00 in New York (gold, Nikkei), a business day later if not (euro)."""
+    import tempfile
+
+    import r4_sequence as RQ
+    import r4_sparse as RS
+
+    from gold_quant.r4 import models_sparse as MS
+    from gold_quant.r4.panel import load_panel
+
+    panel, cfg, out = load_panel(), RS.REGISTERED["chart_themes_sparse"][1], {}
+    split, late = [s for s in RS.test_splits(panel) if s.refit == pd.Timestamp(refit)], ~panel.meta["same_close"].astype(bool)
+    with tempfile.TemporaryDirectory() as tmp:
+        for asset in ("GOLD", "N225", "EUR"):
+            p = jump(panel, asset, day)
+            for agent, name, new in ((RQ.AGENT, "lstm_ensemble", rescore(p, "lstm_ensemble", refit)),
+                                     (RS.AGENT, "chart_themes_sparse", MS.walk_forward(p, cfg, split, cache=Path(tmp)).scores)):
+                old = saved_panel_scores(agent, name, new)
+                first = pd.Series(first_moves(new, old))
+                own, others = first.get(asset), first.drop(asset, errors="ignore")
+                out[f"{asset} up on {day}, {name}"] = {
+                    "its own score moves on": own, "by, 21 days": float((new[asset] - old[asset]).loc[day:].iloc[:21].mean()), "gold moves on": first.get("GOLD"),
+                    "others, public at 16:00": others[~late.reindex(others.index)].value_counts().to_dict(),
+                    "others, public later": others[late.reindex(others.index)].value_counts().to_dict()}
+    return out
+
+
 def check_model_leaks(scale: float) -> dict:
-    """Scores of the evaluated models when everything published after a cut is wrong (4 minutes; only on request)."""
+    """Scores of the evaluated panel and macro models when everything published after a cut is wrong (4 minutes; only on request)."""
     return {"panel": panel_leaks(), "macro": macro_leaks()}
+
+
+def check_network_leaks(scale: float) -> dict:
+    """The same for the sequence and sparse families, trained again (6 minutes; only on request)."""
+    return network_leaks()
+
+
+# ---------------------------------------------- phase 2: can the models find what is there?
+def planted_momentum(panel: Panel, strength: float, seed: int = 0) -> tuple[Panel, pd.DataFrame]:
+    """The panel with unpredictable returns (every day's demeaned returns of all markets times one random sign) plus a drift of
+    ``strength`` daily standard deviations in the direction of the past 63 days. Also returns tomorrow's drift, known today."""
+    sign = pd.Series(np.random.default_rng(seed).choice([-1.0, 1.0], len(panel.close)), panel.close.index)
+    close, drift = panel.close.copy(), {}
+    for a in panel.assets:
+        c = panel.series(a)
+        r = np.log(c).diff().fillna(0.0)
+        vol, noise = ewma_vol(r).bfill().to_numpy(), ((r - r.mean()) * sign.reindex(c.index)).to_numpy()
+        lp, d = np.zeros(len(c)), np.zeros(len(c))  # d[t]: drift of day t in standard deviations, known at the close before
+        for t in range(1, len(c)):
+            d[t] = math.tanh((lp[t - 1] - lp[max(0, t - 64)]) / (vol[t - 1] * 63**0.5))
+            lp[t] = lp[t - 1] + noise[t] + strength * vol[t - 1] * d[t]
+        close.loc[c.index, a] = float(c.iloc[0]) * np.exp(lp)
+        drift[a] = pd.Series(np.r_[d[1:], np.nan], c.index)
+    return Panel(close, panel.meta), pd.DataFrame(drift)
+
+
+def check_planted(scale: float, strength: float = 0.03, refit="2012-12-06", end="2022-12-06") -> dict:
+    """Positive control for the three families that learn from all markets (6 minutes; only on request): registered settings,
+    trained once on markets whose only pattern is a planted momentum, scored on the next ten years. A shifted or sign-flipped
+    score, a wrong label or a broken early stop would show here as a model that does not find it."""
+    import r4_panel as RP
+    import r4_sequence as RQ
+    import r4_sparse as RS
+
+    from gold_quant.r4 import models_panel as MP
+    from gold_quant.r4 import models_sequence as MQ
+    from gold_quant.r4 import models_sparse as MS
+    from gold_quant.r4.ensemble import trend_score
+    from gold_quant.r4.panel import load_panel
+
+    panel, drift = planted_momentum(load_panel(), strength, seed=int(1000 * strength) + 5)
+    refit, end, days, out = pd.Timestamp(refit), pd.Timestamp(end), panel.series("GOLD").index, {}
+
+    def judge(name, S):
+        r = H.evaluate_panel(S.loc[refit:end], panel, 21, start=refit, end=end, synthetic=True, n_boot=200)
+        both = pd.concat([S.loc[refit:end].stack().rename("s"), drift.stack().rename("d")], axis=1).dropna()
+        gold = S["GOLD"].loc[refit:end]
+        out[name] = {"mean ic": r["mean_ic"], "timing sharpe": r["timing_sharpe"], "sharpe interval": list(r["sharpe_ci"]),
+                     "correlation with the drift": float(both.corr().iloc[0, 1]), "on gold": float(gold.corr(drift["GOLD"].reindex(gold.index)))}
+
+    judge("the drift itself", drift)
+    judge("momentum formula, raw", pd.DataFrame({a: trend_score(panel.series(a)) for a in panel.assets}))
+    fitted = MP.walk_forward(MP.build_data(panel), replace(RP.FINAL, every=10**6), refit, end)
+    for name, model in RP.NAMES.items():
+        judge(name, fitted[model])
+    for name, v in RQ.FINAL.items():
+        judge(name, MQ.walk_forward(panel, v["config"], days, refit, 2520, None, last=refit)["scores"])
+    split = refit_schedule(days[days <= end], refit, every=10**6)
+    data = MS.load_inputs(panel, MS.Config(tuple(dict.fromkeys(b for _, c, *_ in RS.REGISTERED.values() for b in c.branches)), seeds=5))
+    for name, v in RS.REGISTERED.items():
+        judge(name, MS.walk_forward(panel, v[1], split, data=data).scores)
+    return out
+
+
+# ------------------------------------------------------ phase 2: the networks in own code
+def _ew_mean(x: np.ndarray, keep: float) -> np.ndarray:
+    """Weighted mean of all values so far, weights ``keep`` to the power of the age."""
+    return lfilter([1.0], [1.0, -keep], x) / lfilter([1.0], [1.0, -keep], np.ones(len(x)))
+
+
+def _ew_sd(r: np.ndarray, span: int, need: int) -> np.ndarray:
+    """Exponentially weighted standard deviation of returns, corrected for bias, from the ``need``-th return on."""
+    keep = 1 - 2 / (span + 1)
+    w, w2 = (lfilter([1.0], [1.0, -k], np.ones(len(r))) for k in (keep, keep**2))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        var = (_ew_mean(r**2, keep) - _ew_mean(r, keep) ** 2) * w**2 / (w**2 - w2)
+    out = np.maximum(np.sqrt(np.maximum(var, 0)), 1e-5)
+    out[: need - 1] = np.nan
+    return np.r_[np.nan, out]
+
+
+def own_inputs(close: pd.Series) -> np.ndarray:
+    """The 11 inputs of the sequence family on every day of one market, from closes up to that day."""
+    lp = np.log(close.to_numpy(float))
+    r, n, k = np.diff(lp), len(lp), np.arange(1, 3000)
+    vol, cols = _ew_sd(r, 60, 40), []
+    for h in (1, 5, 21, 63, 126, 252):
+        cols.append(np.r_[np.full(h, np.nan), lp[h:] - lp[:-h]] / (vol * h**0.5))
+    for a, b in ((8, 24), (16, 48), (32, 96)):
+        spread = np.sqrt((((1 - 1 / b) ** k - (1 - 1 / a) ** k) ** 2).sum())  # of the crossover of a random walk
+        cols.append((_ew_mean(lp, 1 - 1 / a) - _ew_mean(lp, 1 - 1 / b)) / (vol * spread))
+    cols.append(np.log(_ew_sd(r, 20, 20) / _ew_sd(r, 250, 126)) / 0.35)
+    place = np.full(n, np.nan)
+    for t in range(251, n):
+        lo, hi = lp[t - 251 : t + 1].min(), lp[t - 251 : t + 1].max()
+        place[t] = 2 * (lp[t] - lo) / (hi - lo) - 1 if hi > lo else 0.0
+    X = np.clip(np.column_stack([*cols, place]), -4, 4)
+    X[~np.isfinite(X).all(1)] = np.nan
+    return X
+
+
+def own_network(w: dict[str, np.ndarray], x: np.ndarray) -> np.ndarray:
+    """Position from windows (n, days, 11): an LSTM written out gate by gate plus the direct linear path, or the linear path alone."""
+    sig = lambda v: 1 / (1 + np.exp(-v))  # noqa: E731
+    z = x[:, -1] @ w["linear.weight"][0] + w["linear.bias"][0]
+    if "head.weight" in w:
+        size = w["head.weight"].shape[1]
+        h = c = np.zeros((len(x), size))
+        for t in range(x.shape[1]):
+            g = x[:, t] @ w["core.weight_ih_l0"].T + w["core.bias_ih_l0"] + h @ w["core.weight_hh_l0"].T + w["core.bias_hh_l0"]
+            enter, forget, new, show = (g[:, i * size : (i + 1) * size] for i in range(4))
+            c = sig(forget) * c + sig(enter) * np.tanh(new)
+            h = sig(show) * np.tanh(c)
+        z = z + h @ w["head.weight"][0] + w["head.bias"][0]
+    return np.tanh(z)
+
+
+def check_network_scores(scale: float) -> dict:
+    """Sequence family: scores of three markets after three refits from closes and stored weights, without the family's code."""
+    import r4_sequence as RQ
+
+    from gold_quant.r4.panel import load_panel
+
+    folder, panel, out = RQ.CACHE / "final", load_panel(), {}
+    if not folder.exists():
+        return {"skipped": "networks not saved here"}
+    mirror = np.where(np.arange(11) == 9, 1.0, -1.0)  # for the inverse price every input but the volatility ratio changes sign
+    for name, v in RQ.FINAL.items():
+        cfg = v["config"]
+        saved = pd.read_pickle(H.ROOT / "reports" / "cache" / "r4" / "panel_scores" / f"{RQ.AGENT}__{name}.pkl")
+        refits = sorted({f.name[:10] for f in (folder / cfg.key()).glob("*.npz")})
+        days = {"lstm": 63}.get(cfg.arch, 1)
+        for asset, refit in (("GOLD", refits[0]), ("GOLD", refits[8]), ("GOLD", refits[-1]), ("N225", refits[4]), ("EUR", refits[4])):
+            close = panel.series(asset)
+            X, d = own_inputs(close), close.index
+            first = int(np.isfinite(X[:, 0]).argmax())
+            stop = pd.Timestamp(refits[refits.index(refit) + 1]) if refit != refits[-1] else pd.Timestamp.max
+            public = d + pd.offsets.BDay(0 if panel.meta.at[asset, "same_close"] else 1)
+            last = pd.Timestamp(refit) - pd.offsets.BDay(1)
+            past = np.array([t for t in range(first, len(d) - 6) if public[t + 6] <= last and (asset == "GOLD" or (t - first) % 5 == 0)])
+            now = np.flatnonzero((d >= refit) & (d < stop))
+            p = np.zeros(len(past) + len(now))
+            for seed in cfg.seeds:
+                z = np.load(folder / cfg.key() / f"{refit}_s{seed}.npz")
+                w = {k[2:]: z[k].astype(float) for k in z.files if k.startswith("w:")}
+                x = X[np.maximum(np.r_[past, now][:, None] + np.arange(1 - days, 1), first)]
+                p += (own_network(w, x) - own_network(w, x * mirror)) / 2 / len(cfg.seeds)
+            usual, new = p[: len(past)], p[len(past) :]
+            mine = np.clip((new - usual.mean()) / usual.std(), -3, 3)
+            out[f"{name}, {asset}, refit {refit}"] = {"days": len(now), "training days": len(past),
+                                                      "largest gap": float(np.abs(mine - saved[asset].reindex(d[now]).to_numpy()).max())}
+    return out
+
+
+# ------------------------------------------------------------ phase 2: the final model
+def own_trend(close: pd.Series) -> pd.Series:
+    """Average of the last 3, 6 and 12 months' returns in units of volatility, each cut at 2, day by day. Volatility:
+    exponentially weighted standard deviation of daily log returns with a span of 60 days, from the 40th return on."""
+    lp, keep = [math.log(float(p)) for p in close], 1 - 2 / 61
+    out, w, w2, sx, sxx = [], 0.0, 0.0, 0.0, 0.0
+    for i, p in enumerate(lp):
+        if i:
+            r = p - lp[i - 1]
+            w, w2, sx, sxx = w * keep + 1, w2 * keep * keep + 1, sx * keep + r, sxx * keep + r * r
+        if i < 252:
+            out.append(float("nan"))
+            continue
+        sd = max(1e-5, math.sqrt(max(0.0, sxx / w - (sx / w) ** 2) * w * w / (w * w - w2)))
+        out.append(sum(max(-2.0, min(2.0, (p - lp[i - n]) / (sd * math.sqrt(n)))) for n in (63, 126, 252)) / 3)
+    return pd.Series(out, close.index)
+
+
+def own_rescale(x: list[float]) -> list[float]:
+    """Divide by the spread so far: 252 made-up days with a spread of 0.63, then the days up to today."""
+    out, ss = [], 0.0
+    for i, v in enumerate(x, 1):
+        ss += v * v
+        out.append(max(-3.0, min(3.0, v / math.sqrt((252 * 0.63**2 + ss) / (252 + i)))))
+    return out
+
+
+def own_combination(S: pd.DataFrame, weights: list[list[float]] | None = None) -> pd.Series:
+    """The final model's score: average of the families' scores (cut at 3, missing = 0), brought to a spread of one."""
+    rows = [[0.0 if v != v else max(-3.0, min(3.0, float(v))) for v in row] for row in S.to_numpy()]
+    if weights is None:
+        weights = [[1 / S.shape[1]] * S.shape[1]] * len(rows)
+    return pd.Series(own_rescale([sum(a * b for a, b in zip(r, w)) for r, w in zip(rows, weights)]), S.index)
+
+
+def own_slow_weights(S: pd.DataFrame, close: pd.Series, rf: pd.Series) -> list[list[float]]:
+    """Weights of ``shrunk_weights``: every 21 days each family's IC on outcomes already known, averaged with a prior
+    of 0.03 that counts as 60 months, negative ones set to zero, scaled to a sum of one."""
+    t = forward_targets(close, 21, rf).reindex(S.index)
+    X, y, end = S.clip(-3, 3).fillna(0.0).to_numpy(), t["y"].to_numpy(), t["end"]
+    out, w = [], None
+    for i, day in enumerate(S.index):
+        if i % 21 == 0:
+            known = (end < day).to_numpy()
+            months = known.sum() / 21
+            ic = own_ics(X[known], y[known]) if months >= 12 else np.full(X.shape[1], 0.03)
+            post = np.maximum((months * ic + 60 * 0.03) / (months + 60), 0.0) if months >= 12 else ic
+            w = list(post / post.sum())
+        out.append(w)
+    return out
+
+
+def volatility_leaks(cuts=("2012-10-30", "2018-12-05")) -> dict:
+    """The volatility forecast behind ``equal_weight_vol_forecast`` with everything published after a cut wrong."""
+    from gold_quant.r4 import store as st
+    from gold_quant.r4 import volatility as V
+
+    store = st.base_store()
+    store = store.merged(V.load(store.calendar))
+    full = V.vol_forecast(store).to_frame()
+    out = {"gap to the saved forecast": float((full.iloc[:, 0] - H.load_score("sonnet_vol", "vol_forecast")).abs().max())}
+    return out | {c: _change(full, V.vol_forecast(corrupt(store, pd.Timestamp(c), 70 + i)).to_frame(), c) for i, c in enumerate(cuts)}
+
+
+def check_final(scale: float) -> dict:
+    """The final model from the saved family scores to the adoption rule, in own code, against ``final.json``."""
+    import r3_summary
+
+    final = json.loads((H.REPORTS / "final.json").read_text())
+    pre = pd.read_csv(H.REPORTS / "prereg.csv").query("role == 'primary'").set_index("agent")["name"]
+    mk, days = H.gold_market(), H.gold_market().close.loc[TEST_START:AS_OF].index
+    try:
+        S = pd.DataFrame({"trend": own_trend(H.extended_market().close).reindex(days)} | {
+            a.split("_")[1]: H.load_score(a, pre[a]).reindex(days) for a in ("opus_panel", "opus_sparse", "opus_macro", "opus_sequence")})
+        vol = H.load_score("sonnet_vol", "vol_forecast")
+    except FileNotFoundError:
+        return {"skipped": "scores not saved here"}
+    equal, slow = own_combination(S), own_combination(S, own_slow_weights(S, mk.close, mk.rf))
+    neutral = pd.Series(dtype=float)
+    run = lambda rule, **kw: loop_backtest(mk.close, mk.rf, rule, TEST_START, AS_OF, **kw)  # noqa: E731
+    curves = {"model": run(scored_rule(equal)), "neutral": run(scored_rule(neutral)), "trend + vol target": run(champion_rule)}
+    others = {"equal_weight_vol_forecast": run(scored_rule(equal), forecast=vol), "shrunk_weights": run(scored_rule(slow)), "trend": run(scored_rule(S["trend"]))}
+    st = {k: loop_stats(e, mk.rf) for k, e in (curves | others).items()}
+    theirs = {k: final["results"]["equal_weight"]["performance"][k] for k in curves} | {k: final["results"][k]["performance"]["model"] for k in others}
+    out = {"saved combined score against mine": float((H.load_score("lead", "equal_weight") - equal).abs().max()),
+           "largest gap in Sharpe ratio and drawdown": max(abs(st[k][m] - theirs[k][m]) for k in st for m in ("sharpe", "max_drawdown")),
+           "results": st}
+
+    trials = pd.read_csv(ROOT / "reports" / "trials.csv")["sharpe"].tolist()
+    for f in sorted((ROOT / "reports" / "round3").glob("r3_*.json")):
+        trials += list(r3_summary.strategy_sharpes(f).values())
+    led = pd.read_csv(H.REPORTS / "ledger.csv")
+    before = len(trials)
+    trials += led["sharpe"].tolist() + led["sharpe_long_short"].tolist()
+    excess = {k: np.array([b / a - 1 for a, b in zip([1e6, *e[:-1]], e)]) - mk.rf.reindex(e.index).to_numpy() for k, e in curves.items()}
+    dsr = {k: own_dsr(x, trials) for k, x in excess.items()}
+    out |= {"trials": {"rounds 1-3": before, "ledger rows": len(led), "all": len(trials), "final.json": final["n_trials"]}, "deflated sharpe": dsr,
+            "largest gap in the deflated sharpe": max(abs(dsr[k] - final["deflated_sharpe"][k]) for k in dsr)}
+
+    test = SharpeTest(len(excess["model"]), n_boot=int(4000 * min(1.0, scale)), seed=99)
+    p = {k: float(test.p(excess["model"], excess[k])[0]) for k in ("neutral", "trend + vol target")}
+    panel = last_rows("panel_ledger.csv").set_index(["agent", "name"])
+    skill = {a: bool(panel.loc[(a, pre[a]), "ic_lo_4"] > 0 and panel.loc[(a, pre[a]), "sharpe_lo_4"] > 0) for a in ("opus_panel", "opus_sparse", "opus_sequence")}
+    m, c = st["model"], st["trend + vol target"]
+    out |= {"p, model against": p, "question 3": skill, "adoption": {
+        "sharpe at least the champion's": m["sharpe"] >= c["sharpe"], "drawdown at most 5 points deeper": m["max_drawdown"] >= c["max_drawdown"] - 0.05,
+        "question 2 (p < 0.10) or 3": p["neutral"] < 0.10 or any(skill.values())}}
+    out["one close later"] = {k: loop_stats(run(r, delay=1), mk.rf)["sharpe"] for k, r in
+                              (("model", scored_rule(equal)), ("neutral", scored_rule(neutral)), ("trend + vol target", champion_rule))}
+    loo = {f"without {k}": loop_stats(run(scored_rule(own_combination(S.drop(columns=k)))), mk.rf)["sharpe"] for k in S}
+    out["leave one out"] = loo | {"largest gap": max(abs(loo[k] - final["leave_one_out"][k]["sharpe"]) for k in loo)}
+    ev = np.linalg.eigvalsh(S.corr().to_numpy())
+    out["five families are worth"] = float(ev.sum() ** 2 / (ev**2).sum())  # independent ones, by the spread of the eigenvalues
+    out["correlation with trend"] = S.corr()["trend"].to_dict()
+    part = lambda e, a, b: (lambda x: float(x.mean() / x.std(ddof=1) * YEAR))((e / e.shift(1).fillna(1e6) - 1 - mk.rf.reindex(e.index)).loc[a:b])  # noqa: E731
+    out["sharpe by period"] = {f"{a[:4]}-{b[:4]}": {k: part(e, a, b) for k, e in curves.items()} for a, b in (
+        ("2008-12-05", "2022-12-31"), ("2008-12-05", "2012-12-31"), ("2013-01-01", "2018-12-31"), ("2019-01-01", "2022-12-31"), ("2023-01-01", "2026-12-31"))}
+    out["deflated sharpe of the model with the leave-one-out runs counted"] = own_dsr(excess["model"], trials + list(loo.values()))
+    out["volatility forecast"] = volatility_leaks()
+    return out
 
 
 # ----------------------------------------------------------------------- main
 CHECKS = {"calendar": check_calendar, "availability": check_availability, "corruption": check_corruption, "backtest": check_backtest,
           "targets": check_targets, "dsr": check_dsr, "panel_markets": check_panel_markets, "size_gold": check_size_gold,
           "size_panel": check_size_panel, "panel_bias": check_panel_bias, "question_3": check_question_3,
-          "ledger": check_ledger, "panel_ledger": check_panel_ledger, "formula_null": check_formula_null,
-          "model_leaks": check_model_leaks}
-ON_REQUEST = ("question_3", "model_leaks")  # too slow for the default run
+          "ledger": check_ledger, "panel_ledger": check_panel_ledger, "formula_null": check_formula_null, "final": check_final,
+          "network_scores": check_network_scores, "model_leaks": check_model_leaks, "network_leaks": check_network_leaks,
+          "network_days": check_network_days, "planted": check_planted}
+ON_REQUEST = ("question_3", "model_leaks", "network_leaks", "network_days", "planted")  # too slow for the default run
 
 
 def _round(x):

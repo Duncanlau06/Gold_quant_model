@@ -1,7 +1,7 @@
 # Progress of round 4
 
-State of 23 December 2026, 05:30 UTC. Branch `claude/beautiful-babbage-1plahn`, pull request #5.
-How to continue after an interruption: [RESUME.md](RESUME.md).
+Final state, 23 December 2026. Round 4 is finished. Branch `claude/beautiful-babbage-1plahn`, pull request #5.
+How to rebuild it or go on from here: [RESUME.md](RESUME.md).
 
 **Goal.** A better gold (GLD) timing model than rounds 1-3, with more data, more features, a new structure and sparse encoders,
 built by ten agents. The strategy to beat is the 200-day trend filter with a 15% volatility target (Sharpe ratio 0.58,
@@ -16,13 +16,13 @@ worst drawdown -29%).
 | 3. Audit, phase 1: data and scoring code | **done**, nothing critical, 7 fixes applied and verified |
 | 4. Four model families | **done**, each registered before its one evaluation |
 | 5. Final model: average of the five families (`scripts/r4_final.py`) | **done**: no better than the champion, not adopted |
-| 6. Audit, phase 2: models and claims | part A (panel, macro) **done**, no leak; part B (sparse, sequence, final model) **running** |
-| 7. Report, figures, README, full test run | **done**, except for the audit's last section |
+| 6. Audit, phase 2: models and claims | **done**: no leak, every result that counts reproduced with separate code |
+| 7. Report, figures, README, full test run | **done** |
 
 **Result in one line:** the new model has a Sharpe ratio of 0.55, the 200-day trend filter with a volatility target 0.58. Everything else is in
 [reports/round4/SUMMARY.md](reports/round4/SUMMARY.md).
 
-## The five active agents
+## The five model and audit agents
 
 Each keeps its own note with details, numbers and exact commands in `reports/round4/handoff/`.
 
@@ -32,7 +32,7 @@ Each keeps its own note with details, numbers and exact commands in `reports/rou
 | `opus_macro` | macro, positioning, flow and event forecasts | **everything**: evaluated on the corrected features, report `r4_macro.md` | nothing | |
 | `opus_sparse` | sparse-encoder features | **everything**: evaluated once, report `r4_sparse.md` | nothing | |
 | `opus_sequence` | small recurrent network trained on risk-adjusted returns | **everything**: evaluated once, report `r4_sequence.md` | nothing | |
-| `opus_audit` | red team | phase 1, fixes verified, phase 2 part A | part B: sparse, sequence, final model (running) | nothing |
+| `opus_audit` | red team | **everything**: data, scoring code, all models, final model, report `r4_audit.md` | nothing | |
 
 The five data agents (`sonnet_panel`, `sonnet_macro`, `sonnet_gold`, `sonnet_events`, `sonnet_vol`) are finished: see
 `reports/round4/data_*.md` and `r4_vol.md`. Nothing is left for them.

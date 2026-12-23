@@ -1,14 +1,11 @@
 # How to resume round 4
 
-Read [PROGRESS.md](PROGRESS.md) for the state, then `reports/round4/PROTOCOL.md` for the rules.
+**Round 4 is finished: nothing is waiting to be resumed.** This file tells how to rebuild it on a new machine and what to respect when going on.
+Results: [reports/round4/SUMMARY.md](reports/round4/SUMMARY.md). State of every part: [PROGRESS.md](PROGRESS.md). Rules: `reports/round4/PROTOCOL.md`.
 
-## 1. Which situation are you in?
+## 1. Set up
 
-**Same machine, same session** (`data/r4/panel.pkl` exists): nothing to rebuild. Continue the same five agents with a message, so
-that they keep their memory. Do not start new ones for the same task. Jobs that were running when the machine stopped are gone;
-all of them can be started again from their caches.
-
-**New machine or new session:**
+On a new machine or in a new session:
 
 ```bash
 git checkout claude/beautiful-babbage-1plahn && git pull
@@ -21,7 +18,7 @@ mkdir -p reports/cache/r4/scores && cp reports/round4/handoff/scores/* reports/c
 ```
 
 Downloads need the network environment `Gold_quant_model` (Yahoo, FRED, CFTC, CBOE, SPDR, matteoiacoviello.com). `data/` and `reports/cache/` are
-not in git. Then start five agents, each with its brief and its note:
+not in git. Who built what, with brief, notes and files:
 
 | agent | brief | note | its files |
 |---|---|---|---|
@@ -31,11 +28,11 @@ not in git. Then start five agents, each with its brief and its note:
 | `opus_sequence` | `.../briefs/opus_sequence.md` | `.../opus_sequence.md` | `gold_quant/r4/models_sequence.py`, `scripts/r4_sequence.py`, `tests/test_r4_models_sequence.py`, `reports/round4/r4_sequence.*` |
 | `opus_audit` | `.../briefs/opus_audit.md` | `.../opus_audit.md` | `scripts/r4_audit.py`, `tests/test_r4_audit.py`, `reports/round4/r4_audit.*` |
 
-The part of a name before the underscore is the kind of agent to use. The lead owns everything else: `core.py`, `harness.py`, `store.py`,
+The part of a name before the underscore is the kind of agent that was used. The lead owns everything else: `core.py`, `harness.py`, `store.py`,
 `ensemble.py`, `figures.py`, `scripts/r4_final.py`, the protocol, README, ANALYSIS and all git commands. The briefs were written before the audit;
 where they differ from section 8 of the protocol, the protocol wins.
 
-## 2. Order of work
+## 2. How the parts depend on each other
 
 ```
 data and features (done) -> audit phase 1 (done) -> fixes (done)
@@ -51,16 +48,18 @@ data and features (done) -> audit phase 1 (done) -> fixes (done)
 
 Only the macro family reads `data/r4/features.pkl`. The other three need only `data/r4/panel.pkl`.
 
-## 3. Next actions
+## 3. What could come next
 
-All models are trained and evaluated. Nothing has to be retrained. What is left:
+Merging pull request #5 is up to the owner of the repository. Nothing in round 4 has to be run again. To rebuild the final numbers and figures, copy the
+saved scores as shown in section 1, then run `python scripts/r4_final.py` and `python scripts/r4_figures.py`.
 
-1. `opus_audit` finishes phase 2 part B: sparse and sequence families, final model, overall verdict. It writes to `reports/round4/r4_audit.md`.
-2. Apply what it asks for, complete the section "What the audit found" in `reports/round4/SUMMARY.md`, and run the test suite again.
-3. Update the description of pull request #5 and push. Merging is up to the owner of the repository.
+Ideas for a next round, none of them tested:
 
-To rebuild the final numbers and figures from the saved scores: copy the scores as shown in section 1, then `python scripts/r4_final.py` and
-`python scripts/r4_figures.py`. A configuration with a row in `ledger.csv` or `panel_ledger.csv` is finished and must not be evaluated with other scores.
+1. The champion's rule (trend filter and volatility target) on several weakly related assets instead of gold alone.
+2. First-release macro data with a free FRED key (`FRED_API_KEY`), once BLS and ALFRED can be reached.
+3. One look at the data from 2027 on, for the champion, once enough of it exists.
+
+Not recommended: another search for a gold direction signal on December 2008 to December 2026. 253 results on these years are counted already.
 
 ## 4. Rules that protect the result
 

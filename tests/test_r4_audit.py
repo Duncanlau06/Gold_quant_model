@@ -254,3 +254,57 @@ def test_best_of_several_scores_is_corrected_for_the_choice():
     assert best["smallest p"] == pytest.approx(0.03, abs=0.001)
     for k in ("p as small by chance", "distance as large by chance"):
         assert best[k] == pytest.approx(1 - 0.97**5, abs=0.01)
+
+
+def test_own_combination_equals_the_ensemble(market):
+    from gold_quant.r4 import ensemble as E
+
+    days, rng = market.close.loc[START:].index, np.random.default_rng(9)
+    S = pd.DataFrame(1.4 * A.ar_scores(30, len(days), 5, rng), days, list("abcde"))
+    S = S.mask(rng.random(S.shape) < 0.03)  # a missing family counts as neutral
+    assert np.allclose(A.own_combination(S), E.equal_weight(S), atol=1e-9)
+    slow = A.own_combination(S, A.own_slow_weights(S, market.close, market.rf))
+    assert np.allclose(slow, E.shrunk_weights(S, market.close, market.rf)[0], atol=1e-9)
+    assert (slow - A.own_combination(S)).abs().max() > 0.05  # the weights did move
+    pd.testing.assert_series_equal(A.own_trend(market.close), E.trend_score(market.close), check_names=False, atol=1e-9)
+
+
+def test_loop_with_a_volatility_forecast_equals_the_harness(market):
+    days, rng = market.close.loc[START:].index, np.random.default_rng(10)
+    s = pd.Series(A.ar_scores(20, len(days), 1, rng)[:, 0].clip(-3, 3), days)
+    forecast = (H.sizing_vol(market.close) * np.exp(rng.normal(0, 0.2, len(market.close)))).reindex(days).mask(rng.random(len(days)) < 0.1)
+    theirs = H.score_metrics(s, 21, market, START, END, rotations=0, vol=forecast)["performance"]["model"]
+    mine = A.loop_stats(A.loop_backtest(market.close, market.rf, A.scored_rule(s), START, END, forecast=forecast), market.rf)
+    assert mine["sharpe"] == pytest.approx(theirs["sharpe"], abs=1e-9)
+    assert mine["max_drawdown"] == pytest.approx(theirs["max_drawdown"], abs=1e-9)
+
+
+@pytest.mark.parametrize("arch", ["lstm", "linear"])
+def test_own_network_equals_the_library(market, arch):
+    import torch
+
+    from gold_quant.r4 import models_sequence as Q
+
+    cfg = Q.SeqConfig(arch=arch, mirror=True)
+    torch.manual_seed(3)
+    net = Q.Net(11, cfg).eval()
+    with torch.no_grad():
+        for p in net.parameters():
+            p.add_(0.3 * torch.randn_like(p))
+    X = A.own_inputs(market.close)
+    want = Q.market_inputs(market.close)
+    assert np.allclose(X, want.to_numpy(), atol=1e-6, equal_nan=True)
+    x = X[400:600][np.arange(cfg.context - 1, 200)[:, None] + np.arange(1 - cfg.context, 1)]
+    w = {k: v.numpy().astype(float) for k, v in net.state_dict().items()}
+    flip = np.where(np.arange(11) == Q.INPUTS.index("vol_ratio"), 1.0, -1.0)
+    mine = (A.own_network(w, x) - A.own_network(w, x * flip)) / 2
+    assert np.allclose(mine, Q.positions(net, torch.from_numpy(x.astype("float32")), cfg)[:, -1].detach().numpy(), atol=1e-5)
+
+
+def test_a_jump_shows_up_in_its_own_market_on_its_own_day():
+    panel = synthetic_panel(4, "2004-01-01", "2006-12-31", seed=6)
+    move = lambda p: np.log(p.close).diff(5)  # noqa: E731
+    first = A.first_moves(move(A.jump(panel, panel.assets[1], "2006-03-15")), move(panel))
+    assert first == {panel.assets[1]: "2006-03-15"}
+    late = A.first_moves(move(A.jump(panel, panel.assets[1], "2006-03-15")).shift(1), move(panel).shift(1))
+    assert late == {panel.assets[1]: "2006-03-16"}  # a score that arrives a day late is seen
