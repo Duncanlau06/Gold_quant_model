@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from .backtest import trend_signal, vol_target_weights
+from .data import _YAHOO_CHART, _YAHOO_HEADERS, _get
 from .r3_hmm import HMMParams, forward_filter, observations
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,11 +58,15 @@ def compute(close: pd.Series, rule: dict) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------- the clock
+def last_final_day(now: datetime) -> pd.Timestamp:
+    """Latest date whose session, if there was one, is over."""
+    ny = now.astimezone(NY)
+    return pd.Timestamp(ny.date() if ny.time() >= BAR_FINAL else ny.date() - timedelta(days=1))
+
+
 def final_bars(close: pd.Series, now: datetime) -> pd.Series:
     """Drop today's bar while the New York session may still be running."""
-    ny = now.astimezone(NY)
-    last = ny.date() if ny.time() >= BAR_FINAL else ny.date() - timedelta(days=1)
-    return close.loc[: pd.Timestamp(last)]
+    return close.loc[: last_final_day(now)]
 
 
 def deadline(day: pd.Timestamp) -> datetime:
@@ -69,6 +74,41 @@ def deadline(day: pd.Timestamp) -> datetime:
     Exchange holidays are ignored, which can only make the test stricter."""
     nxt = (pd.Timestamp(day) + pd.offsets.BDay(1)).date()
     return datetime.combine(nxt, time(9, 30), tzinfo=NY)
+
+
+# -------------------------------------------------------------- the newest close
+def parse_quote(meta: dict) -> dict:
+    """Last regular-session price, its time, and the end of each recent session."""
+    def ny(seconds):
+        return datetime.fromtimestamp(seconds, NY)
+
+    sessions = {pd.Timestamp(ny(p[0]["start"]).date()): ny(p[0]["end"]) for p in meta["tradingPeriods"]}
+    return {"price": float(meta["regularMarketPrice"]), "time": ny(meta["regularMarketTime"]), "sessions": sessions}
+
+
+def fetch_quote(symbol: str) -> dict:  # pragma: no cover - network
+    """Asks for hourly data: only that lists the real end of every session, half days included."""
+    params = {"interval": "1h", "range": "5d", "includePrePost": "false"}
+    r = _get(_YAHOO_CHART.format(symbol=symbol), params, timeout=30, headers=_YAHOO_HEADERS)
+    return parse_quote(r.json()["chart"]["result"][0]["meta"])
+
+
+def fill_from_quote(close: pd.Series, quote: dict, now: datetime) -> tuple[pd.Series, list[pd.Timestamp]]:
+    """Complete the daily closes, and list finished sessions that still have none.
+
+    Overnight, Yahoo can leave the newest daily close blank. The quote then still holds the
+    last regular-session price, which is that close; it is used only if the session is over
+    and the quote is from its end. Closes after a missing session are dropped, because the
+    rule needs every day.
+    """
+    day = pd.Timestamp(quote["time"].date())
+    ended = [d for d in sorted(quote["sessions"]) if d <= last_final_day(now)]
+    if day in ended and day not in close.index and quote["time"] >= quote["sessions"][day]:
+        close = pd.concat([close, pd.Series([quote["price"]], index=[day])]).sort_index()
+    missing = [d for d in ended if d not in close.index]
+    if missing:
+        close = close.loc[close.index < missing[0]]
+    return close, missing
 
 
 # --------------------------------------------------------------------- the log
@@ -133,6 +173,21 @@ def update(close: pd.Series, rule: dict, now: datetime, path: Path = LOG_PATH) -
         path.parent.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(rows, columns=COLUMNS).to_csv(path, mode="a", header=not path.exists(), index=False)
     return rows
+
+
+def run(close: pd.Series, quote: dict | None, rule: dict, now: datetime, path: Path = LOG_PATH) -> tuple[list[dict], str | None]:
+    """One scheduled run. Returns the new rows and, if a finished session could not be
+    logged, a message: a day must never be skipped in silence."""
+    missing = []
+    if quote is not None:
+        close, missing = fill_from_quote(close, quote, now)
+    rows = update(close, rule, now, path)
+    if missing:
+        return rows, f"no final price yet for {', '.join(str(d.date()) for d in missing)}; the next run tries again"
+    weekday = pd.bdate_range(end=last_final_day(now), periods=1)[0]
+    if quote is None and read_log(path)["date"].iloc[-1] < str(weekday.date()):
+        return rows, f"{weekday.date()} is not logged, and without a quote it is unclear whether it was a trading day"
+    return rows, None
 
 
 # ------------------------------------------------------------- final evaluation

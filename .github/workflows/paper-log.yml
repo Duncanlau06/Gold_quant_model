@@ -33,6 +33,8 @@ jobs:
       - name: Log the decision
         run: python scripts/paper_log.py
       - name: Commit
+        # also after a failed step: rows written before the failure must not be lost
+        if: ${{ !cancelled() }}
         run: |
           git add paper/log.csv
           git diff --cached --quiet && exit 0

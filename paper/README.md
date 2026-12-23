@@ -13,7 +13,11 @@ rule needs a new file and a new log.
 ## How it runs
 
 `.github/workflows/paper-log.yml` runs after each US close and again before the next open, appends one row to
-`log.csv` and commits it. It starts once it is on the default branch. GitHub emails you if a run fails.
+`log.csv` and commits it. It starts once it is on the default branch.
+
+Overnight, Yahoo sometimes leaves the newest daily close blank. The job then takes the last regular-session price
+from the quote, which is the same close. If a finished session still has no price, the run fails and GitHub emails
+you. One failed run is harmless as long as the next one succeeds before the open.
 
 | column | meaning |
 |---|---|

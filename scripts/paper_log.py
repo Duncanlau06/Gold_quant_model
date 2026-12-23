@@ -43,9 +43,16 @@ def main():
         print(json.dumps(paper.evaluate(paper.read_log(), ohlc["Open"], ohlc["Close"], rf, rule, now), indent=2, default=float))
     else:
         # Bypasses the research cache and its 2026 cut-off on purpose: decisions need today's price.
-        rows = paper.update(download_yahoo("GLD", START), rule, now)
+        try:
+            quote = paper.fetch_quote("GLD")
+        except Exception as exc:  # the daily history alone is usually enough
+            print(f"quote unavailable: {exc}")
+            quote = None
+        rows, problem = paper.run(download_yahoo("GLD", START), quote, rule, now)
         for r in rows:
             print(f"{r['date']}: hold {float(r['weight']):.1%} GLD (shadow {float(r['shadow_weight']):.1%}), on time: {r['on_time']}")
+        if problem:
+            sys.exit(problem)
         if not rows:
             print("nothing new to log")
 

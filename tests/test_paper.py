@@ -98,6 +98,61 @@ def test_bad_or_stale_prices_are_refused(close, tmp_path):
     assert not path.exists()
 
 
+def quote(time, price=123.45, half_day=None, days=("2026-06-24", "2026-06-25", "2026-06-26", "2026-06-29", "2026-06-30")):
+    """A quote stamped ``time`` (New York) with regular sessions ending at 16:00, or 13:00 on ``half_day``."""
+    ends = {pd.Timestamp(d): datetime.fromisoformat(f"{d}T{'13' if d == half_day else '16'}:00:00").replace(tzinfo=paper.NY) for d in days}
+    return {"price": price, "time": datetime.fromisoformat(time).replace(tzinfo=paper.NY), "sessions": ends}
+
+
+def test_blank_newest_close_comes_from_the_quote(close, tmp_path):
+    path, history = tmp_path / "log.csv", close.loc[:"2026-06-29"]
+    paper.update(history, RULE, at("2026-06-29T22:00:00"), path)
+    price = round(float(close.loc["2026-06-30"]), 2)
+    # 05:17 New York on 1 July: the 30 June close is blank in the daily history
+    rows, problem = paper.run(history, quote("2026-06-30T16:00:00", price), RULE, at("2026-07-01T09:17:00"), path)
+    assert problem is None and [(r["date"], r["on_time"], float(r["close"])) for r in rows] == [("2026-06-30", "True", price)]
+    # once the history has the close, nothing is added and the quote is ignored
+    rows, problem = paper.run(close, quote("2026-06-30T16:00:00", 1.0), RULE, at("2026-07-01T10:00:00"), path)
+    assert rows == [] and problem is None
+
+
+@pytest.mark.parametrize("now, stamp, half_day, filled, missing", [
+    ("2026-06-30T19:00:00", "2026-06-30T15:00:00", None, False, False),  # session still open
+    ("2026-06-30T21:00:00", "2026-06-30T15:45:00", None, False, True),  # over, but the quote is from before its end
+    ("2026-06-30T21:00:00", "2026-06-30T13:00:00", None, False, True),  # 13:00 is not the end of a full day
+    ("2026-06-30T21:00:00", "2026-06-30T13:00:00", "2026-06-30", True, False),  # but it is of a half day
+    ("2026-06-30T21:00:00", "2026-06-30T16:00:01", None, True, False),
+])
+def test_quote_is_used_only_for_a_finished_session(close, now, stamp, half_day, filled, missing):
+    history = close.loc[:"2026-06-29"]
+    got, gaps = paper.fill_from_quote(history, quote(stamp, half_day=half_day), at(now))
+    assert (got.index[-1] == pd.Timestamp("2026-06-30")) == filled
+    assert gaps == ([pd.Timestamp("2026-06-30")] if missing else [])
+
+
+def test_a_missing_session_is_reported_and_blocks_later_days(close, tmp_path):
+    path = tmp_path / "log.csv"
+    paper.update(close.loc[:"2026-06-25"], RULE, at("2026-06-25T22:00:00"), path)
+    gap = close.drop(pd.Timestamp("2026-06-29"))  # 26 June is there, 29 June is not, 30 June is
+    rows, problem = paper.run(gap, quote("2026-06-30T16:00:00"), RULE, at("2026-06-30T22:00:00"), path)
+    assert [r["date"] for r in rows] == ["2026-06-26"] and "2026-06-29" in problem
+    # the next run has the full history and catches up
+    rows, problem = paper.run(close, quote("2026-06-30T16:00:00"), RULE, at("2026-07-01T09:17:00"), path)
+    assert [(r["date"], r["on_time"]) for r in rows] == [("2026-06-29", "False"), ("2026-06-30", "True")] and problem is None
+
+
+def test_without_a_quote_an_unlogged_weekday_is_reported(close, tmp_path):
+    path = tmp_path / "log.csv"
+    assert paper.run(close, None, RULE, at("2026-06-30T22:00:00"), path)[1] is None
+    assert "2026-07-01" in paper.run(close, None, RULE, at("2026-07-01T22:00:00"), path)[1]
+
+
+def test_quote_parsing():
+    day = int(datetime(2026, 11, 27, 9, 30, tzinfo=paper.NY).timestamp())
+    q = paper.parse_quote({"regularMarketPrice": 300.5, "regularMarketTime": day + 12600, "tradingPeriods": [[{"start": day, "end": day + 12600}]]})
+    assert q["price"] == 300.5 and q["sessions"] == {pd.Timestamp("2026-11-27"): q["time"]} and q["time"].hour == 13
+
+
 def test_evaluation_waits_then_runs(tmp_path):
     rng = np.random.default_rng(4)
     idx = pd.bdate_range("2025-01-01", "2028-01-14")
