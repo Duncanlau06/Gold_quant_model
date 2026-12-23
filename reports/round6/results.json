@@ -1,0 +1,180 @@
+{
+ "test": {
+  "start": "2008-12-05",
+  "end": "2026-12-21",
+  "days": 4538,
+  "performance": {
+   "gold strategy": {
+    "cagr": 0.07565052516489201,
+    "vol": 0.11264702652339795,
+    "sharpe": 0.5776397120980188,
+    "max_drawdown": -0.2904420287621221,
+    "exposure": 0.5698178390974773,
+    "turnover_per_year": 9.399789680927281
+   },
+   "dip_features": {
+    "cagr": 0.07775811142546196,
+    "vol": 0.1297353920447396,
+    "sharpe": 0.5326134113105833,
+    "max_drawdown": -0.3450331135145004,
+    "exposure": 0.7563257291627752,
+    "turnover_per_year": 7.711941158597761
+   },
+   "dip_all": {
+    "cagr": 0.08245927871832048,
+    "vol": 0.13755387757495086,
+    "sharpe": 0.5415683246386105,
+    "max_drawdown": -0.41333872190670884,
+    "exposure": 0.8578839880654754,
+    "turnover_per_year": 5.639201166946703
+   },
+   "dip_model": {
+    "cagr": 0.06782590986954995,
+    "vol": 0.13355221901531827,
+    "sharpe": 0.4517884477301518,
+    "max_drawdown": -0.423339822435025,
+    "exposure": 0.7842846904022083,
+    "turnover_per_year": 8.45544612605353
+   },
+   "dip trades alone": {
+    "cagr": 0.028938546225542927,
+    "vol": 0.08667889127123071,
+    "sharpe": 0.20826092187560627,
+    "max_drawdown": -0.25318493562000877,
+    "exposure": 0.35293153007084743,
+    "turnover_per_year": 4.4080421820471125
+   },
+   "buy and hold": {
+    "cagr": 0.08558907135688365,
+    "vol": 0.17261149761361344,
+    "sharpe": 0.4799813867056422,
+    "max_drawdown": -0.4555501273425683,
+    "exposure": 1.0,
+    "turnover_per_year": 0.0
+   }
+  },
+  "differences": {
+   "dip_features - gold strategy": {
+    "diff": -0.045026300787435525,
+    "lo": -0.26777276063758837,
+    "hi": 0.16823318898983028,
+    "p": 0.651
+   },
+   "dip_features - dip_all": {
+    "diff": -0.008954913328027225,
+    "lo": -0.17502836807521852,
+    "hi": 0.16211054108976342,
+    "p": 0.5418
+   },
+   "dip_all - gold strategy": {
+    "diff": -0.0360713874594083,
+    "lo": -0.31225502688651624,
+    "hi": 0.23414520872372016,
+    "p": 0.5954
+   },
+   "dip_model - gold strategy": {
+    "diff": -0.12585126436786698,
+    "lo": -0.37534166254123086,
+    "hi": 0.10507493665471943,
+    "p": 0.8448
+   }
+  }
+ },
+ "early": {
+  "start": "2001-06-21",
+  "end": "2008-12-03",
+  "performance": {
+   "gold strategy": {
+    "cagr": 0.10524072786026206,
+    "vol": 0.13651813403197163,
+    "sharpe": 0.6159836976889418,
+    "max_drawdown": -0.1666228003892909,
+    "exposure": 0.7536026359862693,
+    "turnover_per_year": 10.107568656916092
+   },
+   "dip_features": {
+    "cagr": 0.14725859211334913,
+    "vol": 0.1433668449286629,
+    "sharpe": 0.853601740914695,
+    "max_drawdown": -0.1525862891812363,
+    "exposure": 0.8128865536477712,
+    "turnover_per_year": 7.269710455229775
+   },
+   "dip_all": {
+    "cagr": 0.1490531460759681,
+    "vol": 0.1460325311017552,
+    "sharpe": 0.8513689402377173,
+    "max_drawdown": -0.18986152768526365,
+    "exposure": 0.8453396157438248,
+    "turnover_per_year": 4.585662251264883
+   },
+   "dip trades alone": {
+    "cagr": 0.07654445514857744,
+    "vol": 0.08807221398108675,
+    "sharpe": 0.5941065298356645,
+    "max_drawdown": -0.09354914211050958,
+    "exposure": 0.3165752817281763,
+    "turnover_per_year": 4.531446888970778
+   }
+  }
+ },
+ "variants": {
+  "dips of 3%": {
+   "dip_features": 0.4892196560627077,
+   "gold strategy": 0.5776397120980188
+  },
+  "dips of 8%": {
+   "dip_features": 0.580468048080877,
+   "gold strategy": 0.5776397120980188
+  },
+  "one close later": {
+   "dip_features": 0.5316423620487544,
+   "gold strategy": 0.5683851392257249
+  }
+ },
+ "checks": {
+  "1. since 2008: higher Sharpe ratio, worst loss not deeper": false,
+  "2. 2001 to 2008: the same": true,
+  "3. features add something in both periods": false,
+  "4. dips of 3% and 8%, one close later": false,
+  "5. no look-ahead": true
+ },
+ "recommended": false,
+ "buys since 2008": {
+  "dip_features": {
+   "dips bought": 34,
+   "share of days in a dip trade": 0.4058162590879048
+  },
+  "dip_all": {
+   "dips bought": 43,
+   "share of days in a dip trade": 0.6221634721304252
+  },
+  "dip_model": {
+   "dips bought": 35,
+   "share of days in a dip trade": 0.47851949768671515
+  }
+ },
+ "today": {
+  "date": "2026-12-21",
+  "below 63-day high": -0.15790141211188136,
+  "conditions": {
+   "mac_real10_chg_63": 0.22999999999999998,
+   "mac_usd_broad_63": 0.058243165447560065,
+   "gld_cot_spec_net_z": -0.17970938149813062
+  },
+  "positions": {
+   "gold strategy": 0.0,
+   "dip_features": 0.0,
+   "dip_all": 0.5354733389860031,
+   "dip_model": 0.5354733389860031,
+   "dip trades alone": 0.0
+  }
+ },
+ "trials counted": 260,
+ "deflated Sharpe ratio": {
+  "gold strategy": 0.8137350182293737,
+  "dip_features": 0.758996945110945,
+  "dip_all": 0.7707585832399249,
+  "dip_model": 0.6417550616004795
+ }
+}

@@ -61,7 +61,7 @@ Ideas for a next round, none of them tested:
 
 Already tested in round 5: the champion's rule on six asset classes (calmer, not better).
 
-Not recommended: another search for a gold direction signal on December 2008 to December 2026. 257 results on these years are counted already.
+Not recommended: another search for a gold direction signal on December 2008 to December 2026. 260 results on these years are counted already. Buying dips was tested in round 6 ([summary](reports/round6/SUMMARY.md)): no gain.
 
 ## 4. Rules that protect the result
 
