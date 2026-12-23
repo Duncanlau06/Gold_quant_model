@@ -117,8 +117,8 @@ These are the outputs of the rules, not forecasts with proven skill.
   What it did do is cut the worst loss from 46% to 29%.
 - **Stop searching for a direction signal in these 18 years.** Every further attempt raises the bar for the next one. The data from 2027 on are untouched
   and should be used once, for the champion.
-- **Spread the risk rule over several assets instead.** Combining weakly related assets can raise a Sharpe ratio without any forecast. This was not
-  tested here.
+- **Spread the risk rule over several assets instead.** Combining weakly related assets can raise a Sharpe ratio without any forecast. Tested since in
+  [round 5](../round5/SUMMARY.md): calmer, but not better than gold alone.
 
 ## Who did what
 

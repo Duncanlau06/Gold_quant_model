@@ -1,7 +1,7 @@
-# How to resume round 4
+# How to go on from here
 
-**Round 4 is finished: nothing is waiting to be resumed.** This file tells how to rebuild it on a new machine and what to respect when going on.
-Results: [reports/round4/SUMMARY.md](reports/round4/SUMMARY.md). State of every part: [PROGRESS.md](PROGRESS.md). Rules: `reports/round4/PROTOCOL.md`.
+**Rounds 4 and 5 are finished: nothing is waiting to be resumed.** This file tells how to rebuild it on a new machine and what to respect when going on.
+Results: [round 4](reports/round4/SUMMARY.md), [round 5](reports/round5/SUMMARY.md). State of every part: [PROGRESS.md](PROGRESS.md). Rules: `reports/round4/PROTOCOL.md`.
 
 ## 1. Set up
 
@@ -55,11 +55,13 @@ saved scores as shown in section 1, then run `python scripts/r4_final.py` and `p
 
 Ideas for a next round, none of them tested:
 
-1. The champion's rule (trend filter and volatility target) on several weakly related assets instead of gold alone.
+1. A forward record: write down the positions of the gold strategy and of the monthly six-asset version as they happen, starting now. It cannot be overfitted.
 2. First-release macro data with a free FRED key (`FRED_API_KEY`), once BLS and ALFRED can be reached.
 3. One look at the data from 2027 on, for the champion, once enough of it exists.
 
-Not recommended: another search for a gold direction signal on December 2008 to December 2026. 253 results on these years are counted already.
+Already tested in round 5: the champion's rule on six asset classes (calmer, not better).
+
+Not recommended: another search for a gold direction signal on December 2008 to December 2026. 257 results on these years are counted already.
 
 ## 4. Rules that protect the result
 

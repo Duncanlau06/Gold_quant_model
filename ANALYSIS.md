@@ -71,6 +71,14 @@ features, sparse autoencoders, and a final model fixed before any result existed
 - **Other markets:** models that timed 76 markets well before 2009 show no skill on 80
   markets since. Plain momentum, which they rely on, faded in the same way.
 
+**Round 5** ran the trend filter with a volatility target on six asset classes instead of
+gold alone, with nothing fitted ([summary](reports/round5/SUMMARY.md)).
+- **Result:** a Sharpe ratio of 0.59 against 0.58, and a worst loss of 7% against 29%, but at
+  half the risk and a smaller return. It fails its criterion, because the result needs US
+  stocks and gold.
+- **What it says about the rule:** since 2008 it cut the worst loss of all six assets, but
+  beat buy and hold in Sharpe ratio only on gold. It is a protection, not a source of return.
+
 ## 1. What the original notebook does
 
 `assets.ipynb` is kept unchanged. Cell numbers count from 0 and include the markdown

@@ -12,9 +12,10 @@ walk-forward without look-ahead, backtested with realistic execution.
 > trend filter and volatility targeting) improved risk-adjusted returns and drawdowns
 > modestly, though not by a statistically significant margin over buy and hold.
 >
-> **Four rounds later that is still the answer.** Ten model families on gold ([round 3](reports/round3/SUMMARY.md)),
+> **Five rounds later that is still the answer.** Ten model families on gold ([round 3](reports/round3/SUMMARY.md)),
 > then models trained on 120 markets with 191 features, sparse encoders and a neural network
 > ([round 4](reports/round4/SUMMARY.md)) did not beat the 200-day trend filter with a 15% volatility target.
+> The same rule on six asset classes is calmer, but not better ([round 5](reports/round5/SUMMARY.md)).
 
 ## Project structure
 
@@ -40,6 +41,7 @@ walk-forward without look-ahead, backtested with realistic execution.
 | `scripts/calibrate_regularisation.py` | Chooses regularisation strength on synthetic data only |
 | `scripts/r3_*.py` | Round 3: ten model families on gold alone ([summary](reports/round3/SUMMARY.md)) |
 | `gold_quant/r4/` | Round 4, see the table below ([summary](reports/round4/SUMMARY.md)) |
+| `gold_quant/multi_asset.py`, `scripts/r5_*.py` | Round 5: the gold strategy's rule on six asset classes ([summary](reports/round5/SUMMARY.md)) |
 | `scripts/r4_*.py` | Runs each round-4 model family, the audit, the final model and its figures |
 | `tests/` | Look-ahead, alignment, purging, timing and cost tests |
 | `reports/` | Generated summary tables, results JSON and figures |
@@ -127,6 +129,12 @@ python scripts/r4_final.py && python scripts/r4_figures.py
 
 Results on the test period (December 2008 to December 2026) are recorded once. Scoring a registered model again with other
 numbers, for example after a new download, is refused unless you state what changed (`bugfix="..."`).
+
+Run round 5, which needs no training and takes seconds once the prices are downloaded. The last command recomputes the results with separate code:
+
+```bash
+python scripts/r5_multi_asset.py && python scripts/r5_figures.py && python scripts/r5_check.py
+```
 
 Data from 2027 onward is held out by default (`HOLDOUT_START` in
 `gold_quant/config.py`), so that a final model can be tested on it once.

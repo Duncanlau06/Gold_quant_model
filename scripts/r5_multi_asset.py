@@ -113,9 +113,16 @@ def evaluate(closes: pd.DataFrame, others: pd.DataFrame, early: pd.DataFrame, rf
     alone = {a: M.run_version(closes[[a]], rf, MULTI, start, end) for a in closes}
     held = {a: M.fixed_mix(closes, rf, {a: 1.0}, start, end) for a in closes}
     corr = pd.DataFrame({a: b["excess"] for a, b in alone.items()}).corr().to_numpy()
+    before_alone = {}
+    for a in early:
+        first = max(early_start, early.index[early.index > M.rule(early[a]).first_valid_index()][0])
+        before_alone[a] = {"from": str(first.date()), "rule": perf(M.run_version(early[[a]], rf_early, MULTI, first, early_end, lag=2)),
+                           "buy and hold": perf(M.fixed_mix(early, rf_early, {a: 1.0}, first, early_end))}
+    before_risk, before_k = M.at_risk_of(early_runs[MULTI], early_runs[GOLD])
     same_risk, k = M.at_risk_of(runs[MULTI], runs[GOLD])
     shares = {v: M.wanted_shares(closes.loc[:end], v).iloc[-1] for v in (MULTI, "equal_risk", "no_trend")}
     c = closes.loc[:end]
+    decided = M.month_ends(c.index)[lambda x: x].index[-1]
     results = {
         "test": {"start": str(runs[MULTI].index[0].date()), "end": str(runs[MULTI].index[-1].date()), "days": len(runs[MULTI]), **test},
         "early": {"start": str(early_runs[MULTI].index[0].date()), "end": str(early_runs[MULTI].index[-1].date()),
@@ -133,6 +140,11 @@ def evaluate(closes: pd.DataFrame, others: pd.DataFrame, early: pd.DataFrame, rf
             "at the risk of the gold strategy": {"factor": k, "largest position": float(same_risk["position"].max()), **perf(same_risk)},
             "today": {"date": str(c.index[-1].date()), "shares": {v: s.to_dict() for v, s in shares.items()},
                       "close against its 200-day average": (c.iloc[-1] / c.tail(200).mean() - 1).to_dict()},
+        },
+        "added after the results": {
+            "2001-2008, each asset alone": before_alone,
+            "2001-2008, at the risk of the gold strategy": {"factor": before_k, **perf(before_risk)},
+            "month_end, shares decided on": {str(decided.date()): M.wanted_shares(c).loc[decided].to_dict()},
         },
     }
     return results, runs
@@ -188,6 +200,10 @@ def show(r: dict) -> None:
             print(pd.DataFrame(v).round(3).to_string())
         else:
             print(v)
+    extra = r["added after the results"]
+    print("\n2001-2008, each asset alone\n", pd.DataFrame({(a, b): d[b] for a, d in extra["2001-2008, each asset alone"].items() for b in ("rule", "buy and hold")})
+          .T[["sharpe", "cagr", "max_drawdown"]].round(3).to_string())
+    print({k: v for k, v in extra.items() if k != "2001-2008, each asset alone"})
     print("\ntrials", r.get("trials counted"), "deflated Sharpe ratio", {k: round(v, 3) for k, v in r.get("deflated Sharpe ratio", {}).items()})
 
 

@@ -1,13 +1,19 @@
-# Progress of round 4
+# Progress of rounds 4 and 5
 
-Final state, 23 December 2026. Round 4 is finished. Branch `claude/beautiful-babbage-1plahn`, pull request #5.
+Final state, 23 December 2026. Both rounds are finished. Branch `claude/beautiful-babbage-1plahn`, pull request #5.
 How to rebuild it or go on from here: [RESUME.md](RESUME.md).
 
-**Goal.** A better gold (GLD) timing model than rounds 1-3, with more data, more features, a new structure and sparse encoders,
+**Goal of round 4.** A better gold (GLD) timing model than rounds 1-3, with more data, more features, a new structure and sparse encoders,
 built by ten agents. The strategy to beat is the 200-day trend filter with a 15% volatility target (Sharpe ratio 0.58,
 worst drawdown -29%).
 
-## Where things stand
+## Round 5: the same rule on six asset classes
+
+**Done.** Rules fixed and pushed first (commit 1546706), then the code (f92ffd9), then one evaluation at 09:40 UTC. The six-asset version has a Sharpe ratio of
+0.59 against 0.58 for gold alone and fails the decision rule, so the gold strategy stays. All results since 2008 were reproduced with separate code
+(`scripts/r5_check.py`). Report: [reports/round5/SUMMARY.md](reports/round5/SUMMARY.md). Nothing is left to do.
+
+## Round 4: where things stand
 
 | step | status |
 |---|---|
@@ -64,6 +70,7 @@ Test period, December 2008 to December 2026. All rows are in `reports/round4/led
 |---|---|---|
 | whole suite on a clean copy of commit 20121be, with the downloaded data | 23 December, 09:31 UTC | 238 passed |
 | `scripts/r4_final.py` on that clean copy with the saved scores | 23 December, 09:31 UTC | the same `final.json`, no new ledger rows |
+| round 5: 13 tests, look-ahead check on real prices, separate recomputation | 23 December, 09:45 UTC | passed |
 | look-ahead check of all 191 features | 23 December, 04:34 UTC | passed |
 | look-ahead checks of all four model families on real data | in their reports | passed |
 
