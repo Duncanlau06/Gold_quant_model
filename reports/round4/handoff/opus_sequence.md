@@ -1,4 +1,9 @@
-# Handoff: sequence family (state of 23 December 2026, 00:15 UTC)
+# Handoff: sequence family (finished 23 December 2026, 05:30 UTC)
+
+**Everything is done; nothing is left to run.** Both configurations are registered, trained, checked for look-ahead and evaluated once.
+Primary `lstm_ensemble`: gold Sharpe 0.56 against 0.53 neutral (p = .42), IC +.086 [-.027, +.196]; 80 other markets: IC -.026
+[-.058, +.010], timing Sharpe -0.03 [-0.48, +0.41]: no skill. Details: `reports/round4/r4_sequence.md`. The scores for the final model are
+in `reports/cache/r4/scores/`, those for the audit in `reports/cache/r4/panel_scores/`. Do not evaluate again with other scores.
 
 ## Assignment
 Own the SEQUENCE family of round 4: a small recurrent network trained on about 100 markets at once, directly on the Sharpe
@@ -6,8 +11,7 @@ ratio of its own positions, then applied to gold. Its primary configuration is o
 final model, whatever it scores. Rules: `reports/round4/PROTOCOL.md`. Agent name in all harness calls: `opus_sequence`.
 
 ## Status
-Code and tests work. Development is finished except for one run (the final candidate, see Running jobs).
-**Nothing is registered, nothing was trained or evaluated on the test period.** The report `r4_sequence.md` is not written.
+Finished: development, registration, training, look-ahead check, evaluation, report.
 
 ## Completed (do not redo)
 - `gold_quant/r4/models_sequence.py`: inputs, samples, network, training, walk-forward with checkpoints, scores.
@@ -46,32 +50,32 @@ Out-of-sample 1995-01 to 2008-11, 91 non-precious markets, average of 3 seeds, 2
   1.99, IC .062. Averaged with the standardised trend score: 1.67, IC .081 (trend alone 1.21).
 - 9 settings were compared before that by inner validation on data before 1995 (Sharpe after costs, mean of 5 purged folds, best
   epoch shown): linear 1.06, mlp 1.27, lstm16 1.40, lstm16 with learning rate .002 1.32, dropout .5 1.32, weight decay .1 1.37,
-  mirrored 1.38, lstm8 1.18, cnn8 1.08 after 3 epochs and 0.7 later (dropped, never run in walk-forward).
+  mirrored 1.38, lstm8 1.18, cnn8 1.02 after 3 epochs and 0.7 later (dropped, never run in walk-forward).
 - Two bugs found and fixed: windows of the last block before a refit reached past it (no label leak, but it changed results with
   later data), and batches with one active date gave a NaN loss.
 - Cost of one network: 0.9 s per epoch at the 2008 refit, 1.3 s at 2025, about 20 epochs, plus 2 to 6 s of scoring.
 
-## Unfinished, in order
+## Unfinished
+Nothing. The steps below were run in this order and are listed for anyone who repeats the work.
+
 Always with `OMP_NUM_THREADS=1`, from the repository root, long runs in the background with a log file.
 1. `python scripts/r4_sequence.py dev linear ensemble_linear ensemble` until the `ensemble` row is in the json (continues from
    `data/r4/sequence/dev`; 10 to 15 min from nothing).
 2. `python scripts/r4_sequence.py candidate`: number of averaged networks, holding periods, costs, market groups (about 3 min).
 3. Decide with the rule below, set `FINAL` in the script accordingly, then `python scripts/r4_sequence.py register` (once, final).
 4. `python scripts/r4_sequence.py train`: 19 refits x 6 networks, about 50 min, linear about 10 min; restarts from checkpoints.
-5. `python scripts/r4_sequence.py check`: look-ahead test on the real panel, cutoff 2015-06-30, one seed, about 6 min.
+5. `python scripts/r4_sequence.py check`: look-ahead test on the real panel, cutoff 2015-06-30, needs `train` first, about 5 min.
 6. `python scripts/r4_sequence.py evaluate`: one look per configuration. Never repeat it with changed scores.
 7. Write `reports/round4/r4_sequence.md` (at most 150 lines) and complete the json; rerun the tests.
 
 ## Files and their state
-- Module, tests: complete. `scripts/r4_sequence.py`: `dev` used; `candidate`, `register`, `train`, `check`, `evaluate` written, **not yet run**.
-- `reports/round4/r4_sequence.json`: only `development` so far. `reports/round4/r4_sequence.md`: does not exist.
-- `data/r4/sequence/dev/` (not in git): networks of all variants. If lost, `dev` recreates them in about 45 min, same numbers.
+Module, script, tests, `r4_sequence.md` and `r4_sequence.json` are complete. Trained networks (not in git): `data/r4/sequence/dev/` and
+`data/r4/sequence/final/`; if lost, `dev` (45 min) and `train` (60 min) recreate them with the same numbers.
 
 ## Running jobs
-`python scripts/r4_sequence.py dev linear ensemble_linear ensemble`, started 00:07 UTC, log `data/r4/sequence/dev2.log`, writes
-`r4_sequence.json` and `data/r4/sequence/dev/` by itself, expected end about 00:22 UTC. Safe to kill and restart.
+None.
 
-## Configurations planned for registration
+## Registered configurations
 - **Primary `lstm_ensemble`** = variant `ensemble`: LSTM with 16 units and a linear path, 63 days of 11 inputs, dropout 0.3, weight
   decay 0.01, learning rate 0.005, pooled class-balanced Sharpe loss after 2 bp, class mean return removed, mirrored markets,
   holding 1 and 5 days, 6 seeds averaged, yearly expanding refits.
@@ -82,12 +86,11 @@ Always with `OMP_NUM_THREADS=1`, from the repository root, long runs in the back
 ## Tests
 Run: `python -m pytest tests/test_r4_models_sequence.py -q` (11 passed: prefix invariance for two networks, a planted leak is caught, purge
 and label dates, book weights, loss against pandas, planted momentum found, noise not, same seed same numbers, restart from
-cache, mirrored network is odd). New code reproduces an older cached network exactly (difference 0). To run: `check` on the real panel.
+cache, mirrored network is odd). `check` on the real panel passed (two seeds, cutoff 30 June 2015). Nothing left to run.
 
 ## Depends on and needed by
 Needs `core.py`, `harness.py`, `panel.py` and `data/r4/panel.pkl` only; no other agent. Needed by `scripts/r4_final.py` (reads
 `reports/cache/r4/scores/opus_sequence__<primary>.csv`) and by the audit (`reports/cache/r4/panel_scores/`).
 
 ## Blockers and open questions
-- No blocker. Small open item: `_standardise` uses all of gold's training days but every fifth of other markets when it pools them for a
-  market with less than a year of history; harmless, decide before `train` and do not change it afterwards.
+None.

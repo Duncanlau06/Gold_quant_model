@@ -2,17 +2,18 @@
 
 The network reads the last 63 days of a market's own price history and answers with a
 position between -1 and +1, in units of risk. It is not trained to forecast returns: it is
-trained to maximise the Sharpe ratio, after costs, of the book that holds its positions in
-all markets at once (the idea of the "deep momentum network" of Lim, Zohren and Roberts
-2019). The same network is then applied to gold.
+trained to maximise the Sharpe ratio of its own positions after costs (the idea of the "deep
+momentum network" of Lim, Zohren and Roberts 2019). The same network is then applied to gold.
+Results and the registered configurations: ``reports/round4/r4_sequence.md``.
 
 * **Inputs** (``market_inputs``): vol-scaled returns over 1 day to 1 year, three moving
   average crossovers, a volatility ratio and the place in the 1-year range. All of them are
   scaled by constants known in advance, so there is no fitted scaler that could leak.
 * **Training return**: the position formed at the close of day t earns the return from the
   close of t + 1 to the close of t + 1 + ``hold`` (markets close at different times).
-* **Book**: on each date a class of markets counts as its effective number of independent
-  markets, n / (1 + 0.5 (n - 1)), so 34 equity markets weigh about twice as much as one.
+* **Loss**: the registered models use the Sharpe ratio over all market-days (``pooled``);
+  ``book`` is that of the daily portfolio. On each date a class of n markets weighs
+  n / (1 + 0.5 (n - 1)), so 34 equity markets count about twice as much as one.
 * **Refit**: at each refit the network sees labels known one business day earlier. Early
   stopping uses a fifth of the half-year blocks *inside* that window, a different fifth for
   each seed, with labels that cross a block border removed.
@@ -33,7 +34,7 @@ import pandas as pd
 import torch
 from torch import nn
 
-from .core import Panel, ewma_vol, refit_schedule, to_score, trainable
+from .core import TEST_START, Panel, ewma_vol, refit_schedule, to_score, trainable
 
 EPOCH0 = np.datetime64("1950-01-02")  # a Monday; days are counted in weekdays from here
 BLOCK = 63  # weekdays per training window
@@ -426,7 +427,8 @@ def walk_forward(panel: Panel, cfg: SeqConfig, calendar: pd.DatetimeIndex, first
                 continue
             net, i = fit(by_hold[cfg.hold(seed)], refit, cfg, seed, X)
             raw.append(outputs(net, S, test, cfg, X)), usual.append(outputs(net, S, seen, cfg, X))
-            info.append({"refit": str(refit.date()), "seed": seed, "hold": cfg.hold(seed), **{k: v for k, v in i.items() if k != "curve"}})
+            hide = {"curve"} | ({"valid_sharpe"} if refit >= TEST_START else set())  # no losses on test-period returns, not even in a log
+            info.append({"refit": str(refit.date()), "seed": seed, "hold": cfg.hold(seed), **{k: v for k, v in i.items() if k not in hide}})
             if path is not None:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 tmp = path.with_suffix(".tmp.npz")

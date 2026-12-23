@@ -3,6 +3,8 @@
     python scripts/r4_sequence.py inner               # settings compared on data before 1995 only
     python scripts/r4_sequence.py dev [variant ...]   # 1995 to November 2008, every variant
     python scripts/r4_sequence.py candidate           # the final candidate in detail, same period
+    python scripts/r4_sequence.py paneltest           # final configurations, same period, panel test of 23 December 2026
+    python scripts/r4_sequence.py learned             # what the networks do, from inputs and outputs alone
     python scripts/r4_sequence.py register            # before any test result exists
     python scripts/r4_sequence.py train               # final networks, 2008 to 2026 (checkpoints)
     python scripts/r4_sequence.py check               # look-ahead test on the real panel
@@ -107,11 +109,11 @@ def book(scores: pd.DataFrame, panel, bps: float = 0.0, delay: int = 2) -> pd.Se
 
 
 def panel_row(scores: pd.DataFrame, panel) -> dict:
-    r = H.evaluate_panel(scores, panel, 21, start=DEV_START, end=DEV_END)
+    r = H.evaluate_panel(scores, panel, 21, start=DEV_START, end=DEV_END, version=1, n_boot=1000)
     row = {"ic": r["mean_ic"], "ic_lo": r["ic_ci"][0], "ic_hi": r["ic_ci"][1], "sharpe": r["timing_sharpe"],
            "sharpe_lo": r["sharpe_ci"][0], "sharpe_hi": r["sharpe_ci"][1], "n_assets": r["n_assets"]}
     for k, (a, b) in HALVES.items():
-        h = H.evaluate_panel(scores, panel, 21, start=a, end=b, n_boot=50)
+        h = H.evaluate_panel(scores, panel, 21, start=a, end=b, n_boot=50, version=1)
         row |= {f"ic {k}": h["mean_ic"], f"sharpe {k}": h["timing_sharpe"]}
     t = r["by_asset"].astype({"ic": float, "sharpe": float})
     row["by_class"] = {c: {"ic": g["ic"].mean(), "sharpe": g["sharpe"].mean(), "n": len(g)} for c, g in t.groupby("cls")}
@@ -137,7 +139,7 @@ def dev(names: list[str]) -> None:
         res = run_dev(name, VARIANTS[name], panel)
         books[name] = book(res["scores"], panel)
         r = panel_row(res["scores"], panel)
-        single = [H.evaluate_panel(s, panel, 21, start=DEV_START, end=DEV_END, n_boot=2) for s in res["by_seed"].values()]
+        single = [H.evaluate_panel(s, panel, 21, start=DEV_START, end=DEV_END, n_boot=2, version=1) for s in res["by_seed"].values()]
         r["seeds_ic"], r["seeds_sharpe"] = [x["mean_ic"] for x in single], [x["timing_sharpe"] for x in single]
         r["vs_trend"] = H.sharpe_diff(books[name], books["trend_standardised"])
         if "linear" in books and name != "linear":
@@ -183,7 +185,7 @@ def candidate(names: list[str]) -> None:
     S = {"trend": trend_scores(panel, DEV_START), "linear": L["scores"], "network": A["scores"]}
 
     def row(s, a=DEV_START, b=DEV_END) -> dict:
-        r = H.evaluate_panel(s, panel, 21, start=a, end=b, n_boot=20)
+        r = H.evaluate_panel(s, panel, 21, start=a, end=b, n_boot=20, version=1)
         return {"ic": r["mean_ic"], "sharpe": r["timing_sharpe"], "n": r["n_assets"]}
 
     seeds, holds, out = A["by_seed"], VARIANTS[lstm].holds, {}
@@ -213,15 +215,76 @@ def candidate(names: list[str]) -> None:
     say(json.dumps(out, indent=1, default=lambda v: round(float(v), 4)))
 
 
+def panel_test_in_development() -> None:
+    """The panel test as it was fixed on 23 December 2026 (80 markets, returns over T-bills, longer
+    blocks), for the final configurations only. Everything above uses the older measure."""
+    panel, out = dev_panel(), {}
+    S = {"trend": trend_scores(panel), "trend_standardised": trend_scores(panel, DEV_START)}
+    S |= {k: run_dev(k, VARIANTS[k], panel)["scores"] for k in ("ensemble_linear", "ensemble")}
+    for k, s in S.items():
+        r = H.evaluate_panel(s, panel, 21, start=DEV_START, end=DEV_END)
+        t = r.pop("by_asset").astype({"ic": float, "sharpe": float})
+        out[k] = {**r, "by_class": {c: {"ic": g["ic"].mean(), "sharpe": g["sharpe"].mean(), "n": len(g)} for c, g in t.groupby("cls")}}
+        say(f"{k:20s} {H.describe_panel(r)}")
+    save(development_panel_test=out)
+
+
+def learned() -> None:
+    """What the networks of the last development refit do, from inputs and outputs alone: how much
+    of it a linear rule explains, and the position after made-up price paths."""
+    panel = dev_panel()
+    S = M.build_samples(panel, VARIANTS["ensemble"], 5)
+    rows = np.sort(np.random.default_rng(0).choice(np.flatnonzero(S.nth > 70), 20000, replace=False))
+    out, pos = {}, {}
+    for name in ("ensemble", "ensemble_linear"):
+        cfg = VARIANTS[name]
+        last = sorted((CACHE / "dev" / cfg.key()).glob("*_s0.npz"))[-1].name.split("_")[0]
+        nets = []
+        for seed in cfg.seeds:
+            z = np.load(CACHE / "dev" / cfg.key() / f"{last}_s{seed}.npz")
+            net = M.Net(S.X.shape[1], cfg).eval()
+            net.load_state_dict({k[2:]: M.torch.from_numpy(z[k]) for k in z.files if k.startswith("w:")})
+            nets.append(net)
+        pos[name] = np.mean([M.outputs(n, S, rows, cfg) for n in nets], axis=0)
+
+        def answer(year: float, week: float) -> float:
+            """Mean position, in units of its usual spread, after a year's trend and a last week of the
+            given sizes (in standard deviations), over 40 noise paths and their mirror images."""
+            x = []
+            for seed, sign in itertools.product(range(40), (1, -1)):
+                g = sign * np.random.default_rng(seed).normal(0, 1, 600)
+                r = 0.01 * (g + year / np.sqrt(252))
+                r[-5:] = 0.01 * (week / np.sqrt(5) + 0.5 * (g[-5:] - g[-5:].mean()))
+                p = pd.Series(100 * np.exp(np.cumsum(r)), index=pd.bdate_range("2000-01-03", periods=600))
+                x.append(M.market_inputs(p).to_numpy(np.float32)[-cfg.context :])
+            with M.torch.no_grad():
+                x = M.torch.from_numpy(np.stack(x))
+                return float(np.mean([M.positions(n, x, cfg)[:, -1].mean().item() for n in nets]) / pos[name].std())
+
+        out[name] = {f"year {y:+d}": {f"week {w:+d}": answer(y, w) for w in (-2, -1, 0, 1, 2)} for y in (-2, -1, 0, 1, 2)}
+        say(f"{name}, networks of {last}\n{pd.DataFrame(out[name]).T.round(2).to_string()}")
+    today, y = S.X[rows], pos["ensemble"]
+
+    def r2(A) -> float:
+        A = np.c_[np.ones(len(A)), A]
+        return float(1 - (y - A @ np.linalg.lstsq(A, y, rcond=None)[0]).var() / y.var())
+
+    out["share_explained"] = {"today's inputs": r2(today), "plus inputs 5, 21 and 42 days ago": r2(np.c_[today, S.X[rows - 5], S.X[rows - 21], S.X[rows - 42]]),
+                              "correlation with the linear model": float(np.corrcoef(y, pos["ensemble_linear"])[0, 1])}
+    say(out["share_explained"])
+    save(learned=out)
+
+
 # ----------------------------------------------------------- final walk-forward
-# Planned configurations. They count as chosen only once `register` has written them down.
+# Registered on 23 December 2026, before any test result existed. Do not edit.
 FINAL: dict[str, dict] = {
     "lstm_ensemble": {
         "role": "primary", "config": VARIANTS["ensemble"],
         "hypothesis": "One small recurrent network, trained on about 100 markets on the Sharpe ratio of its own positions after "
                       "costs, learns when trends pay and when to fade them, and the same rule times gold.",
-        "success": "Gold: 21-day rank IC above zero and Sharpe above neutral, both one-sided p < 0.05. Panel: 95% interval of "
-                   "the mean IC on the non-precious markets above zero, and a timing Sharpe above that of linear_ensemble."},
+        "success": "Gold: 21-day rank IC above zero and Sharpe above neutral, both one-sided p < 0.05. Panel, non-precious markets: "
+                   "95% intervals of the mean IC and of the timing Sharpe both above zero, and a timing Sharpe above that of "
+                   "linear_ensemble. Development 1995-2008: timing Sharpe 1.75 against 1.26, IC +0.070 against +0.074."},
     "linear_ensemble": {
         "role": "secondary", "config": VARIANTS["ensemble_linear"],
         "hypothesis": "The same inputs, loss, markets and averaging without hidden layer or memory: the reference that shows "
@@ -235,17 +298,18 @@ def final_scores(name: str, panel, log=None) -> dict:
 
 
 def check() -> None:
-    """Scores up to the cutoff must not change when the data after it is removed."""
+    """Scores up to the cutoff must not change when the data after it is removed. The networks
+    delivered by ``train`` are compared with networks trained from scratch on the truncated panel,
+    for two seeds: one per holding period."""
     panel, cut = load_panel(), pd.Timestamp("2015-06-30")
-    name = next(k for k, v in FINAL.items() if v["role"] == "primary")
-    cfg = replace(FINAL[name]["config"], seeds=(0,))
+    cfg = replace(FINAL["lstm_ensemble"]["config"], seeds=(0, 1))
 
     def run(p):
-        r = M.walk_forward(p, cfg, p.series("GOLD").index, TEST_START, 252, last=cut, log=say)
+        r = M.walk_forward(p, cfg, p.series("GOLD").index, TEST_START, 252, CACHE / "final" if p is panel else None, say, last=cut)
         return M.by_availability(r["scores"], p)
 
     check_prefix_invariance(run, panel, cut)
-    save(prefix_invariance=f"passed on the real panel for {name}, one seed, cutoff {cut.date()}, all markets")
+    save(prefix_invariance=f"passed on the real panel: lstm_ensemble, seeds 0 and 1, cutoff {cut.date()}, all markets")
     say("prefix invariance: passed")
 
 
@@ -294,4 +358,5 @@ def evaluate() -> None:
 
 if __name__ == "__main__":
     what, args = (sys.argv[1] if len(sys.argv) > 1 else "dev"), sys.argv[2:]
-    {"inner": inner, "dev": lambda: dev(args), "candidate": lambda: candidate(args), "check": check, "train": train, "register": register, "evaluate": evaluate}[what]()
+    {"inner": inner, "dev": lambda: dev(args), "candidate": lambda: candidate(args),
+     "paneltest": panel_test_in_development, "learned": learned, "check": check, "train": train, "register": register, "evaluate": evaluate}[what]()
