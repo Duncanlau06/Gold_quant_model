@@ -1,4 +1,4 @@
-"""Round 4: the gold rule applied to a diversified set of assets.
+"""Multi-asset test: the gold rule applied to a diversified set of assets.
 
 The rules and constants here were committed, with ``reports/multi/PREREG.md``, before
 any return was computed. Timing follows ``backtest.py``: weights decided at the close

@@ -1,8 +1,9 @@
-# Round 4: from one asset to 25
+# Multi-asset test: from one asset to 25
 
 **No success criterion was met. Spreading the gold rules over 25 ETFs did worse than using them on gold
 alone, and the pooled model could not forecast direction either.** The plan was committed first
-([PREREG.md](PREREG.md)); every number is in [tables.md](tables.md) and `results.json`.
+([PREREG.md](PREREG.md), which calls this round 4; it is separate from the round 4 that
+trains models on 120 markets); every number is in [tables.md](tables.md) and `results.json`.
 
 Out of sample 2008-12-05 to 2026-12-21, after costs. The 2027 holdout is untouched.
 
