@@ -68,9 +68,9 @@ Test period, December 2008 to December 2026. All rows are in `reports/round4/led
 
 | what | when | result |
 |---|---|---|
-| whole suite on a clean copy of commit 20121be, with the downloaded data | 23 December, 09:31 UTC | 238 passed |
+| whole suite on a clean copy of commit 20de6a4, with the downloaded data | 23 December, 09:45 UTC | 251 passed |
 | `scripts/r4_final.py` on that clean copy with the saved scores | 23 December, 09:31 UTC | the same `final.json`, no new ledger rows |
-| round 5: 13 tests, look-ahead check on real prices, separate recomputation | 23 December, 09:45 UTC | passed |
+| round 5 on that clean copy: evaluation and separate recomputation | 23 December, 09:45 UTC | the same files byte for byte, all results agree |
 | look-ahead check of all 191 features | 23 December, 04:34 UTC | passed |
 | look-ahead checks of all four model families on real data | in their reports | passed |
 
