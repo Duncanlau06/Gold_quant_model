@@ -1,0 +1,33 @@
+{
+ "config": {
+  "arch": "lstm",
+  "hidden": 16,
+  "dropout": 0.3,
+  "skip": true,
+  "holds": [
+   1,
+   5
+  ],
+  "demean": true,
+  "loss": "pooled",
+  "cost_bps": 2.0,
+  "class_inputs": false,
+  "mirror": true,
+  "average": 0.98,
+  "lr": 0.005,
+  "weight_decay": 0.01,
+  "blocks_per_batch": 8,
+  "max_epochs": 40,
+  "patience": 8,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "refit": "yearly, expanding window",
+ "first": "2008-12-04 00:00:00"
+}
