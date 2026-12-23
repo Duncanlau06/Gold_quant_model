@@ -244,8 +244,9 @@ def fixed_release_dates(name: str, ref_dates: pd.DatetimeIndex) -> pd.DatetimeIn
     Typical schedules: CPI between the 10th and 15th of the following month; payrolls
     on the first Friday of the following month (occasionally the second); the Fed's
     H.4.1 balance sheet (Wednesday level) on Thursday at 16:30 ET, after the close.
-    Government shutdowns (2013, 2025) delayed some releases beyond these rules; only
-    the ALFRED vintage path handles those exactly.
+    Government shutdowns (2013, 2025) delayed some releases beyond these rules, and between
+    June 2014 and April 2015 five CPI reports came one to four trading days after the 20th;
+    only the ALFRED vintage path handles those exactly. (Round 4 has its own, later rule.)
     """
     ref_dates = pd.DatetimeIndex(ref_dates)
     if name == "CPI":
@@ -430,12 +431,15 @@ COT_COLUMNS = {
     "prod_merc_positions_long": "pm_long",
     "prod_merc_positions_short": "pm_short",
 }
-# Report dates whose publication was held up by a US government shutdown, and a
-# conservative date by which the backlog had been published. Upper bounds: using a
-# report later than it appeared would be look-ahead; using it later only makes it stale.
-COT_SHUTDOWN_DELAYS = [
+# Report dates whose publication was held up, and a conservative date by which the backlog
+# had been published: three US government shutdowns, and the February 2023 cyber incident at
+# ION, a clearing software vendor (CFTC releases 8655-23 and 8662-23; the CFTC's log of special
+# announcements has the last two late reports coming out on 14 and 16 March). Upper bounds:
+# using a report before it appeared would be look-ahead; using it later only makes it stale.
+COT_DELAYS = [
     ("2013-10-01", "2013-10-29", "2013-11-29"),
     ("2018-12-18", "2019-03-05", "2019-03-15"),
+    ("2023-01-31", "2023-03-07", "2023-03-24"),
     ("2025-09-30", "2026-01-20", "2026-01-31"),
 ]
 
@@ -468,14 +472,15 @@ def cot_available(report_dates: pd.DatetimeIndex, lag_days: int = 7) -> pd.Datet
     """First day at whose close each weekly report may be used.
 
     Positions as of Tuesday are published on Friday afternoon; using them from the
-    following Tuesday (``lag_days`` = 7) leaves a margin for holiday delays. Reports
-    delayed by a shutdown wait until the backlog date.
+    following Tuesday (``lag_days`` = 7) leaves a margin for holiday delays. Reports held
+    up by a shutdown or an outage (``COT_DELAYS``) wait until the backlog date, and so do the
+    reports after them: their changes and z-scores look back over the ones held back.
     """
     avail = pd.Series(pd.DatetimeIndex(report_dates) + pd.Timedelta(days=lag_days), index=report_dates)
-    for first, last, cleared in COT_SHUTDOWN_DELAYS:
+    for first, last, cleared in COT_DELAYS:
         hit = (avail.index >= pd.Timestamp(first)) & (avail.index <= pd.Timestamp(last))
         avail[hit] = avail[hit].clip(lower=pd.Timestamp(cleared))
-    return pd.DatetimeIndex(avail.to_numpy())
+    return pd.DatetimeIndex(avail.cummax().to_numpy())
 
 
 def cot_features(cot: pd.DataFrame, calendar: pd.DatetimeIndex, lag_days: int = 7,

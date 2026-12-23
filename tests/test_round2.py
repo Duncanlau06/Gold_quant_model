@@ -143,3 +143,6 @@ def test_cot_features_use_only_published_reports():
     # shutdown-delayed reports wait for the backlog date
     av = cot_available(pd.DatetimeIndex(["2019-01-08", "2019-04-02"]))
     assert av[0] == pd.Timestamp("2019-03-15") and av[1] == pd.Timestamp("2019-04-09")
+    # and so do the reports held up by the ION outage of February 2023
+    av = cot_available(pd.DatetimeIndex(["2023-01-24", "2023-01-31", "2023-03-07", "2023-03-14"]))
+    assert list(av.strftime("%Y-%m-%d")) == ["2023-01-31", "2023-03-24", "2023-03-24", "2023-03-24"]

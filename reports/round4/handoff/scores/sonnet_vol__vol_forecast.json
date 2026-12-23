@@ -1,0 +1,6 @@
+{
+ "forecast": "har_gvz",
+ "units": "annualised volatility",
+ "horizon_days": 21,
+ "selection": "lowest full-period QLIKE among significant improvements on EWMA"
+}

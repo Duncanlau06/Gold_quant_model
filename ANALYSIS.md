@@ -58,6 +58,27 @@ criterion before it ran.
 - **Trials:** across all 50 configurations of both rounds, the best one is still the
   unfitted trend filter with a volatility target. Its deflated Sharpe ratio is 0.92.
 
+**Round 3** ran ten model families, from regime models to neural networks, and about 40
+more inputs on the same target. None met its pre-registered criterion
+([summary](reports/round3/SUMMARY.md)).
+
+**Round 4** changed the structure: models that learn from 120 markets at once, 191
+features, sparse autoencoders, and a final model fixed before any result existed
+([summary](reports/round4/SUMMARY.md)).
+- **Gold:** the final model has a Sharpe ratio of 0.55, against 0.58 for the trend
+  filter with a volatility target and 0.53 for its own sizing rule without a forecast.
+  By the adoption rule set in advance, it does not replace the trend filter.
+- **Other markets:** models that timed 76 markets well before 2009 show no skill on 80
+  markets since. Plain momentum, which they rely on, faded in the same way.
+
+**Round 5** ran the trend filter with a volatility target on six asset classes instead of
+gold alone, with nothing fitted ([summary](reports/round5/SUMMARY.md)).
+- **Result:** a Sharpe ratio of 0.59 against 0.58, and a worst loss of 7% against 29%, but at
+  half the risk and a smaller return. It fails its criterion, because the result needs US
+  stocks and gold.
+- **What it says about the rule:** since 2008 it cut the worst loss of all six assets, but
+  beat buy and hold in Sharpe ratio only on gold. It is a protection, not a source of return.
+
 ## 1. What the original notebook does
 
 `assets.ipynb` is kept unchanged. Cell numbers count from 0 and include the markdown
@@ -543,6 +564,10 @@ Points of interest:
     No interval excludes zero, and the AUC itself is still below 0.5 (0.485).
   - A larger history or a cleaner contrarian rule might make this significant, but
     as tested it is not.
+  - Correction (round 4): the numbers above used six reports a few weeks before they were
+    published, because the outage at the clearing vendor ION in February 2023 was missing
+    from the backlog table. With the right dates the ensemble's gain is +0.016
+    [-0.003, +0.035] and its Sharpe ratio 0.27 instead of 0.29. The verdict is unchanged.
 - **Implied volatility carries no direction signal.** D4 adds GVZ relative to its
   1-year mean and the variance risk premium; neither changes the AUC. GVZ helps with
   *how much* gold will move (V2), not *which way*.
@@ -585,6 +610,10 @@ tails, is 0.92: suggestive, below the usual 0.95 bar.
 
 - Macro inputs use fixed release dates with revised values (no FRED API key here).
   Release-date alignment removes the timing leak but not revisions.
+- The fixed release date is slightly too early for five CPI reports (June 2014 to April
+  2015), which came out one to four trading days after the 20th. Rounds 1-3 used them
+  on about 11 days before publication. They were not rerun: the leak is tiny, it could
+  only have helped the models, and their results are null anyway. Round 4 uses the 27th.
 - Yahoo prices are adjusted after the fact, and other markets' series are aligned to
   GLD's trading days with gaps of up to five days (holidays that differ between
   exchanges) forward-filled.

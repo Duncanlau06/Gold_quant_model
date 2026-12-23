@@ -1,0 +1,861 @@
+{
+ "test": {
+  "start": "2008-12-05",
+  "end": "2026-12-21",
+  "days": 4538,
+  "performance": {
+   "equal_shares": {
+    "cagr": 0.04814921058333077,
+    "vol": 0.05833960168438479,
+    "sharpe": 0.5912585581914388,
+    "max_drawdown": -0.07188353488462895,
+    "exposure": 0.6173028209970004,
+    "turnover_per_year": 9.12729364307166
+   },
+   "month_end": {
+    "cagr": 0.05180275300547832,
+    "vol": 0.06419121748369423,
+    "sharpe": 0.5971539633620885,
+    "max_drawdown": -0.08696065594804636,
+    "exposure": 0.6199337327870588,
+    "turnover_per_year": 2.1526099525149602
+   },
+   "equal_risk": {
+    "cagr": 0.04835161734105187,
+    "vol": 0.061098277842932605,
+    "sharpe": 0.5703556646916462,
+    "max_drawdown": -0.0867251100565316,
+    "exposure": 0.7648744699465013,
+    "turnover_per_year": 16.166849442291923
+   },
+   "no_trend": {
+    "cagr": 0.06401339093016101,
+    "vol": 0.08027894067366492,
+    "sharpe": 0.6358248445928678,
+    "max_drawdown": -0.17563460614724669,
+    "exposure": 0.8720865017882075,
+    "turnover_per_year": 3.169667211599605
+   },
+   "gold strategy": {
+    "cagr": 0.0756503849839385,
+    "vol": 0.11264695601719268,
+    "sharpe": 0.5776388440974051,
+    "max_drawdown": -0.2904413590544658,
+    "exposure": 0.5698178390974773,
+    "turnover_per_year": 9.40048120642316
+   },
+   "buy and hold of the six": {
+    "cagr": 0.08323420610914889,
+    "vol": 0.12031168458031236,
+    "sharpe": 0.606534689889452,
+    "max_drawdown": -0.24314525333853831,
+    "exposure": 1.0,
+    "turnover_per_year": 0.38058151106922455
+   },
+   "60% stocks, 40% Treasuries": {
+    "cagr": 0.09864099748478372,
+    "vol": 0.10254842116304537,
+    "sharpe": 0.829911453753043,
+    "max_drawdown": -0.21285008203382716,
+    "exposure": 1.0,
+    "turnover_per_year": 0.2645178131318468
+   }
+  },
+  "differences": {
+   "equal_shares - gold strategy": {
+    "diff": 0.01361971409403373,
+    "lo": -0.4323612678214708,
+    "hi": 0.49076094751901916,
+    "p": 0.4694
+   },
+   "equal_shares - no_trend": {
+    "diff": -0.04456628640142901,
+    "lo": -0.30626349772696293,
+    "hi": 0.20613388514113862,
+    "p": 0.6564
+   },
+   "equal_shares - buy and hold of the six": {
+    "diff": -0.015276131698013229,
+    "lo": -0.3430992576815619,
+    "hi": 0.3021832775423652,
+    "p": 0.564
+   },
+   "month_end - gold strategy": {
+    "diff": 0.01951511926468341,
+    "lo": -0.4518056506256059,
+    "hi": 0.5114412072998153,
+    "p": 0.4478
+   },
+   "equal_risk - gold strategy": {
+    "diff": -0.007283179405758844,
+    "lo": -0.4559770610433099,
+    "hi": 0.4635242245495475,
+    "p": 0.5064
+   },
+   "no_trend - gold strategy": {
+    "diff": 0.05818600049546274,
+    "lo": -0.4517441858969276,
+    "hi": 0.5888559477734039,
+    "p": 0.3986
+   },
+   "equal_shares - 60% stocks, 40% Treasuries": {
+    "diff": -0.23865289556160418,
+    "lo": -0.6402907780754269,
+    "hi": 0.1324626715145278,
+    "p": 0.9066
+   }
+  }
+ },
+ "early": {
+  "start": "2001-06-20",
+  "end": "2008-12-03",
+  "days": 1869,
+  "performance": {
+   "equal_shares": {
+    "cagr": 0.08990524555333779,
+    "vol": 0.05941854222124951,
+    "sharpe": 1.0524553323850288,
+    "max_drawdown": -0.07735419032843871,
+    "exposure": 0.6967386031845166,
+    "turnover_per_year": 8.622591201983704
+   },
+   "month_end": {
+    "cagr": 0.0960932916594548,
+    "vol": 0.061283710865354474,
+    "sharpe": 1.11471915369497,
+    "max_drawdown": -0.07441867415797931,
+    "exposure": 0.690304250275359,
+    "turnover_per_year": 2.0719716810923585
+   },
+   "equal_risk": {
+    "cagr": 0.09399201172353266,
+    "vol": 0.05770570544577972,
+    "sharpe": 1.1468572800583643,
+    "max_drawdown": -0.08046430251019465,
+    "exposure": 0.8746839902617972,
+    "turnover_per_year": 17.10832364745794
+   },
+   "no_trend": {
+    "cagr": 0.085445598124811,
+    "vol": 0.07468334827451088,
+    "sharpe": 0.7962093145110667,
+    "max_drawdown": -0.1721443785941088,
+    "exposure": 0.873481156516405,
+    "turnover_per_year": 3.5383562757170886
+   },
+   "gold strategy": {
+    "cagr": 0.10477586349675971,
+    "vol": 0.13648642188278778,
+    "sharpe": 0.6128926285835724,
+    "max_drawdown": -0.16662364676033614,
+    "exposure": 0.7535792047359009,
+    "turnover_per_year": 10.211670803989355
+   },
+   "buy and hold of the six": {
+    "cagr": 0.050917911767948354,
+    "vol": 0.12189316175354846,
+    "sharpe": 0.26079062289177446,
+    "max_drawdown": -0.41399225754032853,
+    "exposure": 1.0,
+    "turnover_per_year": 0.5166933459543116
+   },
+   "60% stocks, 40% Treasuries": {
+    "cagr": 0.013839657378847736,
+    "vol": 0.11746505482999194,
+    "sharpe": -0.039924565333736006,
+    "max_drawdown": -0.2976517523921314,
+    "exposure": 1.0,
+    "turnover_per_year": 0.3575000705028527
+   }
+  },
+  "differences": {
+   "equal_shares - gold strategy": {
+    "diff": 0.43956270380145634,
+    "lo": -0.16154298601424597,
+    "hi": 1.0978423170519396,
+    "p": 0.0824
+   },
+   "equal_shares - no_trend": {
+    "diff": 0.25624601787396206,
+    "lo": -0.18274214180135745,
+    "hi": 0.7475785103789777,
+    "p": 0.146
+   },
+   "equal_shares - buy and hold of the six": {
+    "diff": 0.7916647094932543,
+    "lo": 0.04662539689333402,
+    "hi": 1.5192805703217687,
+    "p": 0.017
+   },
+   "month_end - gold strategy": {
+    "diff": 0.5018265251113977,
+    "lo": -0.09440047787211428,
+    "hi": 1.1728113064231775,
+    "p": 0.0526
+   },
+   "equal_risk - gold strategy": {
+    "diff": 0.5339646514747919,
+    "lo": -0.06527096544245115,
+    "hi": 1.2029093499003187,
+    "p": 0.0456
+   },
+   "no_trend - gold strategy": {
+    "diff": 0.18331668592749428,
+    "lo": -0.5988347331825775,
+    "hi": 0.9797615019082108,
+    "p": 0.3126
+   },
+   "equal_shares - 60% stocks, 40% Treasuries": {
+    "diff": 1.0923798977187649,
+    "lo": 0.3275053107577432,
+    "hi": 1.8338832957650624,
+    "p": 0.0026
+   }
+  }
+ },
+ "variants": {
+  "without US stocks": {
+   "sharpe": 0.4385815093325322,
+   "gold strategy": 0.5776388440974051
+  },
+  "without foreign stocks": {
+   "sharpe": 0.6584718927571098,
+   "gold strategy": 0.5776388440974051
+  },
+  "without real estate": {
+   "sharpe": 0.618027299327443,
+   "gold strategy": 0.5776388440974051
+  },
+  "without Treasuries": {
+   "sharpe": 0.58917005230289,
+   "gold strategy": 0.5776388440974051
+  },
+  "without commodities": {
+   "sharpe": 0.6487884575235822,
+   "gold strategy": 0.5776388440974051
+  },
+  "without gold": {
+   "sharpe": 0.4616178061109983,
+   "gold strategy": 0.5776388440974051
+  },
+  "other funds": {
+   "sharpe": 0.564731065261651,
+   "gold strategy": 0.5776388440974051
+  },
+  "one close later": {
+   "sharpe": 0.5313885518224274,
+   "gold strategy": 0.5683779153168855
+  }
+ },
+ "decision": {
+  "checks": {
+   "1. test years: higher Sharpe ratio, worst loss not deeper": true,
+   "2. 2001 to 2008: the same": true,
+   "3. without any one asset, with other funds, one close later": false,
+   "4. no look-ahead": true
+  },
+  "recommended": false,
+  "gain shown (p < 0.05)": false,
+  "trend filter stays": true,
+  "month_end may be used": true
+ },
+ "described only": {
+  "one close later": {
+   "equal_shares": 0.5313885518224274,
+   "month_end": 0.5915143368483091,
+   "equal_risk": 0.47540466391042385,
+   "no_trend": 0.6198233716075991,
+   "gold strategy": 0.5683779153168855,
+   "buy and hold of the six": 0.606534689889452,
+   "60% stocks, 40% Treasuries": 0.829911453753043
+  },
+  "average of days": {
+   "100": {
+    "equal_shares": 0.6270927844796375,
+    "gold strategy": 0.576796501731704
+   },
+   "150": {
+    "equal_shares": 0.6589494241185623,
+    "gold strategy": 0.6821070411654773
+   },
+   "200": {
+    "equal_shares": 0.5912585581914388,
+    "gold strategy": 0.5776388440974051
+   },
+   "250": {
+    "equal_shares": 0.494222698817307,
+    "gold strategy": 0.5776965123968035
+   },
+   "300": {
+    "equal_shares": 0.5434488481210057,
+    "gold strategy": 0.5758330420986932
+   }
+  },
+  "volatility target": {
+   "0.1": {
+    "equal_shares": 0.5477754776048589,
+    "gold strategy": 0.5685258459608306
+   },
+   "0.15": {
+    "equal_shares": 0.5912585581914388,
+    "gold strategy": 0.5776388440974051
+   },
+   "0.2": {
+    "equal_shares": 0.5924345089653189,
+    "gold strategy": 0.5306108313557075
+   }
+  },
+  "cost in percent": {
+   "0.02": {
+    "equal_shares": 0.5912585581914388,
+    "gold strategy": 0.5776388440974051
+   },
+   "0.05": {
+    "equal_shares": 0.5443659388995733,
+    "gold strategy": 0.5525413322656911
+   },
+   "0.1": {
+    "equal_shares": 0.46616506711587646,
+    "gold strategy": 0.510668396353504
+   }
+  },
+  "by period": {
+   "2008-2012": {
+    "equal_shares": {
+     "cagr": 0.05690228131376851,
+     "vol": 0.07034204485527148,
+     "sharpe": 0.8084669177767958,
+     "max_drawdown": -0.06293041765491858,
+     "exposure": 0.5991453478758458,
+     "turnover_per_year": 7.296321934074899
+    },
+    "month_end": {
+     "cagr": 0.05480234652501825,
+     "vol": 0.07888715017765945,
+     "sharpe": 0.7037514337931342,
+     "max_drawdown": -0.08696065594804636,
+     "exposure": 0.6087066334577378,
+     "turnover_per_year": 1.905492853852518
+    },
+    "equal_risk": {
+     "cagr": 0.06784460704316597,
+     "vol": 0.06833231064174641,
+     "sharpe": 0.980962496951524,
+     "max_drawdown": -0.06264255949274622,
+     "exposure": 0.7274923174188191,
+     "turnover_per_year": 11.673633914103304
+    },
+    "no_trend": {
+     "cagr": 0.09689132955241297,
+     "vol": 0.08866763824682723,
+     "sharpe": 1.0767514030744154,
+     "max_drawdown": -0.0793521986641259,
+     "exposure": 0.7668582211939936,
+     "turnover_per_year": 3.8233818324658095
+    },
+    "gold strategy": {
+     "cagr": 0.1515789057044381,
+     "vol": 0.13471859669723965,
+     "sharpe": 1.1082387870325223,
+     "max_drawdown": -0.11177754982438759,
+     "exposure": 0.7125763004011942,
+     "turnover_per_year": 6.174132819830758
+    },
+    "buy and hold of the six": {
+     "cagr": 0.15165159447092402,
+     "vol": 0.16546857492490347,
+     "sharpe": 0.930406291146215,
+     "max_drawdown": -0.19968854916897283,
+     "exposure": 1.0,
+     "turnover_per_year": 0.6182259069553294
+    },
+    "60% stocks, 40% Treasuries": {
+     "cagr": 0.12355629694481096,
+     "vol": 0.113378103815494,
+     "sharpe": 1.0759250189679657,
+     "max_drawdown": -0.17741755492930233,
+     "exposure": 1.0,
+     "turnover_per_year": 0.5158785091373447
+    }
+   },
+   "2013-2018": {
+    "equal_shares": {
+     "cagr": 0.017137310716474063,
+     "vol": 0.04676760397650217,
+     "sharpe": 0.27122625870709105,
+     "max_drawdown": -0.07188353488462917,
+     "exposure": 0.5989781619955538,
+     "turnover_per_year": 9.630992223654097
+    },
+    "month_end": {
+     "cagr": 0.026127331004603738,
+     "vol": 0.050707410160180294,
+     "sharpe": 0.4274761089051095,
+     "max_drawdown": -0.060077888010252156,
+     "exposure": 0.6055839086784965,
+     "turnover_per_year": 2.087266944325767
+    },
+    "equal_risk": {
+     "cagr": 0.019755149119072613,
+     "vol": 0.05484730500484126,
+     "sharpe": 0.2856451101613829,
+     "max_drawdown": -0.08672511005653138,
+     "exposure": 0.8020517871228138,
+     "turnover_per_year": 19.260145212975555
+    },
+    "no_trend": {
+     "cagr": 0.00951354112667624,
+     "vol": 0.07063109231835606,
+     "sharpe": 0.09291568030608041,
+     "max_drawdown": -0.17563460614724724,
+     "exposure": 0.9402752462991857,
+     "turnover_per_year": 2.606999634767719
+    },
+    "gold strategy": {
+     "cagr": -0.029685760980621145,
+     "vol": 0.07559273931763377,
+     "sharpe": -0.4324188200775085,
+     "max_drawdown": -0.2066202103024759,
+     "exposure": 0.3434390542974399,
+     "turnover_per_year": 11.127474872115206
+    },
+    "buy and hold of the six": {
+     "cagr": 0.012036390208999714,
+     "vol": 0.08021410231311016,
+     "sharpe": 0.12194961920249484,
+     "max_drawdown": -0.19197127806202197,
+     "exposure": 1.0,
+     "turnover_per_year": 0.28450389313275165
+    },
+    "60% stocks, 40% Treasuries": {
+     "cagr": 0.07890793613633584,
+     "vol": 0.072354140672462,
+     "sharpe": 1.0111614520818009,
+     "max_drawdown": -0.1059664676209997,
+     "exposure": 1.0,
+     "turnover_per_year": 0.15469804057646608
+    }
+   },
+   "2019-2022": {
+    "equal_shares": {
+     "cagr": 0.05487000874476844,
+     "vol": 0.05510532166649654,
+     "sharpe": 0.7972298769295689,
+     "max_drawdown": -0.05624564519960429,
+     "exposure": 0.568427155852026,
+     "turnover_per_year": 9.031645340495901
+    },
+    "month_end": {
+     "cagr": 0.05313124527217572,
+     "vol": 0.05876800459435837,
+     "sharpe": 0.7230320220670226,
+     "max_drawdown": -0.06795930746805257,
+     "exposure": 0.5485780859778991,
+     "turnover_per_year": 2.2619698204570993
+    },
+    "equal_risk": {
+     "cagr": 0.058898905479962904,
+     "vol": 0.05732482531210529,
+     "sharpe": 0.8351907899614098,
+     "max_drawdown": -0.05737976254930088,
+     "exposure": 0.6948807292387843,
+     "turnover_per_year": 14.634459150809892
+    },
+    "no_trend": {
+     "cagr": 0.07054857344041943,
+     "vol": 0.08479664026143681,
+     "sharpe": 0.7168012191219495,
+     "max_drawdown": -0.13786521177311584,
+     "exposure": 0.8497974531945902,
+     "turnover_per_year": 3.305722717664599
+    },
+    "gold strategy": {
+     "cagr": 0.026536371334017428,
+     "vol": 0.11171434240336922,
+     "sharpe": 0.19215340967489625,
+     "max_drawdown": -0.26614951732293757,
+     "exposure": 0.6143417964489376,
+     "turnover_per_year": 13.589101090073225
+    },
+    "buy and hold of the six": {
+     "cagr": 0.0822258281049364,
+     "vol": 0.13630252432883708,
+     "sharpe": 0.5677775308471431,
+     "max_drawdown": -0.24314525333853831,
+     "exposure": 1.0,
+     "turnover_per_year": 0.34972332417443563
+    },
+    "60% stocks, 40% Treasuries": {
+     "cagr": 0.07898697824638257,
+     "vol": 0.13112661691865457,
+     "sharpe": 0.5616948465474756,
+     "max_drawdown": -0.21285008203382794,
+     "exposure": 1.0,
+     "turnover_per_year": 0.27837220135672447
+    }
+   },
+   "2023-2026": {
+    "equal_shares": {
+     "cagr": 0.08062596897022578,
+     "vol": 0.06349682171031829,
+     "sharpe": 0.5507800127107318,
+     "max_drawdown": -0.04731756203344595,
+     "exposure": 0.7132166342845319,
+     "turnover_per_year": 10.34289972974794
+    },
+    "month_end": {
+     "cagr": 0.08737649503115041,
+     "vol": 0.07061925054162917,
+     "sharpe": 0.5901470602181368,
+     "max_drawdown": -0.06880884049024272,
+     "exposure": 0.7254470622055192,
+     "turnover_per_year": 2.39506086065788
+    },
+    "equal_risk": {
+     "cagr": 0.06191702395999221,
+     "vol": 0.06577061015088777,
+     "sharpe": 0.26838796994384306,
+     "max_drawdown": -0.05078120739477554,
+     "exposure": 0.8177813634058323,
+     "turnover_per_year": 17.647597937218375
+    },
+    "no_trend": {
+     "cagr": 0.1099079351874106,
+     "vol": 0.08019977752661119,
+     "sharpe": 0.7845102061295242,
+     "max_drawdown": -0.06961848405580351,
+     "exposure": 0.8994520802011235,
+     "turnover_per_year": 3.2129205440651076
+    },
+    "gold strategy": {
+     "cagr": 0.2291765316368488,
+     "vol": 0.13316518119269055,
+     "sharpe": 1.2818862613073212,
+     "max_drawdown": -0.12128433317845644,
+     "exposure": 0.7211904813291825,
+     "turnover_per_year": 5.860211597945629
+    },
+    "buy and hold of the six": {
+     "cagr": 0.12862295324575945,
+     "vol": 0.09610350124227093,
+     "sharpe": 0.843258363749581,
+     "max_drawdown": -0.09177541626237173,
+     "exposure": 1.0,
+     "turnover_per_year": 0.3131461637666645
+    },
+    "60% stocks, 40% Treasuries": {
+     "cagr": 0.12385581321634542,
+     "vol": 0.09688442877465729,
+     "sharpe": 0.7935336276563238,
+     "max_drawdown": -0.105618875326149,
+     "exposure": 1.0,
+     "turnover_per_year": 0.15856327549963642
+    }
+   }
+  },
+  "each asset alone": {
+   "US stocks": {
+    "rule": {
+     "cagr": 0.0967455279023195,
+     "vol": 0.11011194504991155,
+     "sharpe": 0.76466184811404,
+     "max_drawdown": -0.16263964687958288,
+     "exposure": 0.7859210791281251,
+     "turnover_per_year": 5.13318252039051
+    },
+    "buy and hold": {
+     "cagr": 0.1475253481830925,
+     "vol": 0.1787918392646989,
+     "sharpe": 0.7797423933884401,
+     "max_drawdown": -0.337172581972503,
+     "exposure": 1.0,
+     "turnover_per_year": 0.05553107095636844
+    }
+   },
+   "foreign stocks": {
+    "rule": {
+     "cagr": 0.03320677895880153,
+     "vol": 0.10969256921689484,
+     "sharpe": 0.22305845652342488,
+     "max_drawdown": -0.233237385371593,
+     "exposure": 0.6507208217271575,
+     "turnover_per_year": 8.082931340918762
+    },
+    "buy and hold": {
+     "cagr": 0.0841053497318267,
+     "vol": 0.1940941423237493,
+     "sharpe": 0.44015923608262925,
+     "max_drawdown": -0.34193378010430386,
+     "exposure": 1.0,
+     "turnover_per_year": 0.05553107095636844
+    }
+   },
+   "real estate": {
+    "rule": {
+     "cagr": 0.036423085121306986,
+     "vol": 0.11108899365128408,
+     "sharpe": 0.2494901943997988,
+     "max_drawdown": -0.26914973469943204,
+     "exposure": 0.6322354737107502,
+     "turnover_per_year": 10.427887230514957
+    },
+    "buy and hold": {
+     "cagr": 0.10662900200049341,
+     "vol": 0.25016191812377436,
+     "sharpe": 0.4733346300794826,
+     "max_drawdown": -0.4232150500350944,
+     "exposure": 1.0,
+     "turnover_per_year": 0.05553107095636844
+    }
+   },
+   "Treasuries": {
+    "rule": {
+     "cagr": 0.014458517296228823,
+     "vol": 0.051988452009321284,
+     "sharpe": 0.0281561663156308,
+     "max_drawdown": -0.12737254398221476,
+     "exposure": 0.6370223746854896,
+     "turnover_per_year": 9.700662757151969
+    },
+    "buy and hold": {
+     "cagr": 0.020948234801875465,
+     "vol": 0.06777761963063991,
+     "sharpe": 0.1296263995420786,
+     "max_drawdown": -0.23924777255109175,
+     "exposure": 1.0,
+     "turnover_per_year": 0.05553107095636844
+    }
+   },
+   "commodities": {
+    "rule": {
+     "cagr": 0.013168077195970573,
+     "vol": 0.10669883481925913,
+     "sharpe": 0.0426487782964541,
+     "max_drawdown": -0.436721144740313,
+     "exposure": 0.42809933763300334,
+     "turnover_per_year": 9.530122157161466
+    },
+    "buy and hold": {
+     "cagr": 0.008057727536330495,
+     "vol": 0.22389380676555126,
+     "sharpe": 0.08477715332897605,
+     "max_drawdown": -0.7984240010782776,
+     "exposure": 1.0,
+     "turnover_per_year": 0.05553107095636844
+    }
+   },
+   "gold": {
+    "rule": {
+     "cagr": 0.0756503849839385,
+     "vol": 0.11264695601719268,
+     "sharpe": 0.5776388440974051,
+     "max_drawdown": -0.2904413590544658,
+     "exposure": 0.5698178390974773,
+     "turnover_per_year": 9.40048120642316
+    },
+    "buy and hold": {
+     "cagr": 0.0855768548458058,
+     "vol": 0.17261236419708564,
+     "sharpe": 0.4799146380482656,
+     "max_drawdown": -0.45555012734256994,
+     "exposure": 1.0,
+     "turnover_per_year": 0.05553107095636844
+    }
+   }
+  },
+  "average correlation of the six": 0.15648959756338732,
+  "at the risk of the gold strategy": {
+   "factor": 1.9303503921530882,
+   "largest position": 1.930350392153088,
+   "cagr": 0.07392083687995821,
+   "vol": 0.11260879122711459,
+   "sharpe": 0.5633465458886872,
+   "max_drawdown": -0.14325603071429738,
+   "exposure": 1.1916107425887672,
+   "turnover_per_year": 17.618874863199768
+  },
+  "today": {
+   "date": "2026-12-21",
+   "shares": {
+    "equal_shares": {
+     "US stocks": 0.0,
+     "foreign stocks": 0.0,
+     "real estate": 0.16666666666666666,
+     "Treasuries": 0.0,
+     "commodities": 0.0,
+     "gold": 0.0
+    },
+    "equal_risk": {
+     "US stocks": 0.0,
+     "foreign stocks": 0.0,
+     "real estate": 0.18395388030858062,
+     "Treasuries": 0.0,
+     "commodities": 0.0,
+     "gold": 0.0
+    },
+    "no_trend": {
+     "US stocks": 0.09849937579702199,
+     "foreign stocks": 0.1297708192125558,
+     "real estate": 0.16666666666666666,
+     "Treasuries": 0.16666666666666666,
+     "commodities": 0.11425234766791637,
+     "gold": 0.08924555649766719
+    }
+   },
+   "close against its 200-day average": {
+    "US stocks": -0.0005468852654690881,
+    "foreign stocks": -0.03156428030874259,
+    "real estate": 0.01964735758057201,
+    "Treasuries": -0.004915711041665216,
+    "commodities": -0.021445592059813445,
+    "gold": -0.1564795266392648
+   }
+  }
+ },
+ "added after the results": {
+  "2001-2008, each asset alone": {
+   "US stocks": {
+    "from": "2001-06-19",
+    "rule": {
+     "cagr": 0.042304967466208376,
+     "vol": 0.08722761190406354,
+     "sharpe": 0.22820649275365246,
+     "max_drawdown": -0.14695928253454282,
+     "exposure": 0.5819511112286077,
+     "turnover_per_year": 8.637218046438349
+    },
+    "buy and hold": {
+     "cagr": -0.02699923309641905,
+     "vol": 0.21193670180372237,
+     "sharpe": -0.14268982949142894,
+     "max_drawdown": -0.5074269117811203,
+     "exposure": 1.0,
+     "turnover_per_year": 0.1348314606741573
+    }
+   },
+   "foreign stocks": {
+    "from": "2001-06-19",
+    "rule": {
+     "cagr": 0.10847137657604877,
+     "vol": 0.10339537068296799,
+     "sharpe": 0.8029617249135909,
+     "max_drawdown": -0.149236941800459,
+     "exposure": 0.6344702567772977,
+     "turnover_per_year": 5.174521053102079
+    },
+    "buy and hold": {
+     "cagr": 0.017972515645212406,
+     "vol": 0.21839411276939663,
+     "sharpe": 0.0748103411225859,
+     "max_drawdown": -0.5884076327586774,
+     "exposure": 1.0,
+     "turnover_per_year": 0.1348314606741573
+    }
+   },
+   "real estate": {
+    "from": "2001-06-19",
+    "rule": {
+     "cagr": 0.10158487325784238,
+     "vol": 0.1173730595042943,
+     "sharpe": 0.6673967837622351,
+     "max_drawdown": -0.248141420217446,
+     "exposure": 0.6850580548763407,
+     "turnover_per_year": 6.4757290054454275
+    },
+    "buy and hold": {
+     "cagr": 0.030820900028126985,
+     "vol": 0.29175712399480447,
+     "sharpe": 0.1635802918491205,
+     "max_drawdown": -0.6994183435621396,
+     "exposure": 1.0,
+     "turnover_per_year": 0.1348314606741573
+    }
+   },
+   "Treasuries": {
+    "from": "2001-06-19",
+    "rule": {
+     "cagr": 0.050636366704793545,
+     "vol": 0.05029528936791544,
+     "sharpe": 0.5036006159800486,
+     "max_drawdown": -0.06517567210571029,
+     "exposure": 0.864633493846977,
+     "turnover_per_year": 8.764044943820224
+    },
+    "buy and hold": {
+     "cagr": 0.06778298986001197,
+     "vol": 0.05354283366756349,
+     "sharpe": 0.7785729171523336,
+     "max_drawdown": -0.05821671067619705,
+     "exposure": 1.0,
+     "turnover_per_year": 0.1348314606741573
+    }
+   },
+   "commodities": {
+    "from": "2003-04-21",
+    "rule": {
+     "cagr": 0.13411316960935604,
+     "vol": 0.14065163431724365,
+     "sharpe": 0.7685898921380556,
+     "max_drawdown": -0.12596562731686656,
+     "exposure": 0.6967353775319902,
+     "turnover_per_year": 9.828517813818003
+    },
+    "buy and hold": {
+     "cagr": 0.021450740069061558,
+     "vol": 0.2142507028989597,
+     "sharpe": 0.07751872226306253,
+     "max_drawdown": -0.6000892124621596,
+     "exposure": 1.0,
+     "turnover_per_year": 0.17821782178217824
+    }
+   },
+   "gold": {
+    "from": "2001-06-19",
+    "rule": {
+     "cagr": 0.10477586349675971,
+     "vol": 0.13648642188278778,
+     "sharpe": 0.6128926285835724,
+     "max_drawdown": -0.16662364676033614,
+     "exposure": 0.7535792047359009,
+     "turnover_per_year": 10.211670803989355
+    },
+    "buy and hold": {
+     "cagr": 0.14771860925584313,
+     "vol": 0.1972970225061278,
+     "sharpe": 0.6687555612093594,
+     "max_drawdown": -0.2941413603663834,
+     "exposure": 1.0,
+     "turnover_per_year": 0.1348314606741573
+    }
+   }
+  },
+  "2001-2008, at the risk of the gold strategy": {
+   "factor": 2.296739379519408,
+   "cagr": 0.16548842009274134,
+   "vol": 0.13645619343510093,
+   "sharpe": 1.0051735665716528,
+   "max_drawdown": -0.17609182720411165,
+   "exposure": 1.6002269871652255,
+   "turnover_per_year": 19.803844767093562
+  },
+  "month_end, shares decided on": {
+   "2026-11-30": {
+    "US stocks": 0.09093096512123573,
+    "foreign stocks": 0.0,
+    "real estate": 0.14341330195676702,
+    "Treasuries": 0.0,
+    "commodities": 0.0,
+    "gold": 0.0
+   }
+  }
+ },
+ "trials counted": 257,
+ "deflated Sharpe ratio": {
+  "equal_shares": 0.8274947413096009,
+  "month_end": 0.8340945321543879,
+  "equal_risk": 0.804096351239194,
+  "no_trend": 0.8716182181805312,
+  "gold strategy": 0.813214759691815
+ },
+ "evaluated": "2026-12-23 09:40 UTC"
+}
