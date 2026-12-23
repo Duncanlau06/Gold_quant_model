@@ -589,6 +589,10 @@ tails, is 0.92: suggestive, below the usual 0.95 bar.
 
 - Macro inputs use fixed release dates with revised values (no FRED API key here).
   Release-date alignment removes the timing leak but not revisions.
+- The fixed release date is slightly too early for five CPI reports (June 2014 to April
+  2015), which came out one to four trading days after the 20th. Rounds 1-3 used them
+  on about 11 days before publication. They were not rerun: the leak is tiny, it could
+  only have helped the models, and their results are null anyway. Round 4 uses the 27th.
 - Yahoo prices are adjusted after the fact, and other markets' series are aligned to
   GLD's trading days with gaps of up to five days (holidays that differ between
   exchanges) forward-filled.

@@ -199,3 +199,58 @@ def test_deflated_sharpe_is_the_published_formula():
     x = 0.0006 + 0.01 * rng.standard_t(4, 4000) - 0.002 * (rng.random(4000) < 0.02)
     trials = rng.normal(0.4, 0.15, 150)
     assert deflated_sharpe(pd.Series(x), trials) == pytest.approx(A.own_dsr(x, trials), abs=1e-9)
+
+
+# ------------------------------------------------------------ tools of phase 2
+def test_random_scores_keep_values_and_persistence():
+    s = A.ar_scores(40, 3000, 1, np.random.default_rng(2))[:, 0].clip(-2, 2)
+    G = A.same_persistence(s, 200, np.random.default_rng(3))
+    lag = lambda x, k: np.corrcoef(x[k:], x[:-k])[0, 1]  # noqa: E731
+    assert np.allclose(np.sort(G[:, 0]), np.sort(s))
+    for k in (1, 21, 63):
+        assert np.mean([lag(G[:, j], k) for j in range(200)]) == pytest.approx(lag(s, k), abs=0.05)
+    assert abs(np.mean([np.corrcoef(s, G[:, j])[0, 1] for j in range(200)])) < 0.05
+
+
+def test_own_ic_and_auc_equal_the_harness(market):
+    days, rng = market.close.loc[START:].index, np.random.default_rng(6)
+    s = pd.Series(A.ar_scores(20, len(days), 1, rng)[:, 0].clip(-3, 3), days)
+    m = H.score_metrics(s, 21, market, START, END, rotations=0)
+    y = {h: forward_targets(market.close, h, market.rf)["y"].reindex(days).to_numpy() for h in (21, 10)}
+    assert A.own_ics(s.to_numpy()[:, None], y[21])[0] == pytest.approx(m["ic_21"]["ic"], abs=1e-9)
+    assert A.own_auc(s.to_numpy(), y[10]) == pytest.approx(m["auc_10"]["auc"], abs=1e-9)
+
+
+def test_own_panel_row_equals_the_harness(monkeypatch):
+    panel = synthetic_panel(8, "2004-01-01", "2026-12-21", seed=4)
+    panel.meta["funded"] = np.arange(len(panel.meta)) % 2 == 0
+    bill = pd.Series(np.where(panel.close.index.year % 4 < 2, 6.0, 0.0), panel.close.index)
+    monkeypatch.setattr(A, "tbill_yield", lambda: bill)
+    monkeypatch.setattr(H, "cash_returns", lambda: (bill / 100 / 252).shift(1).fillna(0.0))
+    rng = np.random.default_rng(7)
+    S = pd.DataFrame(A.ar_scores(20, len(panel.close), len(panel.assets), rng), panel.close.index, panel.assets)
+    S = S.mask(rng.random(S.shape) < 0.02)  # days without a score
+    mine, theirs = A.own_panel_row(S, panel), H.evaluate_panel(S, panel, 21, synthetic=True, n_boot=2)
+    assert mine["n_obs"] == theirs["n_obs"] and mine["markets"] == theirs["n_assets"]
+    assert mine["mean_ic"] == pytest.approx(theirs["mean_ic"], abs=1e-6)
+    assert mine["timing_sharpe"] == pytest.approx(theirs["timing_sharpe"], abs=1e-6)
+
+
+def test_wrong_futures_touch_only_what_was_not_public():
+    panel = synthetic_panel(6, "2004-01-01", "2012-12-31", seed=5)
+    cut = pd.Timestamp("2010-06-30")
+    bad = A.wrong_futures(panel, cut)
+    for a in panel.assets:
+        same = panel.close[a].eq(bad.close[a]) | panel.close[a].isna()
+        public = panel.available(a) <= cut
+        assert same[public.index[public]].all() and not same[public.index[~public]].any()
+
+
+def test_best_of_several_scores_is_corrected_for_the_choice():
+    null = pd.DataFrame(np.random.default_rng(8).normal(size=(20_000, 5)), columns=list("abcde"))
+    real = null.quantile(0.5)
+    real["a"] = null["a"].quantile(0.97)  # one of five independent scores at p = 3%
+    best = A.best_of_all(null, real)
+    assert best["smallest p"] == pytest.approx(0.03, abs=0.001)
+    for k in ("p as small by chance", "distance as large by chance"):
+        assert best[k] == pytest.approx(1 - 0.97**5, abs=0.01)

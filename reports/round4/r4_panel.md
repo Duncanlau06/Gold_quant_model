@@ -51,7 +51,8 @@ For comparison: neutral 0.53 (-35%), 200-day trend filter with volatility target
 
 - **Worse than I expected.** Before the look I wrote down an IC of 0.02 to 0.04 and a timing Sharpe ratio of 0.3 to 0.5 for the primary.
 - **The core failed.** The momentum formula did not work across these markets after 2008, and the fitted models are built on it. Its IC of
-  -0.030 means "no skill" rather than "bet against it": with nothing to predict, 12-month momentum already gets about -0.024 (audit).
+  -0.030 means "no skill" rather than "bet against it": with nothing to predict, the formula already gets about -0.021 in this
+  measure, and one made-up panel in three is as low (audit).
 - **Fitting is not shown to help.** The primary beats the formula by 0.034 in IC and on 57 of 80 markets, which meets the criterion I had
   registered for "fitting adds something". I would not rely on it. This IC favours models with reversal inputs, which the formula
   lacks. And 71% of the gap comes from 21 commodity futures, whose prices jump when the contract rolls; nobody earns those jumps. I
@@ -112,17 +113,20 @@ All variants, first version, IC / timing Sharpe:
 | only the formula, class average and deviation reweighted | 0.084 / 1.19 | | |
 | only the momentum inputs / only the other inputs | 0.088 / 1.01, 0.086 / 1.25 | | |
 
-- **Most choices made no difference.** Two random seeds differ by 0.001 in IC and 0.04 in Sharpe ratio. The weighting by age was chosen
-  because the test lasts 18 years, not because it scored better.
+- **Most choices made no difference.** Two random seeds differ by 0.001 in IC and 0.04 in Sharpe ratio for the average, and by 0.004 and
+  0.12 for the trees alone, so larger trees (0.083 against 0.086) made no difference either. The weighting by age was chosen because the
+  test lasts 18 years, not because it scored better.
 - **What failed:** market-wide inputs in the trees (worse in all three comparisons), one coefficient for class average and deviation,
-  weaker shrinkage (0.080 against 0.088), larger trees.
+  weaker shrinkage (0.080 against 0.088).
 - **Seasonality was removed although it "worked".** The same month of earlier years predicted livestock, energy and grains, but the large
   moves fall on the days when contracts roll. In these unadjusted prices the model would learn the calendar, not a return.
 
 ## 5. Which inputs matter
 
-- **Momentum dominates the linear model.** One standard deviation more of it raises the expected return by 0.037 (class average) and
-  0.012 (deviation), in units of the market's monthly volatility. The next input, the return of the year before last, has -0.004.
+- **The linear model stays close to its starting point.** The weight of a class's average momentum is 0.037 (units of a market's monthly
+  volatility per standard deviation). It was set to 0.038 in advance, and the data have hardly moved it. What the model did learn is a
+  smaller weight for a market's deviation from its class, 0.012 instead of 0.032. The next input, the return of the year before last,
+  has -0.004.
 - **Momentum faded.** The slope on the formula alone, learned from all markets, was 0.055 at the refit of January 2008 and 0.008 in
   December 2026.
 - **The trees use slow inputs:** the return of the year before last (12% of the gain), distance to the yearly low (10%), returns of

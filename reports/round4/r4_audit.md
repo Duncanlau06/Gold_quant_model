@@ -1,65 +1,43 @@
 # Round 4 audit
 
+Numbers: `r4_audit.json`, written by `python scripts/r4_audit.py` (`--scale 8` for phase 1). Regression tests: `tests/test_r4_audit.py`.
+
 ## Phase 1: data layer, features, harness (22-23 December 2026)
 
-The audit met the test period with random scores and the three public strategies only. The first fitted models were evaluated on gold
-(macro family, 00:06 UTC on the 23rd) while this was being written; nothing here uses them, and findings 3 and 4 touch their inputs.
-Numbers: `r4_audit.json` (`python scripts/r4_audit.py --scale 8`; the default run takes about 5 minutes). Regression tests:
-`tests/test_r4_audit.py`. File and line numbers refer to the code before the repairs.
-
-**Verdict.** Nothing critical. The harness's arithmetic is right to the cent, and the 191 features survive 180 corrupted futures
-with one exception (finding 3). The weak spot was `evaluate_panel`: it could answer question 3, and with it the adoption rule,
-with yes for reasons that are not skill. Findings 1 to 7 were repaired before any panel test was run; see "Fixes verified".
+Only random scores and the three public strategies met the test period. **Verdict:** nothing critical. The harness's arithmetic is right to the
+cent, and the 191 features survived 180 corrupted futures with one exception (finding 3). The weak spot was `evaluate_panel`: it could answer
+question 3 with yes for reasons that are not skill. Findings 1 to 7 were repaired and checked before any panel test was recorded.
 
 ### Moderate
 
-1. **T-bill interest counts as skill** (`harness.py:380, 386`). `Panel.funded` is never used: funds, ETFs and indices are scored on
-   total returns. On panels made unpredictable by random signs, plus real T-bill interest, a score that only knows the T-bill
-   yield gets a mean IC of 0.029 and a timing Sharpe ratio of 0.24 (significant in 41% and 29% of the panels); over cash 0.002 and 0.01. In the real
-   development data interest adds 0.028 to that score's mean IC (SHY 0.35, VFISX 0.25). *Fix:* a parameter `rf` (daily T-bill return): pass it
-   to `forward_targets` when `funded`, and subtract `log1p(rf)` from the daily return in line 386. Tried on a scratch copy.
-2. **The panel IC is biased for scores made of past prices** (`harness.py:384`). Ranks are demeaned over the whole test period, which
-   links past and future returns negatively (compare Stambaugh 1999). With nothing predictable, 252-day momentum has a mean IC of
-   -0.024 and reversal +0.024; reversal passes the 95% interval in 32% of the cases (69% at 756 days). The timing Sharpe ratio has no such bias:
-   reversal passes in 5%.
-   Also, blocks of 21 days are too short (table). *Fix:* blocks of `3 * horizon` in lines 210, 212 and 398, and a yes to question 3 only if the intervals
-   of the mean IC **and** the timing Sharpe ratio are above zero.
-3. **Positioning reports overtake a backlog** (`gold_specific.py:220-231`). Reports held back until 29 November 2013 (shutdown) and
-   24 March 2023 (ION) lie inside the 4 to 156-week windows of later reports that are usable earlier. So 16 COT features use held-back
-   rows on 15 test days (12-27 November 2013, 21-23 March 2023). `check_point_in_time` misses it: its six default cutoffs lie elsewhere.
-   *Fix:* `return avail.cummax()`, as in `macro.release_dates`; then all 105 cutoffs in the delay windows pass. `data.py:481` has the same flaw.
-4. **CPI, PPI and the Treasury statement can come after the 20th** (`macro.py:97-98, 105-106`). Closes at which the number was used too
-   early: CPI of June 2014 (1), September 2014 (2), January 2015 (4), February 2015 (2), April 2015 (2); PPI of March 2010 (2); Treasury
-   statement of September 2019 (4), 2021 (2), 2022 (1). Before the test period also CPI of January and February 2005 and January 2007, PPI
-   of January 2008 and of January to March 2004 (up to 19). A true leak in 6 features, but tiny: 20 test days. *Fix:* the 27th
-   (`months=1, days=26`) for `mac_cpi` and `mac_deficit`, and `SHUTDOWN_DELAYS` rows for the PPI of early 2004.
-5. **Two positioning reports a week since 16 December 2026** (`gold_specific.py:238-240, 333-350`). Monday's positions now come on Wednesday
-   and Wednesday's on Friday; both are in our files. Features count rows, so a "4-week change" becomes two weeks. The test period is
-   unaffected, the 2027 holdout is not. *Fix:* keep the first report of a week in `cot_table`: `df[~df.index.to_period("W").duplicated()]`.
-6. **Panel "skill" nobody can trade** (`harness.py:373-375`). In 1999-2008 seven managed or pegged currencies (CNY, INR, TWD, THB, SGD, KRW,
-   DKK) have an IC of 0.16 for one-month momentum, the other markets 0.025: a third of the mean IC. Spot rates omit the forward discount.
-   VWEHX's stale NAV follows the S&P 500 even two days later (correlation 0.18), beyond the reach of `skip=1`. *Fix:* leave the 8 mutual funds and
-   these 7 currencies out of the skill test (80 markets remain; they may stay in training).
-7. **Looks at the panel are not guarded** (`harness.py:367-371`, `r4_final.py:115-122`). `evaluate_panel` takes any numbers under a registered name,
-   any number of times; `r4_final` keeps the last row; `precious=True` shows gold itself. `any()` over up to four agents turns the measured
-   error of 5% per test into about 20%. *Fix:* the hash and `bugfix` rule of `evaluate_gold`, the first row, 98.75% intervals, and a check of `n_assets`.
-8. **The volatility model was chosen on the test period** (`volatility.py:23`; rule in `r4_vol.md`: lowest QLIKE over the full sample), against section 2.
-   Only the secondary `equal_weight_vol_forecast` uses it. *Fix:* say so next to its result.
+1. **T-bill interest counted as skill** in `evaluate_panel`. On panels made unpredictable by random signs, plus real interest, a score that only knows
+   the T-bill yield had a mean IC of 0.029 and a timing Sharpe ratio of 0.24, significant in 41% and 29% of the panels. *Now:* returns over T-bills.
+2. **The panel IC favours reversal.** Ranks over a fixed period link past and future returns negatively (compare Stambaugh 1999). With nothing to
+   predict, 252-day reversal had a mean IC of +0.024 and passed the 95% interval in 32% of the cases (69% at 756 days), its timing Sharpe
+   ratio in 5%. Blocks of 21 days were too short as well. *Now:* blocks of 63 days, and question 3 needs both measures.
+3. **Positioning reports overtook a backlog.** Reports held back until 29 November 2013 and 24 March 2023 entered the windows of later reports that
+   were usable earlier: 16 features on 15 test days. *Now:* no report counts before an older one.
+4. **CPI, PPI and the Treasury statement were used too early** in nine months of the test period: 6 features, 20 test days, at most 4 closes (19 closes
+   in early 2004). *Now:* the 27th of the next month.
+5. **Two positioning reports a week since 16 December 2026.** Windows count reports, so a "4-week change" would have become two weeks in the 2027
+   holdout. *Now:* the first report of a week counts.
+6. **Panel "skill" nobody can trade.** In 1999-2008 seven managed currencies had an IC of 0.16 for one-month momentum, the other markets 0.025; spot
+   rates omit the forward discount. A bond fund's stale price followed the S&P 500 two days later. *Now:* these 7 and the 8 mutual funds do not count.
+7. **Looks at the panel were not guarded.** Any scores, any number of times, gold included; four tests at 5% make 20%. *Now:* one set of scores per
+   name, the registered horizon, at least 90% of the days and markets, no precious metals, 98.75% intervals.
+8. **The volatility model was chosen on the test period** (`r4_vol.md`: lowest QLIKE over the full sample), against section 2 of the protocol. Only the
+   secondary `equal_weight_vol_forecast` uses it. *Open:* say so next to its result.
 
 ### Minor
 
-- `gld_skew_63d` and `vol_skew_63` are the same series, one with sign -1, one with 0. Drop one.
-- The SPDR archive's closing price runs one day ahead until February 2005 (correlation with Yahoo's return 0.04, with the next day's 0.90). The
-  one-day lag prevents a leak, but four `gld_*` features are wrong there. Take the close from the gold table (`gold_specific.py:268-281`).
+- Repaired: the SPDR archive's closing price ran a day ahead until February 2005; `rotation_test` could return p = 0.
+- `gld_skew_63d` and `vol_skew_63` are the same series. It stays, because a registered configuration contains it; the macro family leaves one out.
 - Signs from papers after 2008 (amendment 2): `evt_season_autumn`, `gld_skew_63d`, `gld_cot_oi_growth_13w`, `ms_gold_ret*`. For momentum an older source
   exists (Miffre and Rallis 2007; Erb and Harvey 2006).
 - Built with hindsight and used from 2000: GPR (2018), EPU (2012), the Sahm rule, the re-estimated term premium.
-- Live use cannot match the backtest: H.15 yields appear at 16:15 on the next business day, H.10 currencies on the following Monday at 16:15. The
-  market rates were known, so no leak, but live inputs need another source (the Treasury posts its yields by 18:00 the same day).
-- Signals trade at the close they are computed from. One close later, neutral has a Sharpe ratio of 0.49 instead of 0.53 and the champion 0.57
-  instead of 0.58. Report the final model both ways. Letting weights drift between trades costs 0.01.
-- `rotation_test` can return p = 0 (`harness.py:190`; use (1 + count) / (n + 1)). `feature_store` does not notice a stale `features.pkl`.
-- `score_metrics` and `synthetic=True` allow unrecorded looks. Phase 2 will search the scripts for them.
+- Live use cannot match the backtest: H.15 yields appear at 16:15 on the next business day, H.10 currencies on the following Monday. The market rates were
+  known, so no leak, but live inputs need another source (the Treasury posts its yields by 18:00 the same day).
+- Signals trade at the close they are computed from. Report the final model also one close later. Weights that drift between trades cost 0.01.
 
 ### How often random scores look significant
 
@@ -89,6 +67,22 @@ Panel: 95 real markets, 400 score matrices per number (independent across market
   if question 3 says yes, a model that knows nothing about gold is adopted about one time in seven.
 - The protocol's standard error of 0.15 against the champion is right (0.15 to 0.17); against neutral it is 0.09.
 
+### Question 3 without skill
+
+The repaired test, both 98.75% intervals above zero (`--only question_3 --scale 2`, measured before the first panel test was recorded):
+
+| scores without skill | cases | IC above 0 | timing Sharpe above 0 | question 3 says yes |
+|---|---|---|---|---|
+| random, real panel (three kinds, half-lives 5, 21, 126) | 900 | 1.0% | 0.6% | **0 of 900** |
+| momentum and reversal over 21 to 756 days, made-up panels | 192 | 6.3% | 1.6% | **1 of 192** |
+| reversal over 756 days alone | 24 | 29% | 0% | 0 of 24 |
+| T-bill yield, made-up panels with interest | 24 | 0% | 0% | 0 of 24 |
+| random + 1 (always long), panels with a premium of Sharpe 0.3 per market | 24 | 0% | 92% | 0 of 24 |
+| reversal 756 + 1, the same panels | 24 | 25% | 4% | 1 of 24 |
+
+Neither half means anything alone: old losers push up the IC, a long position pushes up the Sharpe ratio. Quote both or none. The lower rows rest on 24
+made-up panels, so their shares are rough. On gold, blocks of 63 days lower the error of the IC test from 7-14% to 6-9%, not to 5%.
+
 ### Checked and sound
 
 - **Backtest.** A plain loop written from the protocol equals `score_metrics` for all five strategies, with missing days, a gap, a late start and an
@@ -98,6 +92,8 @@ Panel: 95 real markets, 400 score matrices per number (independent across market
   macro, positioning and events. Only finding 3 moved, while 173 of 191 columns did move after the cutoff.
 - **Gold series.** GLD's 5,557 days are exactly the exchange's calendar, the last one is complete, the splice day carries the futures' return. Three closes
   since 2008 differ from the SPDR archive by more than 0.2%; in the largest (9 December 2013) the archive's own midpoint agrees with ours.
+- **After the repairs.** No leak at 24 cutoffs for all modules and 73 more around the backlogs; no known release is used early; `features.pkl` equals a
+  rebuild; a plain loop gives the new panel measure for 7 markets; the guard refuses what it should.
 - **Panel prices.** 61 large jumps in the test period reverse the next day; all are known market events except RICE on 11 June 2020 (one bad print).
 - **Closing times.** The S&P 500's correlation with Asian indices is 0.37 on the day `skip=1` leaves out and 0.01 on the first day counted.
 - **Other release rules** (COT, H.4.1, claims, jobs, PCE, GDP, M2, GPR, EPU, term premium, VIX, MOVE, GVZ, SPDR archive) are late enough.
@@ -120,37 +116,59 @@ Sources found by search: BLS releases for the months above and its note on the 2
 9336-26, 6745-13; Federal Reserve H.15 and H.10 pages; Treasury yield curve methodology; matteoiacoviello.com/gpr.htm. Papers (record or abstract only): Bailey
 and Lopez de Prado 2014, Stambaugh 1999, Miffre and Rallis 2007, Erb and Harvey 2006.
 
-## Fixes verified (23 December 2026, 04:35 UTC)
+## Phase 2: the registered models
 
-Findings 1 to 7 are repaired, and the repairs hold. Finding 8 will be stated next to the result it concerns. The rates for question 3 were
-measured (04:31 UTC) before the first panel test was recorded (04:33 UTC).
+### Part A: panel and macro family (23 December 2026)
 
-- **New panel measure.** A plain loop over days gives the same IC (8 digits) and Sharpe ratio (6 digits) for SHY, SPX, N225, SENSEX, EUR, CORN and HYG.
-  `cash_returns()` is yesterday's T-bill yield / 252 on all 16,728 days since 1960, without gaps.
-- **Question 3 without skill** (`--only question_3 --scale 2`; both 98.75% intervals above zero):
+**Verdict.** No leak and no unrecorded look at returns found; every ledger row that counts is reproduced. Neither family shows skill, and both reports say so. A few
+sentences claim more than the numbers support. Nothing calls for another evaluation.
 
-| scores without skill | cases | IC above 0 | timing Sharpe above 0 | question 3 says yes |
-|---|---|---|---|---|
-| random, real panel (three kinds, half-lives 5, 21, 126) | 900 | 1.0% | 0.6% | **0 of 900** |
-| momentum and reversal over 21 to 756 days, made-up panels | 192 | 6.3% | 1.6% | **1 of 192** |
-| reversal over 756 days alone | 24 | 29% | 0% | 0 of 24 |
-| T-bill yield, made-up panels with interest | 24 | 0% | 0% | 0 of 24 |
-| random + 1 (always long), panels with a premium of Sharpe 0.3 per market | 24 | 0% | 92% | 0 of 24 |
-| reversal 756 + 1, the same panels | 24 | 25% | 4% | 1 of 24 |
+**Leaks: none** (`--only model_leaks`). Everything that became public after a cut was replaced by wrong numbers, then the final configurations ran again.
 
-  Neither half means anything alone: old losers push up the IC, a long position pushes up the Sharpe ratio. Quote both or none.
-  The lower rows rest on 24 made-up panels, so their shares are rough (up to 9 points of standard error), and the 192 cases are not independent.
-- **Guard.** Refused as intended: unregistered names, other scores without `bugfix`, precious metals, `version=1`, nine missing markets.
-- **Features.** No leak at 24 cutoffs for all modules and at 73 more around the backlogs for the two repaired ones; no table runs backwards; no known
-  release is used early; one positioning report a week; `features.pkl` equals a rebuild. The four tests that were expected to fail now pass.
-- **Minor findings.** The archive's closing price and the p-value of `rotation_test` are repaired. The duplicate feature stays: it belongs to a
-  registered configuration.
-- **Gold.** Blocks of 63 days lower the error of the IC test from 7-14% to 6-9%, not to 5%. Read a p-value between 0.02 and 0.05 as weak.
+- *Panel, real panel, full configuration.* Cuts: 30 October 2012 (New York closed, other markets open) and 15 December 2016 (four business days after a
+  refit). Of 26,517 scores per configuration before the cuts none changed; later ones moved by 0.5 to 1.1 on average.
+- *Macro, from raw tables to scores.* Cuts: 19 October 2009, 30 October 2012, 20 November 2013, 5 December 2018, 22 March 2023. None of 25,707 scores changed.
+- The runs with true data reproduce the evaluated scores to 1e-15. In the code, averages, spreads, clusters and prior widths come from the training rows of
+  each refit, z-scores from the past, class averages from closes that were public.
 
-Still open, all minor (`harness.py`, branch `is_test` of `evaluate_panel`):
+**Discipline: sound, with three remarks.** All seven configurations were registered before their evaluation, with exactly the settings in the code.
+`models_panel.py` has not changed since 00:10 UTC, four hours before its evaluation; in `models_macro.py` only the loading of data changed between the runs.
+Neither script uses `synthetic=True` or another report folder on real data, or compares anything with returns after November 2008 outside the harness.
 
-- `horizon` and `skip` are not compared with the registration. Known scores can be evaluated at another horizon without a new ledger row.
-  *Fix:* refuse unless `skip == 1` and `horizon` equals the registered one.
-- Missing days are not noticed: scores for every second day were accepted. *Fix:* refuse if `n_obs` is below 90% of the days the eligible markets
-  offer (full scores give 359,122). Until then, compare `n_obs` in the ledger.
-- `synthetic=True` and another `reports` folder still allow unrecorded looks. Phase 2 will search the scripts for them.
+- `r4_panel.py scores` stores the coefficients learned up to December 2026, which reflect test-period returns, and it ran 22 seconds before the registration.
+  The settings had been fixed for hours, so it had no effect. The macro script refuses this before the evaluation; the other families should too.
+- `r4_macro.py` always passes its `bugfix` text, so other scores would be accepted with a wrong explanation. *Fix:* `BUGFIX = None` from now on.
+- No version committed before the test contains the expectation that the panel report quotes. Readers have to take its date on trust.
+
+**Numbers: all reproduced** (`--only ledger,panel_ledger --scale 4`). My loop backtest, IC and AUC match the last gold row of each configuration, and code
+written without the harness the four panel rows, to every digit in the ledgers. "Random" are 2,000 series with the values and autocorrelation of the score;
+"rotated" is the score itself, shifted in time by at least 252 or 63 days (two p-values).
+
+| gold, 21 days | Sharpe, same close | next close | gain over neutral, next close | IC | 5% of random exceed | p of IC: random; rotated; ledger | p of Sharpe: rotated; ledger |
+|---|---|---|---|---|---|---|---|
+| neutral | 0.530 | 0.490 | | | | | |
+| `pooled_average` (primary) | 0.599 | 0.568 | +0.08 | 0.070 | 0.12 | 0.18; 0.06, 0.13; 0.18 | 0.06, 0.08; 0.06 |
+| `momentum_formula` | 0.588 | 0.555 | +0.07 | 0.084 | 0.16 | 0.20; 0.01, 0.09; 0.10 | 0.05, 0.11; 0.04 |
+| `pooled_linear` | 0.547 | 0.518 | +0.03 | 0.052 | 0.14 | 0.27; 0.09, 0.15; 0.25 | 0.14, 0.19; 0.13 |
+| `pooled_trees` | 0.599 | 0.549 | +0.06 | 0.078 | 0.11 | 0.12; 0.08, 0.11; 0.14 | 0.08, 0.08; 0.07 |
+| `bayes_groups` (primary) | 0.489 | 0.461 | -0.03 | 0.027 | 0.11 | 0.35; 0.29, 0.32; 0.36 | 0.48, 0.50; 0.50 |
+| `expected_signs` | 0.633 | 0.587 | +0.10 | 0.090 | 0.13 | 0.13; 0.10, 0.11; 0.08 | 0.09, 0.09; 0.09 |
+| `shrunk_slopes` | 0.547 | 0.505 | +0.02 | 0.054 | 0.13 | 0.26; 0.20, 0.22; 0.23 | 0.29, 0.30; 0.30 |
+
+- **No evidence of skill on gold.** No IC reaches the level that 5% of random scores exceed. The lowest p-values (0.01 and 0.04) belong to the best of seven related
+  scores, and 18 years hold few independent rotations. If all seven rotate together, the best is matched in 7 to 27% of the cases by IC and in 20 to 30%
+  by Sharpe ratio, depending on the shortest shift and on how "best" is defined.
+- When nothing is predictable, the momentum formula has a negative IC: -0.012 on gold and -0.021 on the panel (`--only formula_null --scale 4`). Against that,
+  its 0.084 on gold has p = 0.08, and its -0.030 on the panel is ordinary: one made-up panel in three is as low.
+- One close later everybody loses 0.03 to 0.05, neutral included. No conclusion changes.
+
+**Claims.** The result and development tables of both reports agree with their JSON files and the ledgers. To reword:
+
+- *Panel, section 5:* "Momentum dominates the linear model" (0.037 for the class average). That is the prior, not a finding. The prior mean of this coefficient is
+  0.038; the data have hardly moved it. Learned is only the smaller weight of a market's deviation: 0.012, prior 0.032.
+- *Panel, section 4:* larger trees did not "fail". 0.083 against 0.086 is less than two seeds of the trees differ (0.086 and 0.082, Sharpe ratios 1.29 and 1.17). The
+  quoted seed gap of 0.001 holds for the average of both models only.
+- *Panel, section 2:* the comparison with -0.024 is right in substance, but that is 12-month momentum in the old measure. The formula itself gets -0.021 in the new one.
+- *Macro, second check:* it uses run 2, although run 3 counts. The table above has the values for run 3; the conclusion is the same.
+- *Macro, weaknesses (says too little):* hindsight reaches the primary too, not only `expected_signs`. Its largest weight in December 2008 is on `evt_season_autumn`, whose
+  months come from a paper of 2013, and an index first published around 2012 (policy uncertainty) is among its five largest.

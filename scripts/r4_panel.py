@@ -212,9 +212,12 @@ def scores() -> None:
               f"sd {g.std():.2f}, panel {S[model].shape}")
     gold = pd.DataFrame({k: S[m]["GOLD"] for k, m in NAMES.items()})
     print("correlation of the gold scores\n", gold.corr().round(2).to_string())
-    write(gold_score_correlation=gold.corr().to_dict(), importance_last_refit=explain(keep[-1]))
+    write(gold_score_correlation=gold.corr().to_dict())
+    CACHE.mkdir(parents=True, exist_ok=True)
+    pd.to_pickle(keep[-1], LAST_FIT)  # explained by ``test``, because its coefficients reflect returns after 2008
 
 
+LAST_FIT = CACHE / "last_fit.pkl"
 NAMES = {"pooled_average": "average", "momentum_formula": "momentum", "pooled_linear": "linear", "pooled_trees": "trees"}
 
 
@@ -249,6 +252,8 @@ def test() -> None:
         out[name] = {"gold": {k: v for k, v in g.items() if not k.startswith("_")}, "panel": r, "panel_by_class": cls.to_dict("index"),
                      "panel_by_market": by["ic"].round(4).to_dict()}
         write(test=out)
+    if LAST_FIT.exists():
+        write(importance_last_refit=explain(pd.read_pickle(LAST_FIT)))
 
 
 if __name__ == "__main__":

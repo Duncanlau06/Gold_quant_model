@@ -28,7 +28,7 @@ disaggregated positioning report out until its first publication (220 test days)
 Same days: neutral 0.530 (drawdown -35.2%), champion 0.578 (-29.0%), buy and hold 0.480 (-45.6%). In runs 2 and 3 all three miss
 their registered criteria; in run 1 `expected_signs` met its own on paper (p = 0.038).
 A second check without any bootstrap: on 4,000 random-walk prices the scores of run 2 reach their recorded IC in 35%, 8.9% and 24%
-of the cases. The best of three looks as good as `expected_signs` in 18%. An IC below 0.11 cannot be told from luck here.
+of the cases. (The audit compared run 3 with random scores of the same persistence: 35%, 13% and 26%.) The best of three looks as good as `expected_signs` in 18%. An IC below 0.11 cannot be told from luck here.
 
 ## What was built
 - **Inputs:** 167 of the 191 features in 40 economic groups. Left out: 11 in the two groups on gold's own trend (the trend family covers it), 12
@@ -139,7 +139,9 @@ The same designs without expected signs, on the 75 tradable non-precious markets
 
 ## Weaknesses
 - **Power.** With 216 independent months, a true IC of 0.05 would be missed four times out of five.
-- **Hindsight.** Features and signs were written in 2026 by people who know what moved gold after 2008. This favours `expected_signs` most.
+- **Hindsight.** Features and signs were written in 2026 by people who know what moved gold after 2008. This favours `expected_signs` most, but it
+  reaches the primary too: its largest weight in December 2008 is on `evt_season_autumn`, whose months come from a paper of 2013, and policy
+  uncertainty, an index first published around 2012, is among its five largest.
 - **Score scale.** `to_score` gives every forecast the same spread. A model that expects an IC of 2% trades as boldly as a good one, and it
   has a fifth of the final model. A fixed rule, so not changed, but it is why a family without skill costs something.
 - Data are today's vintages, not first releases. GLD flows, managed money and implied volatility have few training rows.

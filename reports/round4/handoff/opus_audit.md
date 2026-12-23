@@ -1,62 +1,73 @@
 # Handoff: audit of round 4 (red team)
 
 ## Assignment
-Find what is wrong in round 4 instead of confirming it. Phase 1: data layer, features, harness, protocol. Phase 2 (when the lead asks): the
-fitted models and the final claims. The auditor edits only the files listed below and describes bugs; the lead applies the fixes.
-Rules: no real signal against test-period returns, random scores only; no git changes; `OMP_NUM_THREADS=1`; one heavy job at a time.
+Find what is wrong in round 4 instead of confirming it. Phase 1: data layer, features, harness, protocol. Phase 2: the registered models,
+in part A (panel, macro), part B (sparse, sequence) and the final model. The auditor edits only the files listed below and describes bugs; the
+lead applies the fixes. Rules: only registered rows and random scores meet test-period returns; no git changes; `OMP_NUM_THREADS=1`; one heavy
+job at a time.
 
 ## Status
-State of 23 December 2026, 04:45 UTC. Phase 1 is finished, the lead has applied findings 1 to 7, and the audit has verified the repairs.
-Phase 2 has not started: the lead wakes the auditor when all models are evaluated and the final numbers exist.
+State of 23 December 2026, 05:00 UTC. Phase 1 and the check of its repairs are finished, phase 2 part A is finished. Part B and the final model
+have not started: the lead wakes the auditor when their rows stand in the ledgers.
 
 ## Completed (do not redo)
-Details and evidence in `reports/round4/r4_audit.md`. In short: exchange calendar and gold prices; splice; 180 corrupted futures; release
-rules (by web search, some months); independent loop backtest (equal to the cent); label, volatility and training-mask loops; deflated
-Sharpe formula; false-positive rates of all gold and panel tests; panel prices, cash, managed currencies, closing times; protocol review.
-After the repairs: the new `evaluate_panel` against a plain loop; its guard; how often question 3 says yes without skill (0 of 900 random
-score matrices, 1 of 192 momentum and reversal rules on made-up panels); 24 + 73 corrupted futures (no leak); release dates; `features.pkl`.
+Details and evidence in `reports/round4/r4_audit.md`.
+
+- Phase 1: exchange calendar, gold prices and splice; 180 corrupted futures; release rules; independent loop backtest; label, volatility and
+  training-mask loops; deflated Sharpe formula; false-positive rates of all tests; panel prices, cash, closing times; protocol review.
+- Repairs of findings 1 to 7, the two later guards of `evaluate_panel` (horizon, 90% of the days) and the disaggregated positioning report.
+- Phase 2, part A, panel and macro family:
+  - leaks: none. Final configurations with everything after a cut replaced by wrong numbers: panel at 30 October 2012 and 15 December 2016, macro at
+    five dates from 2009 to 2023, from the raw tables to the scores;
+  - discipline: registration first, settings equal to the code, no unrecorded look in scripts or temporary files;
+  - numbers: last rows of all 7 gold and 4 panel evaluations reproduced, also one close later; ICs against random and rotated scores;
+  - claims: both reports against JSON files and ledgers.
 
 ## Findings and decisions
-Repaired and verified: 1 (interest), 2 (biased panel IC, short blocks), 3 (positioning backlog), 4 (CPI, PPI, Treasury statement), 5 (two
-positioning reports a week), 6 (untradable markets), 7 (panel looks), and of the minor ones the archive's closing price and `rotation_test`.
-Decided by the lead: finding 8 (volatility model chosen on the test period) is stated next to `equal_weight_vol_forecast`; the duplicate
-feature `gld_skew_63d` = `vol_skew_63` stays, because it belongs to a registered configuration.
-Consequence of 3 and 4: the three macro rows of 00:06 UTC are superseded by rows with `bugfix=`.
+Phase 1: 1 to 7 repaired and verified. Decided by the lead: finding 8 (volatility model chosen on the test period) is stated next to
+`equal_weight_vol_forecast`; the duplicate feature `gld_skew_63d` = `vol_skew_63` stays, because it belongs to a registered configuration.
 
-Open, minor, in the branch `is_test` of `evaluate_panel` (`gold_quant/r4/harness.py`):
+Phase 2 part A: neither family shows skill, and no new evaluation is needed. Small points for the lead or the authors, none affects a result:
 
-- `horizon` and `skip` are not compared with the registration (known scores can be evaluated at another horizon without a new row);
-- missing days are not noticed (scores for every second day were accepted). Full scores give `n_obs` = 359,122; the first four rows have 358,900;
-- `synthetic=True` and another `reports` folder bypass the record.
+- `scripts/r4_panel.py`, `scores`: writes the coefficients of the December 2026 refit before anything is registered. Move `explain(...)` to `test`. The scripts
+  of the other families should print nothing learned from the test period before their evaluation either;
+- `scripts/r4_macro.py`, `BUGFIX`: set it to `None` after the third run, so that other scores are refused again;
+- wording in `r4_panel.md` (sections 2, 4 and 5) and `r4_macro.md` (second check, weaknesses): see "Claims" in the audit report;
+- `handoff/opus_macro.md` still describes the second evaluation; the third one counts.
 
 When reading results: neither half of question 3 means anything alone (reversal rules push up the IC, a long position the Sharpe ratio); the IC
-test on gold still rejects 6 to 9% instead of 5%.
+test on gold still rejects 6 to 9% instead of 5%; `synthetic=True` and another `reports` folder bypass the record, so search the scripts for them.
 
 ## Unfinished, in order
-Phase 2, first things first:
-- unrecorded looks: `grep -n "synthetic=True\|score_metrics(\|TEST_START" scripts/r4_*.py gold_quant/r4/models_*.py`; test-period numbers in `r4_*.json`;
-- did any choice (features, horizon, seeds, primary) depend on test results; are signs of papers after 2008 used (`docs["sign"]`, `expected_signs`);
-- whole models under corrupted futures (`r4_audit.corrupt` on the store or panel, then compare scores up to the cutoff): scalers, encoders, `to_score`;
-- every ledger row again with `r4_audit.loop_backtest`, also with `delay=1`; IC against random scores of the same persistence;
-- final claims: number of trials, adoption rule, result without the trend family.
+1. Part B, sparse and sequence family, the same four questions:
+   - leaks: write `sparse_leaks` and `sequence_leaks` after the pattern of `panel_leaks` and `macro_leaks` in `scripts/r4_audit.py` (`wrong_futures` for the panel,
+     `corrupt` for the raw store). Dates used so far: 30 October 2012 and 15 December 2016 (panel); 19 October 2009, 30 October 2012, 20 November 2013,
+     5 December 2018, 22 March 2023 (macro); the authors used 30 June 2015 and 23 December 2019. Networks: early stopping, seeds and input scaling;
+   - discipline: times in `prereg.csv` against `ledger.csv` and `panel_ledger.csv`; settings against the code; scripts and temporary files;
+   - numbers: `python scripts/r4_audit.py --only ledger,panel_ledger --scale 4` covers new rows by itself (needs the saved scores);
+   - claims: reports against JSON files.
+2. Final model: weights and scaling fixed before the look; `ic_lo_4` and `sharpe_lo_4` in the adoption rule; `n_obs` and number of markets; number of trials in
+   the deflated Sharpe ratio; both closes; result without the trend family; what README and ANALYSIS claim.
+
+`r4_audit.md` has 174 of at most 200 lines, so part B and the final model have about 25 lines.
 
 ## Files and their state
-- `scripts/r4_audit.py`: complete; new check `question_3`, and `PanelTest` knows both versions of the panel measure. A default run (about 5
-  minutes) overwrites the .json with fewer replicates; `--only` merges.
-- `tests/test_r4_audit.py`: complete, no expected failures left, no network.
-- `reports/round4/r4_audit.md` (new section "Fixes verified") and `reports/round4/r4_audit.json` (`--scale 8`, question 3 `--scale 2`): complete.
-- Committed by the lead at 04:40 UTC on 23 December.
+- `scripts/r4_audit.py`: complete for part A. New checks: `ledger`, `panel_ledger`, `formula_null`, `model_leaks`. The default run takes about 4 minutes, leaves
+  out `question_3` and `model_leaks`, and overwrites its parts of the .json with fewer replicates. Rows whose scores are not saved locally are skipped.
+- `tests/test_r4_audit.py`: complete for part A, no network.
+- `reports/round4/r4_audit.md`, `reports/round4/r4_audit.json` (phase 1 `--scale 8`, question 3 `--scale 2`, ledgers and `formula_null` `--scale 4`): complete for part A.
+- All four and this note have changes that are not committed yet (the lead commits).
 
 ## Running jobs
 None.
 
 ## Tests
-- `python -m pytest tests/test_r4_audit.py tests/test_r4_harness.py -q`: 41 passed.
+- `python -m pytest tests/test_r4_audit.py -q`: 32 passed (8 seconds), with the harness as of commit 4a3e3cf.
 - Still to run: the whole suite (`python -m pytest -q`), which the audit has not run.
 
 ## Depends on and needed by
-- Phase 2 needs all registered scores, `ledger.csv`, `panel_ledger.csv` and `final.json`.
-- The adoption rule needs the audit's word that there is no leak: none is known in the features today; the models are not yet audited.
+- Part B needs `reports/cache/r4/scores/` and `panel_scores/` (not in git) and the last rows of both ledgers. The final model needs `final.json`.
+- The adoption rule needs the audit's word that there is no leak: none is known in the features, the panel family or the macro family.
 
 ## Blockers and open questions
 - The sites of BLS and ALFRED cannot be reached from the environment: other late CPI or PPI months may exist, revisions cannot be measured.

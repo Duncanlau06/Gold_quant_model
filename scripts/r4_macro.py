@@ -336,9 +336,9 @@ REGISTER = {
 
 
 # Why the numbers of 23 December, 00:06 UTC, were replaced. The settings are the registered ones.
-# Reason of the third evaluation. The second one, at 04:22 UTC on 23 December 2026: "positioning reports,
-# CPI, PPI and Treasury statement were used before publication on 35 test days".
-BUGFIX = "three features used the disaggregated positioning report before its first publication (220 test days)"
+# What was wrong, if scores that differ from the recorded ones have to be evaluated. The ledger has the
+# reasons of the two repairs of 23 December 2026.
+BUGFIX = None
 
 USED = {  # the fields of ``Spec`` that each registered kind reads, besides those all of them read
     "bayes": ("prior_r2", "theory_ic", "proxy_weight"),

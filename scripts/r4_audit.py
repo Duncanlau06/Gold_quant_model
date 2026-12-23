@@ -1,13 +1,14 @@
-"""Red-team audit of round 4, phase 1: the data layer, the harness arithmetic, the size of the tests.
+"""Red-team audit of round 4: data layer, harness arithmetic, size of the tests, and the registered models.
 
 Re-runs the checks behind reports/round4/r4_audit.md and writes reports/round4/r4_audit.json.
-Only random scores and the three public strategies (neutral, champion, buy and hold) meet returns
-of the test period. Signals made from real prices or yields are used before 28 November 2008, or
-on panels whose returns were made unpredictable by random signs.
+Only random scores, the three public strategies (neutral, champion, buy and hold) and configurations
+that already stand in the ledger meet returns of the test period. Signals made from real prices or yields
+are used before 28 November 2008, or on prices made unpredictable by random signs.
 
-    python scripts/r4_audit.py                    # about 5 minutes
+    python scripts/r4_audit.py                    # about 4 minutes
     python scripts/r4_audit.py --scale 8          # replicate counts of the report (about 40 minutes)
     python scripts/r4_audit.py --only dsr,targets # some checks; results are merged into the .json
+    python scripts/r4_audit.py --only model_leaks # evaluated models under wrong futures (4 minutes; needs the saved scores)
 """
 from __future__ import annotations
 
@@ -835,10 +836,226 @@ def check_dsr(scale: float) -> dict:
     return out
 
 
+# ------------------------------------------------------------ phase 2: the registered models
+def last_rows(file: str = "ledger.csv") -> pd.DataFrame:
+    """The row that counts for every registered configuration."""
+    path = H.REPORTS / file
+    return pd.read_csv(path).drop_duplicates(["agent", "name"], keep="last") if path.exists() else pd.DataFrame()
+
+
+def same_persistence(s: np.ndarray, k: int, rng) -> np.ndarray:
+    """``k`` random series with the values and (nearly) the autocorrelation of ``s``: the Fourier phases of
+    its normal scores are drawn at random, then the values of ``s`` are put back in the new order."""
+    n = len(s)
+    size = np.abs(np.fft.rfft(stats.norm.ppf((rankdata(s) - 0.5) / n)))[:, None]
+    x = np.fft.irfft(size * np.exp(2j * np.pi * rng.random((len(size), k))), n, axis=0)
+    return np.sort(s)[np.argsort(np.argsort(x, axis=0), axis=0)]
+
+
+def own_ics(S: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Rank correlation of every column of ``S`` with ``y`` over the days with an outcome."""
+    ok = np.isfinite(y)
+    a, b = rankdata(S[ok], axis=0), rankdata(y[ok])
+    a, b = a - a.mean(0), b - b.mean()
+    return (a * b[:, None]).sum(0) / np.sqrt((a * a).sum(0) * (b * b).sum())
+
+
+def own_auc(s: np.ndarray, y: np.ndarray) -> float:
+    ok = np.isfinite(y)
+    r, up = rankdata(s[ok]), y[ok] > 0
+    return float((r[up].sum() - up.sum() * (up.sum() + 1) / 2) / (up.sum() * (~up).sum()))
+
+
+def best_of_all(null: pd.DataFrame, real: pd.Series) -> dict:
+    """Several related scores, all rotated together (one column of ``null`` each): how often the best of them does as
+    well as the best real one, judged by the smallest p-value or by the largest distance from the mean."""
+    p, q = (null >= real).mean(), null.rank(ascending=False) / len(null)
+    z, z_real = (null - null.mean()) / null.std(), (real - null.mean()) / null.std()
+    return {"smallest p": float(p.min()), "p as small by chance": float((q.min(axis=1) <= p.min()).mean()),
+            "distance as large by chance": float((z.max(axis=1) >= z_real.max()).mean())}
+
+
+def check_ledger(scale: float) -> dict:
+    """The last gold row of every configuration again: loop backtest at the same close and one close later, IC and AUC.
+    The IC against random scores with the same persistence (random phases). IC and Sharpe ratio against the same score
+    rotated in time by at least 252 or 63 days, for each score and for the best of all."""
+    mk, days = H.gold_market(), H.gold_market().close.loc[TEST_START:AS_OF].index
+    v, ex = H.sizing_vol(mk.close).reindex(days).to_numpy(), (mk.close.pct_change() - mk.rf).reindex(days).to_numpy()
+    y21, y10 = (forward_targets(mk.close, h, mk.rf)["y"].reindex(days).to_numpy() for h in (21, 10))
+    n, K, rng = len(days), int(500 * scale), np.random.default_rng(0)
+    turns = {lo: (np.arange(n)[:, None] - np.arange(lo, n - lo, 3)[None, :]) % n for lo in (252, 63)}
+    neutral = scored_rule(pd.Series(dtype=float))
+    base = {d: loop_stats(loop_backtest(mk.close, mk.rf, neutral, TEST_START, AS_OF, delay=d), mk.rf)["sharpe"] for d in (0, 1)}
+    out, null, real = {"neutral": {"same close": base[0], "next close": base[1]}, "random scores": K}, {}, {"ic": {}, "sharpe": {}}
+    for _, row in last_rows().iterrows():
+        name = row["name"]
+        try:
+            s = H.load_score(row["agent"], name)
+        except FileNotFoundError:
+            out[name] = "scores not saved here"
+            continue
+        eq = [loop_backtest(mk.close, mk.rf, scored_rule(s), TEST_START, AS_OF, delay=d) for d in (0, 1)]
+        same, later = (loop_stats(e, mk.rf) for e in eq)
+        x = s.reindex(days).fillna(0.0).clip(-3, 3).to_numpy()
+        ic, ghosts = own_ics(x[:, None], y21)[0], own_ics(same_persistence(x, K, rng), y21)
+        real["ic"][name], real["sharpe"][name] = ic, same["sharpe"]
+        out[name] = {
+            "saved score is the evaluated one": row["score_hash"] == H._score_hash(s), "days": len(eq[0]) + 1,
+            "gap to the ledger": max(abs(same["sharpe"] - row["sharpe"]), abs(same["max_drawdown"] - row["max_drawdown"]),
+                                     abs(ic - row["ic"]), abs(own_auc(x, y10) - row["auc_10"])),
+            "sharpe": same["sharpe"], "sharpe, next close": later["sharpe"], "gain, next close": later["sharpe"] - base[1], "ic": float(ic),
+            "ic that 5% of random scores exceed": float(np.percentile(ghosts, 95)), "p of the ic, random phases": float((1 + (ghosts >= ic).sum()) / (K + 1)),
+            "p of the ic, ledger": row["ic_p"], "p of the sharpe, ledger": row["timing_p"]}
+        for lo, turn in turns.items():
+            for what, sample in (("ic", own_ics(x[turn], y21)), ("sharpe", _sr(excess_many(positions_many(x[turn], v), ex)))):
+                null.setdefault((what, lo), {})[name] = sample
+                out[name][f"p of the {what}, rotated by {lo} days or more"] = float((1 + (sample >= real[what][name]).sum()) / (len(sample) + 1))
+        out[name]["autocorrelation at 1, 5, 21, 63, 126, 252 days"] = [np.corrcoef(x[k:], x[:-k])[0, 1] for k in (1, 5, 21, 63, 126, 252)]
+    out["best of all"] = {f"{what}, rotated by {lo} days or more": best_of_all(pd.DataFrame(d), pd.Series(real[what])) for (what, lo), d in null.items()}
+    return out
+
+
+def own_panel_row(scores: pd.DataFrame, panel: Panel, horizon: int = 21, skip: int = 1) -> dict:
+    """The panel test written out market by market, without the harness."""
+    bill = np.log1p((tbill_yield() / 100 / 252).shift(1).clip(lower=0.0))
+    top, n, books = 0.0, 0, {}
+    for a in panel.assets:
+        m = panel.meta.loc[a]
+        if bool(m["precious"]) or m["cls"] == "vol" or m["kind"] == "fund" or a in MANAGED_FX or a not in scores:
+            continue
+        c = panel.series(a).loc[:AS_OF]
+        r = np.log(c).diff()
+        e = (r - bill.reindex(bill.index.union(c.index)).ffill().reindex(c.index).fillna(0.0)) if bool(m["funded"]) else r
+        level, vol = e.fillna(0.0).cumsum().to_numpy(), ewma_vol(r).to_numpy()
+        s, T = scores[a].reindex(c.index).to_numpy(), len(c)
+        t = np.flatnonzero((c.index >= TEST_START) & np.isfinite(s) & np.isfinite(vol))
+        k = t[t + skip + horizon < T]
+        y = (level[k + skip + horizon] - level[k + skip]) / vol[k]
+        top, n = top + (len(k) - 1) * stats.spearmanr(s[k], y)[0], n + len(k)
+        k = t[t + skip + 1 < T]
+        books[a] = pd.Series(np.clip(s[k], -2, 2) * e.to_numpy()[k + skip + 1] / vol[k], c.index[k])
+    book = pd.DataFrame(books).mean(axis=1)
+    return {"markets": len(books), "n_obs": n, "mean_ic": float(top / n), "timing_sharpe": float(book.mean() / book.std() * YEAR)}
+
+
+def check_panel_ledger(scale: float) -> dict:
+    """The last panel row of every configuration, recomputed without the harness."""
+    from gold_quant.r4.panel import load_panel
+
+    panel, out = load_panel(), {}
+    for _, row in last_rows("panel_ledger.csv").iterrows():
+        path = ROOT / "reports" / "cache" / "r4" / "panel_scores" / f"{row['agent']}__{row['name']}.pkl"
+        if not path.exists():
+            out[row["name"]] = "scores not saved here"
+            continue
+        S = pd.read_pickle(path)
+        mine = own_panel_row(S, panel)
+        out[row["name"]] = mine | {"saved scores are the evaluated ones": row["score_hash"] == H._panel_hash(S), "n_obs in the ledger": int(row["n_obs"]),
+                                   "gap to the ledger": max(abs(mine[k] - row[k]) for k in ("mean_ic", "timing_sharpe"))}
+    return out
+
+
+def check_formula_null(scale: float) -> dict:
+    """What the unfitted momentum formula (3, 6 and 12 months) scores when nothing can be predicted: on gold prices
+    and on panels whose daily returns got random signs. Compared with ``momentum_formula`` in the two ledgers."""
+    from gold_quant.r4.ensemble import trend_score
+    from gold_quant.r4.panel import load_panel
+
+    mk, panel, y, rng = H.extended_market(), load_panel(), tbill_yield(), np.random.default_rng(12)
+    days, r = mk.close.loc[TEST_START:AS_OF].index, np.log(mk.close).diff().iloc[1:]
+    gold, rows = [], []
+    for _ in range(int(250 * scale)):
+        p = np.exp(((r - r.mean()) * rng.choice([-1.0, 1.0], len(r)) + r.mean()).cumsum())
+        target = forward_targets(p, 21, mk.rf)["y"].reindex(days).to_numpy()
+        gold.append(own_ics(trend_score(p).reindex(days).fillna(0.0).to_numpy()[:, None], target)[0])
+    for i in range(int(15 * scale)):
+        q = without_predictability(panel, np.random.default_rng([81, i]), cash=y)
+        F = PanelTest(q, n_boot=200)
+        z = F(np.column_stack([trend_score(q.series(a)).reindex(F.days).ffill().fillna(0.0) for a in F.assets]))
+        rows.append((z["mean_ic"], z["sharpe"]))
+    gold, (ics, srs) = np.array(gold), np.array(rows).T
+    real = [d[d["name"] == "momentum_formula"].iloc[0] for d in (last_rows(), last_rows("panel_ledger.csv"))]
+    return {"gold": {"paths": len(gold), "mean IC": gold.mean(), "sd": gold.std(), "ledger": real[0]["ic"], "share at least as high": (gold >= real[0]["ic"]).mean()},
+            "panel": {"panels": len(ics), "mean IC": ics.mean(), "sd": ics.std(), "ledger": real[1]["mean_ic"],
+                      "share at least as low": (ics <= real[1]["mean_ic"]).mean(), "mean timing Sharpe": srs.mean(), "sd of timing Sharpe": srs.std(),
+                      "Sharpe in the ledger": real[1]["timing_sharpe"], "share with a Sharpe as low": (srs <= real[1]["timing_sharpe"]).mean()}}
+
+
+def wrong_futures(panel: Panel, cut, seed: int = 0) -> Panel:
+    """Every close that became public after ``cut`` replaced by a random walk with three times the volatility.
+    A late market's close of the day itself is public only on the next business day."""
+    rng, close = np.random.default_rng(seed), panel.close.copy()
+    for a in panel.assets:
+        c = panel.series(a)
+        late = np.asarray(panel.available(a) > pd.Timestamp(cut))
+        if late.any():
+            start = c[~late].iloc[-1] if (~late).any() else c.iloc[0]
+            close.loc[c.index[late], a] = start * np.exp(np.cumsum(rng.normal(0, 3 * np.log(c).diff().std(), late.sum())))
+    return Panel(close, panel.meta)
+
+
+def _change(full: pd.DataFrame, wrong: pd.DataFrame, cut) -> dict:
+    a, b = full.align(wrong)
+    before = a.index <= pd.Timestamp(cut)
+    gap = (a - b).abs()
+    return {"scores before": int(a[before].notna().sum().sum()), "largest change before": float(gap[before].max().max()),
+            "same gaps before": bool((a[before].isna() == b[before].isna()).all().all()), "mean change after": float(gap[~before].stack().mean())}
+
+
+def panel_leaks(cuts=("2012-10-30", "2016-12-15")) -> dict:
+    """Final panel configuration, real panel: the refit before each cut and its scores until 15 business days later,
+    with the true and with wrong futures. Also compares the scores with the evaluated ones."""
+    import r4_panel as RP
+
+    from gold_quant.r4 import models_panel as M
+    from gold_quant.r4.panel import load_panel
+
+    panel, out = load_panel(), {}
+    refits = [s.refit for s in refit_schedule(panel.close.index, TEST_START, RP.FINAL.every)]
+    for cut in map(pd.Timestamp, cuts):
+        first = max(r for r in refits if r <= cut)
+        full, bad = (M.walk_forward(M.build_data(p), RP.FINAL, first, cut + pd.offsets.BDay(15)) for p in (panel, wrong_futures(panel, cut)))
+        res = {"refit": str(first.date())}
+        for name, m in RP.NAMES.items():
+            saved = pd.read_pickle(RP.PANEL_SCORES / f"{RP.AGENT}__{name}.pkl").reindex(index=full[m].index, columns=full[m].columns)
+            res[name] = _change(M.when_known(full[m], panel), M.when_known(bad[m], panel), cut) | {
+                "gap to the evaluated scores": float((full[m] - saved).abs().max().max())}
+        out[str(cut.date())] = res
+    return out
+
+
+def macro_leaks(cuts=("2009-10-19", "2012-10-30", "2013-11-20", "2018-12-05", "2023-03-22")) -> dict:
+    """The three macro configurations from the raw tables to the scores, with the true and with wrong futures."""
+    from gold_quant.r4 import models_macro as M
+    from gold_quant.r4 import store as st
+
+    store, base, docs = st.raw_store(), M.load_data(), pd.read_pickle(st.CACHE / "specs.pkl")
+    table, early = M.feature_table(docs), M.early_features()
+
+    def run(raw: RawStore) -> pd.DataFrame:
+        X = pd.concat([importlib.import_module(f"gold_quant.r4.{m}").build(raw) for m in st.available_modules()], axis=1)
+        X = X.replace([np.inf, -np.inf], np.nan)[table.index].combine_first(early.reindex(columns=table.index))
+        close, rf = st.gold_close(raw).combine_first(base.close), st.cash_return(raw).combine_first(base.rf)
+        data = replace(base, X=X.loc[X.index.isin(close.index) | (X.index < close.index[0]), table.index], close=close, rf=rf, table=table)
+        return pd.DataFrame({k: M.walk_forward(data, v) for k, v in M.CONFIGS.items()})
+
+    full = run(store)
+    out = {"gap to the evaluated scores": max(float((full[k] - H.load_score("opus_macro", k)).abs().max()) for k in full)}
+    return out | {c: _change(full, run(corrupt(store, c, 500 + i)), c) for i, c in enumerate(cuts)}
+
+
+def check_model_leaks(scale: float) -> dict:
+    """Scores of the evaluated models when everything published after a cut is wrong (4 minutes; only on request)."""
+    return {"panel": panel_leaks(), "macro": macro_leaks()}
+
+
 # ----------------------------------------------------------------------- main
 CHECKS = {"calendar": check_calendar, "availability": check_availability, "corruption": check_corruption, "backtest": check_backtest,
           "targets": check_targets, "dsr": check_dsr, "panel_markets": check_panel_markets, "size_gold": check_size_gold,
-          "size_panel": check_size_panel, "panel_bias": check_panel_bias, "question_3": check_question_3}
+          "size_panel": check_size_panel, "panel_bias": check_panel_bias, "question_3": check_question_3,
+          "ledger": check_ledger, "panel_ledger": check_panel_ledger, "formula_null": check_formula_null,
+          "model_leaks": check_model_leaks}
+ON_REQUEST = ("question_3", "model_leaks")  # too slow for the default run
 
 
 def _round(x):
@@ -857,8 +1074,8 @@ def main() -> None:
     ap.add_argument("--only", default="", help="comma-separated names: " + ", ".join(CHECKS))
     args = ap.parse_args()
     warnings.filterwarnings("ignore")
-    names = [s for s in args.only.split(",") if s] or list(CHECKS)
-    out = json.loads(OUT.read_text()) if args.only and OUT.exists() else {}
+    names = [s for s in args.only.split(",") if s] or [k for k in CHECKS if k not in ON_REQUEST]
+    out = json.loads(OUT.read_text()) if OUT.exists() else {}
     for name in names:
         t0 = time.time()
         res = _round(CHECKS[name](args.scale))
