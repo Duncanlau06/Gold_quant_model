@@ -83,8 +83,30 @@ def leave_one_out(S: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).T
 
 
+def one_close_later(runs: dict[str, pd.DataFrame]) -> dict[str, float]:
+    """Descriptive: Sharpe ratios if every trade is made one close after its signal."""
+    out = {}
+    for k, bt in runs.items():
+        held = bt["position"].shift(1).fillna(0.0)
+        cost = held.diff().abs().fillna(held.iloc[0]) * H.COST_BPS / 1e4
+        out[k] = H._sr((held * (bt["asset_ret"] - bt["rf"]) - cost).to_numpy()[1:])
+    return out
+
+
+def panel_skill() -> dict[str, dict]:
+    """Question 3 per pooled model (its primary): are the 98.75% intervals of the mean IC and
+    of the timing Sharpe ratio both above zero? A later row can only be a recorded bug fix."""
+    path = H.REPORTS / "panel_ledger.csv"
+    if not path.exists():
+        return {}
+    pre = pd.read_csv(H.REPORTS / "prereg.csv").query("role == 'primary'")[["agent", "name"]]
+    rows = pd.read_csv(path).merge(pre, on=["agent", "name"]).drop_duplicates("agent", keep="last")
+    keep = ["name", "n_assets", "mean_ic", "ic_lo", "ic_hi", "ic_lo_4", "timing_sharpe", "sharpe_lo", "sharpe_hi", "sharpe_lo_4"]
+    return {r["agent"]: {**{k: r[k] for k in keep}, "skill": bool(r["ic_lo_4"] > 0 and r["sharpe_lo_4"] > 0)} for _, r in rows.iterrows()}
+
+
 def main() -> None:
-    mk, ext = H.gold_market(), H.extended_market()
+    mk = H.gold_market()
     S = family_scores()
     equal = E.equal_weight(S)
     shrunk, weights = E.shrunk_weights(S, mk.close, mk.rf)
@@ -112,10 +134,9 @@ def main() -> None:
     champion, model = final["performance"]["trend + vol target"], final["performance"]["model"]
     q1 = final["vs trend + vol target"]["diff"] > 0 and final["vs trend + vol target"]["p"] < 0.05 and dsr["model"] >= 0.95
     q2 = final["vs neutral"]["p"]
-    panel = pd.read_csv(H.REPORTS / "panel_ledger.csv") if (H.REPORTS / "panel_ledger.csv").exists() else pd.DataFrame()
-    pre = pd.read_csv(H.REPORTS / "prereg.csv").query("role == 'primary'")[["agent", "name"]]
-    skill = panel[panel["markets"] == "non-precious"].merge(pre, on=["agent", "name"]) if len(panel) else panel
-    q3 = {r["agent"]: bool(r["ic_lo"] > 0) for _, r in skill.iterrows()}
+    skill = panel_skill()
+    q3 = {agent: r["skill"] for agent, r in skill.items()}
+    later = one_close_later(runs)
     checks = {
         "Sharpe at least the champion's": model["sharpe"] >= champion["sharpe"],
         "drawdown at most 5 points deeper": model["max_drawdown"] >= champion["max_drawdown"] - 0.05,
@@ -127,12 +148,13 @@ def main() -> None:
     print("\nfamily correlations\n", corr.round(2).to_string())
     print("\nleave one out (descriptive)\n", loo.round(3).to_string())
     print("\nby period\n", periods.round(3).to_string())
+    print("\nSharpe ratios with every trade one close later:", {k: round(v, 3) for k, v in later.items()})
 
     out = {
         "as_of": str(S.index[-1].date()), "n_trials": len(trials), "deflated_sharpe": dsr,
         "questions": {"beats_champion": bool(q1), "p_vs_neutral": q2, "panel_skill": q3}, "adoption_checks": checks,
         "results": {k: {a: b for a, b in m.items() if not a.startswith("_")} for k, m in results.items()},
-        "versus_primary": versus, "family_correlation": corr.to_dict(), "leave_one_out": loo.to_dict("index"),
+        "panel_test": skill, "one_close_later": later, "versus_primary": versus, "family_correlation": corr.to_dict(), "leave_one_out": loo.to_dict("index"),
         "by_period": {" | ".join(k): v for k, v in periods.to_dict("index").items()},
         "final_shrunk_weights": weights.iloc[-1].to_dict(),
         "latest": {"scores": S.iloc[-1].to_dict(), "combined_score": float(equal.iloc[-1]),
@@ -142,7 +164,6 @@ def main() -> None:
     cache = ROOT / "reports" / "cache" / "r4"
     pd.to_pickle({"scores": S, "equal": equal, "shrunk": shrunk, "weights": weights, "runs": runs,
                   "runs_vol": results["equal_weight_vol_forecast"]["_backtests"]}, cache / "final.pkl")
-    del ext
 
 
 if __name__ == "__main__":
