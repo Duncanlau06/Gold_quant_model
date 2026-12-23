@@ -1,2 +1,3 @@
 date,recorded_utc,on_time,close,trend,vol_weight,weight,shadow_weight,drift,rule,prev_hash,hash
 2026-12-21,2026-12-22T08:10:51Z,True,331.2900,0,0.535473,0.000000,0.000000,0.000000,49f06d443bcf,start,783faed8440030a5
+2026-12-22,2026-12-23T09:22:53Z,True,329.6800,0,0.550967,0.000000,0.000000,0.000000,49f06d443bcf,783faed8440030a5,48a67a24f35fed9b
