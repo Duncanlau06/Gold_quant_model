@@ -1,6 +1,6 @@
 # Round 5: the gold strategy's rule on six asset classes
 
-Written on 23 December 2026, 09:45 UTC, before any of the results below was computed. Only the first and last dates of the price histories had been looked at.
+Written on 23 December 2026, 09:36 UTC, before any of the results below was computed. Only the first and last dates of the price histories had been looked at.
 
 Rounds 1 to 4 found no forecast that times gold better than a simple rule: hold gold while it is above its 200-day average, in a size that aims at 15%
 volatility. Round 5 changes what is held, not how it is forecast: the same rule runs on six asset classes at once. Nothing is fitted.
@@ -80,3 +80,8 @@ the gold strategy, with borrowing at the T-bill rate plus 1%; the positions of t
 ## Counting
 
 Each version is evaluated once on the test years. The four versions are added to the 253 results counted so far. Data from 2027 on stay untouched.
+
+## Notes added before the results
+
+- 23 December 2026: the prices were checked without computing any strategy. No trading day is missing, and each fund moves like its twin. Yahoo
+  has not yet recorded VEA's dividend of 18 December 2026 (about 2%). VEA is used only in the check with other funds, so the price stays as it is.
