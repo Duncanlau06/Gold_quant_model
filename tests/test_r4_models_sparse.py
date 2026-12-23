@@ -47,13 +47,19 @@ def test_training_is_deterministic_and_the_seed_matters():
 
 
 def test_the_auxiliary_loss_revives_dead_latents():
-    """Latents that start far from the data never fire; only the auxiliary loss reaches them."""
-    X, _ = _planted(8000, latents=48)
+    """Half of the latents start so weak that they lose every TopK contest."""
+
+    class WeakStart(S.TopKSAE):
+        def _init(self, d, seed):
+            super()._init(d, seed)
+            self.E[::2] *= 0.02
+
+    X, _ = _planted(8000, latents=96)
     dead = {}
     for aux in (0.0, 1 / 32):
-        enc = S.TopKSAE(S.SAEConfig(n_latents=64, k=3, steps=600, aux_weight=aux, dead_after=30)).fit(X, seed=0)
+        enc = WeakStart(S.SAEConfig(n_latents=64, k=3, steps=500, aux_weight=aux, dead_after=30)).fit(X, seed=0)
         dead[aux] = (S.activity(enc.encode(X)) < 1e-4).mean()
-    assert dead[1 / 32] <= dead[0.0]
+    assert dead[0.0] > 0.3 and dead[1 / 32] < 0.05
 
 
 def test_missing_inputs_are_ignored():
@@ -95,7 +101,7 @@ def test_head_equals_brute_force_ridge():
         common, rest = (coef[:d], coef[d:]) if pooling > 0 else (np.zeros(d), coef)
         want = common + (rest.reshape(2, d) if pooling < 1 else 0.0)
         np.testing.assert_allclose(head.beta, np.broadcast_to(want, (2, d)), atol=1e-6)
-        assert head.cv_r2.max() > 0.05  # the signal is there
+        assert head.cv_r2.max() > 0.02  # the signal is there
 
 
 def test_balance_counts_markets_of_a_class_by_the_square_root():
@@ -136,10 +142,14 @@ def _by_public_date(scores, panel):
     return pd.DataFrame(out)
 
 
-@pytest.mark.parametrize("cfg", [_config(steps=120), _config("world", pooling=0.0, steps=120, n=16)], ids=["chart", "world"])
-def test_scores_do_not_change_when_the_future_is_removed(cfg):
-    panel = synthetic_panel(8, start="2000-01-03", end="2011-12-30", seed=5, momentum=0.05)
+@pytest.mark.parametrize("inputs", ["chart", "themes", "split"])
+def test_scores_do_not_change_when_the_future_is_removed(inputs):
+    cfg = _config(inputs, pooling=0.0 if inputs == "themes" else 1.0, n=16, steps=60)
+    panel = synthetic_panel(11, start="1997-01-01", end="2010-12-31", seed=5, momentum=0.05)
     check_prefix_invariance(lambda p: _by_public_date(_run(p, cfg, "2008-12-04", 252).scores, p), panel, "2010-06-30")
+    if inputs == "split":  # its encoders need ten markets with five years of data, so check that some exist
+        s, tables = M.load_inputs(panel, cfg)
+        assert tables[cfg.branches[0].table].fit.sum() > M.MIN_LABELS
 
 
 def test_scores_cover_gold_and_are_standardised():

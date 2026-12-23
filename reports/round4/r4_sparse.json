@@ -1,5 +1,5 @@
 {
- "status": "development only; nothing registered or evaluated on the test period",
+ "status": "development closed; see 'test' for the registered configurations",
  "development_period": "1990-01-02 to 2008-11-28, evaluate_panel, 21 days, 91 non-precious markets",
  "bar": {
   "trend formula": {
@@ -31,18 +31,18 @@
   {
    "run": 1,
    "name": "raw",
+   "measure": 1,
    "mean_ic": 0.0979,
    "ic_ci": [
     0.0522,
     0.1455
    ],
-   "timing_sharpe": 1.138,
+   "timing_sharpe": 1.1381,
    "sharpe_ci": [
     0.6715,
     1.5659
    ],
-   "share_positive": 0.791,
-   "cv_r2": 0.01536,
+   "cv_r2": 0.0154,
    "by_class": {
     "bond": 0.0303,
     "energy": -0.0296,
@@ -53,7 +53,6 @@
     "metal": 0.0847,
     "soft": 0.0445
    },
-   "seconds": 6,
    "config": {
     "branches": [
      {
@@ -72,18 +71,18 @@
   {
    "run": 2,
    "name": "pca8",
+   "measure": 1,
    "mean_ic": 0.0961,
    "ic_ci": [
     0.0478,
     0.1438
    ],
-   "timing_sharpe": 1.214,
+   "timing_sharpe": 1.2144,
    "sharpe_ci": [
     0.7551,
     1.6326
    ],
-   "share_positive": 0.78,
-   "cv_r2": 0.01551,
+   "cv_r2": 0.0155,
    "by_class": {
     "bond": 0.028,
     "energy": -0.0281,
@@ -94,7 +93,6 @@
     "metal": 0.0793,
     "soft": 0.0432
    },
-   "seconds": 8,
    "config": {
     "branches": [
      {
@@ -113,18 +111,18 @@
   {
    "run": 3,
    "name": "pca24",
+   "measure": 1,
    "mean_ic": 0.0977,
    "ic_ci": [
     0.0521,
     0.1454
    ],
-   "timing_sharpe": 1.133,
+   "timing_sharpe": 1.1328,
    "sharpe_ci": [
     0.6705,
     1.5587
    ],
-   "share_positive": 0.78,
-   "cv_r2": 0.01532,
+   "cv_r2": 0.0153,
    "by_class": {
     "bond": 0.0289,
     "energy": -0.0288,
@@ -135,7 +133,6 @@
     "metal": 0.0844,
     "soft": 0.0454
    },
-   "seconds": 6,
    "config": {
     "branches": [
      {
@@ -154,18 +151,18 @@
   {
    "run": 4,
    "name": "random128k8",
+   "measure": 1,
    "mean_ic": 0.0992,
    "ic_ci": [
     0.0556,
     0.142
    ],
-   "timing_sharpe": 1.143,
+   "timing_sharpe": 1.1428,
    "sharpe_ci": [
     0.7205,
     1.5686
    ],
-   "share_positive": 0.791,
-   "cv_r2": 0.01381,
+   "cv_r2": 0.0138,
    "by_class": {
     "bond": 0.0262,
     "energy": -0.0329,
@@ -176,7 +173,6 @@
     "metal": 0.0957,
     "soft": 0.0499
    },
-   "seconds": 35,
    "config": {
     "branches": [
      {
@@ -195,18 +191,18 @@
   {
    "run": 5,
    "name": "exemplar128k8",
+   "measure": 1,
    "mean_ic": 0.0974,
    "ic_ci": [
     0.0532,
     0.1413
    ],
-   "timing_sharpe": 0.985,
+   "timing_sharpe": 0.9851,
    "sharpe_ci": [
     0.5832,
     1.4767
    ],
-   "share_positive": 0.791,
-   "cv_r2": 0.01493,
+   "cv_r2": 0.0149,
    "by_class": {
     "bond": 0.0323,
     "energy": -0.0586,
@@ -217,7 +213,6 @@
     "metal": 0.0636,
     "soft": 0.0486
    },
-   "seconds": 39,
    "config": {
     "branches": [
      {
@@ -236,18 +231,18 @@
   {
    "run": 6,
    "name": "sae128k8",
+   "measure": 1,
    "mean_ic": 0.0963,
    "ic_ci": [
     0.0528,
     0.1433
    ],
-   "timing_sharpe": 1.054,
+   "timing_sharpe": 1.0536,
    "sharpe_ci": [
     0.6545,
     1.4919
    ],
-   "share_positive": 0.791,
-   "cv_r2": 0.01563,
+   "cv_r2": 0.0156,
    "by_class": {
     "bond": 0.0339,
     "energy": -0.0209,
@@ -258,7 +253,6 @@
     "metal": 0.0834,
     "soft": 0.0394
    },
-   "seconds": 569,
    "config": {
     "branches": [
      {
@@ -277,18 +271,18 @@
   {
    "run": 7,
    "name": "raw+peers",
+   "measure": 1,
    "mean_ic": 0.0976,
    "ic_ci": [
     0.0528,
     0.1445
    ],
-   "timing_sharpe": 1.138,
+   "timing_sharpe": 1.1383,
    "sharpe_ci": [
     0.685,
     1.574
    ],
-   "share_positive": 0.791,
-   "cv_r2": 0.01512,
+   "cv_r2": 0.0151,
    "by_class": {
     "bond": 0.0336,
     "energy": -0.0331,
@@ -299,7 +293,6 @@
     "metal": 0.084,
     "soft": 0.0408
    },
-   "seconds": 8,
    "config": {
     "branches": [
      {
@@ -318,18 +311,18 @@
   {
    "run": 8,
    "name": "raw+peers,groups",
+   "measure": 1,
    "mean_ic": 0.0903,
    "ic_ci": [
     0.0498,
     0.1362
    ],
-   "timing_sharpe": 1.03,
+   "timing_sharpe": 1.0301,
    "sharpe_ci": [
     0.5654,
     1.4565
    ],
-   "share_positive": 0.78,
-   "cv_r2": 0.02032,
+   "cv_r2": 0.0203,
    "by_class": {
     "bond": 0.0386,
     "energy": -0.0149,
@@ -340,7 +333,6 @@
     "metal": 0.1079,
     "soft": 0.037
    },
-   "seconds": 10,
    "config": {
     "branches": [
      {
@@ -359,18 +351,19 @@
   {
    "run": 9,
    "name": "world raw",
+   "note": "first version of the cross-market inputs",
+   "measure": 1,
    "mean_ic": 0.0735,
    "ic_ci": [
     0.0358,
     0.1082
    ],
-   "timing_sharpe": 0.846,
+   "timing_sharpe": 0.8457,
    "sharpe_ci": [
     0.2808,
     1.4218
    ],
-   "share_positive": 0.714,
-   "cv_r2": 0.00666,
+   "cv_r2": 0.0067,
    "by_class": {
     "bond": 0.083,
     "energy": -0.088,
@@ -381,7 +374,6 @@
     "metal": 0.0275,
     "soft": -0.0348
    },
-   "seconds": 21,
    "config": {
     "branches": [
      {
@@ -395,24 +387,24 @@
     ],
     "seeds": 5,
     "every": 252
-   },
-   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+   }
   },
   {
    "run": 10,
    "name": "world pca8",
+   "note": "first version of the cross-market inputs",
+   "measure": 1,
    "mean_ic": 0.0734,
    "ic_ci": [
     0.0339,
     0.1077
    ],
-   "timing_sharpe": 0.808,
+   "timing_sharpe": 0.8075,
    "sharpe_ci": [
     0.3113,
     1.3066
    ],
-   "share_positive": 0.747,
-   "cv_r2": 0.00897,
+   "cv_r2": 0.009,
    "by_class": {
     "bond": 0.0743,
     "energy": 0.017,
@@ -423,7 +415,6 @@
     "metal": 0.0551,
     "soft": -0.0362
    },
-   "seconds": 8,
    "config": {
     "branches": [
      {
@@ -437,24 +428,24 @@
     ],
     "seeds": 5,
     "every": 252
-   },
-   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+   }
   },
   {
    "run": 11,
    "name": "world random",
+   "note": "first version of the cross-market inputs",
+   "measure": 1,
    "mean_ic": 0.0534,
    "ic_ci": [
     0.0155,
     0.0909
    ],
-   "timing_sharpe": 0.673,
+   "timing_sharpe": 0.6729,
    "sharpe_ci": [
     0.167,
     1.1716
    ],
-   "share_positive": 0.725,
-   "cv_r2": 0.00204,
+   "cv_r2": 0.002,
    "by_class": {
     "bond": 0.1137,
     "energy": -0.0796,
@@ -465,7 +456,6 @@
     "metal": -0.0364,
     "soft": -0.0514
    },
-   "seconds": 15,
    "config": {
     "branches": [
      {
@@ -479,24 +469,24 @@
     ],
     "seeds": 3,
     "every": 252
-   },
-   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+   }
   },
   {
    "run": 12,
    "name": "world sae",
+   "note": "first version of the cross-market inputs",
+   "measure": 1,
    "mean_ic": 0.0704,
    "ic_ci": [
     0.0352,
     0.1032
    ],
-   "timing_sharpe": 0.535,
+   "timing_sharpe": 0.5345,
    "sharpe_ci": [
     0.1481,
     0.9939
    ],
-   "share_positive": 0.758,
-   "cv_r2": 0.00191,
+   "cv_r2": 0.0019,
    "by_class": {
     "bond": 0.0528,
     "energy": -0.0134,
@@ -507,7 +497,6 @@
     "metal": 0.1042,
     "soft": -0.1124
    },
-   "seconds": 548,
    "config": {
     "branches": [
      {
@@ -521,24 +510,24 @@
     ],
     "seeds": 3,
     "every": 252
-   },
-   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+   }
   },
   {
    "run": 13,
    "name": "both raw",
+   "note": "first version of the cross-market inputs",
+   "measure": 1,
    "mean_ic": 0.1179,
    "ic_ci": [
     0.0781,
     0.1583
    ],
-   "timing_sharpe": 1.33,
+   "timing_sharpe": 1.3297,
    "sharpe_ci": [
     0.8595,
     1.7765
    ],
-   "share_positive": 0.813,
-   "cv_r2": 0.01101,
+   "cv_r2": 0.011,
    "by_class": {
     "bond": 0.0809,
     "energy": -0.041,
@@ -549,7 +538,6 @@
     "metal": 0.0811,
     "soft": 0.0446
    },
-   "seconds": 17,
    "config": {
     "branches": [
      {
@@ -571,24 +559,24 @@
     ],
     "seeds": 5,
     "every": 252
-   },
-   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+   }
   },
   {
    "run": 14,
    "name": "both pca8",
+   "note": "first version of the cross-market inputs",
+   "measure": 1,
    "mean_ic": 0.1044,
    "ic_ci": [
     0.062,
     0.1457
    ],
-   "timing_sharpe": 1.306,
+   "timing_sharpe": 1.3059,
    "sharpe_ci": [
     0.8228,
     1.7555
    ],
-   "share_positive": 0.78,
-   "cv_r2": 0.01224,
+   "cv_r2": 0.0122,
    "by_class": {
     "bond": 0.0546,
     "energy": -0.0264,
@@ -599,7 +587,6 @@
     "metal": 0.0612,
     "soft": 0.0433
    },
-   "seconds": 9,
    "config": {
     "branches": [
      {
@@ -621,24 +608,24 @@
     ],
     "seeds": 5,
     "every": 252
-   },
-   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+   }
   },
   {
    "run": 15,
    "name": "both sae",
+   "note": "first version of the cross-market inputs",
+   "measure": 1,
    "mean_ic": 0.1063,
    "ic_ci": [
     0.0624,
     0.1515
    ],
-   "timing_sharpe": 1.167,
+   "timing_sharpe": 1.1667,
    "sharpe_ci": [
     0.751,
     1.6065
    ],
-   "share_positive": 0.791,
-   "cv_r2": 0.00877,
+   "cv_r2": 0.0088,
    "by_class": {
     "bond": 0.0405,
     "energy": -0.0209,
@@ -649,7 +636,6 @@
     "metal": 0.0825,
     "soft": 0.0376
    },
-   "seconds": 57,
    "config": {
     "branches": [
      {
@@ -671,24 +657,24 @@
     ],
     "seeds": 3,
     "every": 252
-   },
-   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+   }
   },
   {
    "run": 16,
    "name": "both random",
+   "note": "first version of the cross-market inputs",
+   "measure": 1,
    "mean_ic": 0.1087,
    "ic_ci": [
     0.066,
     0.1523
    ],
-   "timing_sharpe": 1.173,
+   "timing_sharpe": 1.1733,
    "sharpe_ci": [
     0.7537,
     1.627
    ],
-   "share_positive": 0.813,
-   "cv_r2": 0.00793,
+   "cv_r2": 0.0079,
    "by_class": {
     "bond": 0.0814,
     "energy": -0.0509,
@@ -699,7 +685,6 @@
     "metal": 0.0938,
     "soft": 0.0498
    },
-   "seconds": 40,
    "config": {
     "branches": [
      {
@@ -721,24 +706,23 @@
     ],
     "seeds": 3,
     "every": 252
-   },
-   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+   }
   },
   {
    "run": 17,
    "name": "themes raw",
+   "measure": 1,
    "mean_ic": 0.0678,
    "ic_ci": [
     0.0307,
     0.1048
    ],
-   "timing_sharpe": 0.66,
+   "timing_sharpe": 0.6596,
    "sharpe_ci": [
     0.1098,
     1.2127
    ],
-   "share_positive": 0.659,
-   "cv_r2": 0.00704,
+   "cv_r2": 0.007,
    "by_class": {
     "bond": 0.0911,
     "energy": -0.0432,
@@ -749,7 +733,6 @@
     "metal": 0.0546,
     "soft": -0.0798
    },
-   "seconds": 14,
    "config": {
     "branches": [
      {
@@ -768,18 +751,18 @@
   {
    "run": 18,
    "name": "themes pca8",
+   "measure": 1,
    "mean_ic": 0.0781,
    "ic_ci": [
     0.0433,
     0.113
    ],
-   "timing_sharpe": 0.824,
+   "timing_sharpe": 0.8245,
    "sharpe_ci": [
     0.3162,
     1.3589
    ],
-   "share_positive": 0.758,
-   "cv_r2": 0.00811,
+   "cv_r2": 0.0081,
    "by_class": {
     "bond": 0.0702,
     "energy": -0.016,
@@ -790,7 +773,6 @@
     "metal": 0.1274,
     "soft": -0.0673
    },
-   "seconds": 7,
    "config": {
     "branches": [
      {
@@ -809,18 +791,18 @@
   {
    "run": 19,
    "name": "themes random",
+   "measure": 1,
    "mean_ic": 0.0748,
    "ic_ci": [
     0.0354,
     0.1117
    ],
-   "timing_sharpe": 0.532,
+   "timing_sharpe": 0.5318,
    "sharpe_ci": [
     0.0751,
     1.0014
    ],
-   "share_positive": 0.791,
-   "cv_r2": 0.00439,
+   "cv_r2": 0.0044,
    "by_class": {
     "bond": 0.0757,
     "energy": 0.0449,
@@ -831,7 +813,6 @@
     "metal": 0.0651,
     "soft": -0.029
    },
-   "seconds": 35,
    "config": {
     "branches": [
      {
@@ -850,18 +831,18 @@
   {
    "run": 20,
    "name": "themes sae",
+   "measure": 1,
    "mean_ic": 0.061,
    "ic_ci": [
     0.0272,
     0.0954
    ],
-   "timing_sharpe": 0.451,
+   "timing_sharpe": 0.4509,
    "sharpe_ci": [
     -0.0057,
     0.9026
    ],
-   "share_positive": 0.659,
-   "cv_r2": 0.00536,
+   "cv_r2": 0.0054,
    "by_class": {
     "bond": 0.1117,
     "energy": -0.0514,
@@ -872,7 +853,6 @@
     "metal": 0.0435,
     "soft": -0.0623
    },
-   "seconds": 217,
    "config": {
     "branches": [
      {
@@ -891,17 +871,18 @@
   {
    "run": 21,
    "name": "split pca8",
+   "note": "encoders had seen the head's training rows",
+   "measure": 1,
    "mean_ic": 0.0812,
    "ic_ci": [
     0.0326,
     0.1329
    ],
-   "timing_sharpe": 1.222,
+   "timing_sharpe": 1.2217,
    "sharpe_ci": [
     0.6912,
     1.7048
    ],
-   "share_positive": 0.769,
    "cv_r2": 0.0092,
    "by_class": {
     "bond": 0.0172,
@@ -913,7 +894,6 @@
     "metal": 0.0556,
     "soft": 0.0712
    },
-   "seconds": 5,
    "config": {
     "branches": [
      {
@@ -927,23 +907,23 @@
     ],
     "seeds": 5,
     "every": 252
-   },
-   "note": "split features from encoders that had seen the head's training rows; replaced by the later run of the same name"
+   }
   },
   {
    "run": 22,
    "name": "split sae",
+   "note": "encoders had seen the head's training rows",
+   "measure": 1,
    "mean_ic": 0.0645,
    "ic_ci": [
     0.033,
     0.0953
    ],
-   "timing_sharpe": 0.717,
+   "timing_sharpe": 0.7166,
    "sharpe_ci": [
     0.1927,
     1.3047
    ],
-   "share_positive": 0.758,
    "cv_r2": 0.0128,
    "by_class": {
     "bond": 0.0145,
@@ -955,7 +935,6 @@
     "metal": -0.0003,
     "soft": 0.0511
    },
-   "seconds": 12,
    "config": {
     "branches": [
      {
@@ -969,23 +948,23 @@
     ],
     "seeds": 3,
     "every": 252
-   },
-   "note": "split features from encoders that had seen the head's training rows; replaced by the later run of the same name"
+   }
   },
   {
    "run": 23,
    "name": "split random",
+   "note": "encoders had seen the head's training rows",
+   "measure": 1,
    "mean_ic": 0.083,
    "ic_ci": [
     0.0355,
     0.1336
    ],
-   "timing_sharpe": 1.276,
+   "timing_sharpe": 1.2762,
    "sharpe_ci": [
     0.7627,
     1.7117
    ],
-   "share_positive": 0.78,
    "cv_r2": 0.0086,
    "by_class": {
     "bond": 0.0155,
@@ -997,7 +976,6 @@
     "metal": 0.0969,
     "soft": 0.0299
    },
-   "seconds": 10,
    "config": {
     "branches": [
      {
@@ -1011,8 +989,455 @@
     ],
     "seeds": 3,
     "every": 252
+   }
+  },
+  {
+   "run": 24,
+   "name": "split sae",
+   "note": "encoders trained on earlier years only",
+   "measure": 1,
+   "mean_ic": 0.0817,
+   "ic_ci": [
+    0.0366,
+    0.1288
+   ],
+   "timing_sharpe": 0.8398,
+   "sharpe_ci": [
+    0.3368,
+    1.283
+   ],
+   "cv_r2": 0.0153,
+   "by_class": {
+    "bond": 0.0095,
+    "energy": -0.0316,
+    "equity": 0.0906,
+    "fx": 0.1237,
+    "grain": 0.0233,
+    "livestock": -0.0424,
+    "metal": 0.1182,
+    "soft": 0.0366
    },
-   "note": "split features from encoders that had seen the head's training rows; replaced by the later run of the same name"
+   "config": {
+    "branches": [
+     {
+      "inputs": "split",
+      "encoder": "sae",
+      "n": 64,
+      "k": 8,
+      "steps": 1000,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   }
+  },
+  {
+   "run": 25,
+   "name": "split pca8",
+   "note": "encoders trained on earlier years only",
+   "measure": 1,
+   "mean_ic": 0.0821,
+   "ic_ci": [
+    0.0371,
+    0.1284
+   ],
+   "timing_sharpe": 0.8584,
+   "sharpe_ci": [
+    0.3348,
+    1.2935
+   ],
+   "cv_r2": 0.0155,
+   "by_class": {
+    "bond": 0.0104,
+    "energy": -0.043,
+    "equity": 0.0941,
+    "fx": 0.1196,
+    "grain": 0.026,
+    "livestock": -0.0233,
+    "metal": 0.1151,
+    "soft": 0.0328
+   },
+   "config": {
+    "branches": [
+     {
+      "inputs": "split",
+      "encoder": "pca",
+      "n": 8,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 26,
+   "name": "split random",
+   "note": "encoders trained on earlier years only",
+   "measure": 1,
+   "mean_ic": 0.0871,
+   "ic_ci": [
+    0.0399,
+    0.1366
+   ],
+   "timing_sharpe": 0.8382,
+   "sharpe_ci": [
+    0.3299,
+    1.2905
+   ],
+   "cv_r2": 0.0157,
+   "by_class": {
+    "bond": 0.0167,
+    "energy": -0.0261,
+    "equity": 0.0979,
+    "fx": 0.1258,
+    "grain": 0.0242,
+    "livestock": -0.034,
+    "metal": 0.1184,
+    "soft": 0.032
+   },
+   "config": {
+    "branches": [
+     {
+      "inputs": "split",
+      "encoder": "random",
+      "n": 64,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   }
+  },
+  {
+   "run": 27,
+   "name": "split raw",
+   "note": "encoders trained on earlier years only",
+   "measure": 1,
+   "mean_ic": 0.0845,
+   "ic_ci": [
+    0.0386,
+    0.1325
+   ],
+   "timing_sharpe": 0.8146,
+   "sharpe_ci": [
+    0.2939,
+    1.2563
+   ],
+   "cv_r2": 0.0152,
+   "by_class": {
+    "bond": 0.0128,
+    "energy": -0.0366,
+    "equity": 0.0955,
+    "fx": 0.1256,
+    "grain": 0.0153,
+    "livestock": -0.0435,
+    "metal": 0.1262,
+    "soft": 0.0376
+   },
+   "config": {
+    "branches": [
+     {
+      "inputs": "split",
+      "encoder": "raw",
+      "n": 128,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 28,
+   "name": "chart+themes sae",
+   "measure": 1,
+   "mean_ic": 0.1087,
+   "ic_ci": [
+    0.0694,
+    0.1477
+   ],
+   "timing_sharpe": 1.1398,
+   "sharpe_ci": [
+    0.6899,
+    1.6012
+   ],
+   "cv_r2": 0.0104,
+   "by_class": {
+    "bond": 0.0835,
+    "energy": -0.0304,
+    "equity": 0.1113,
+    "fx": 0.1549,
+    "grain": 0.016,
+    "livestock": -0.022,
+    "metal": 0.0433,
+    "soft": 0.0369
+   },
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "sae",
+      "n": 128,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     },
+     {
+      "inputs": "themes",
+      "encoder": "sae",
+      "n": 64,
+      "k": 8,
+      "steps": 1000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 29,
+   "name": "chart+split sae",
+   "measure": 1,
+   "mean_ic": 0.0939,
+   "ic_ci": [
+    0.0479,
+    0.1414
+   ],
+   "timing_sharpe": 0.9794,
+   "sharpe_ci": [
+    0.4901,
+    1.4287
+   ],
+   "cv_r2": 0.0154,
+   "by_class": {
+    "bond": 0.0253,
+    "energy": -0.0305,
+    "equity": 0.1026,
+    "fx": 0.1384,
+    "grain": 0.0179,
+    "livestock": -0.0378,
+    "metal": 0.095,
+    "soft": 0.0385
+   },
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "sae",
+      "n": 128,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     },
+     {
+      "inputs": "split",
+      "encoder": "sae",
+      "n": 64,
+      "k": 8,
+      "steps": 1000,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 30,
+   "name": "chart+themes sae",
+   "note": "scored on measure 2; same scores as an earlier run",
+   "measure": 2,
+   "mean_ic": 0.0793,
+   "ic_ci": [
+    0.0348,
+    0.1282
+   ],
+   "timing_sharpe": 0.7351,
+   "sharpe_ci": [
+    0.2483,
+    1.192
+   ],
+   "cv_r2": 0.0104,
+   "by_class": {
+    "bond": 0.027,
+    "energy": -0.0304,
+    "equity": 0.0986,
+    "fx": 0.1199,
+    "grain": 0.016,
+    "livestock": -0.022,
+    "metal": 0.0433,
+    "soft": 0.0369
+   },
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "sae",
+      "n": 128,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     },
+     {
+      "inputs": "themes",
+      "encoder": "sae",
+      "n": 64,
+      "k": 8,
+      "steps": 1000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 31,
+   "name": "chart+themes pca",
+   "note": "scored on measure 2",
+   "measure": 2,
+   "mean_ic": 0.0842,
+   "ic_ci": [
+    0.0356,
+    0.1371
+   ],
+   "timing_sharpe": 0.8595,
+   "sharpe_ci": [
+    0.3757,
+    1.3109
+   ],
+   "cv_r2": 0.0118,
+   "by_class": {
+    "bond": 0.0167,
+    "energy": -0.0349,
+    "equity": 0.1054,
+    "fx": 0.1214,
+    "grain": 0.01,
+    "livestock": -0.0049,
+    "metal": 0.0727,
+    "soft": 0.0397
+   },
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "pca",
+      "n": 8,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     },
+     {
+      "inputs": "themes",
+      "encoder": "pca",
+      "n": 8,
+      "k": 8,
+      "steps": 1000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 32,
+   "name": "chart+themes random",
+   "note": "scored on measure 2",
+   "measure": 2,
+   "mean_ic": 0.0863,
+   "ic_ci": [
+    0.0366,
+    0.1392
+   ],
+   "timing_sharpe": 0.7997,
+   "sharpe_ci": [
+    0.3209,
+    1.2604
+   ],
+   "cv_r2": 0.0092,
+   "by_class": {
+    "bond": 0.0034,
+    "energy": -0.0169,
+    "equity": 0.111,
+    "fx": 0.122,
+    "grain": 0.0175,
+    "livestock": -0.0178,
+    "metal": 0.0829,
+    "soft": 0.0537
+   },
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "random",
+      "n": 128,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     },
+     {
+      "inputs": "themes",
+      "encoder": "random",
+      "n": 64,
+      "k": 8,
+      "steps": 1000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 33,
+   "name": "chart sae",
+   "note": "scored on measure 2",
+   "measure": 2,
+   "mean_ic": 0.0753,
+   "ic_ci": [
+    0.0254,
+    0.1324
+   ],
+   "timing_sharpe": 0.8402,
+   "sharpe_ci": [
+    0.3502,
+    1.2983
+   ],
+   "cv_r2": 0.0154,
+   "by_class": {
+    "bond": -0.031,
+    "energy": -0.0305,
+    "equity": 0.0966,
+    "fx": 0.1138,
+    "grain": 0.0121,
+    "livestock": -0.0351,
+    "metal": 0.0611,
+    "soft": 0.045
+   },
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "sae",
+      "n": 128,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
   }
  ],
  "paired_differences": [
@@ -1223,6 +1648,70 @@
     0.239
    ],
    "p_sharpe": 0.04
+  },
+  {
+   "a": "split sae",
+   "b": "split raw",
+   "d_ic": -0.0028,
+   "d_ic_ci": [
+    -0.0055,
+    -0.0003
+   ],
+   "p_ic": 0.987,
+   "d_sharpe": 0.02,
+   "d_sharpe_ci": [
+    -0.0251,
+    0.0723
+   ],
+   "p_sharpe": 0.171
+  },
+  {
+   "a": "split sae",
+   "b": "split pca8",
+   "d_ic": -0.0004,
+   "d_ic_ci": [
+    -0.004,
+    0.0036
+   ],
+   "p_ic": 0.613,
+   "d_sharpe": -0.02,
+   "d_sharpe_ci": [
+    -0.0788,
+    0.0338
+   ],
+   "p_sharpe": 0.768
+  },
+  {
+   "a": "split sae",
+   "b": "split random",
+   "d_ic": -0.0055,
+   "d_ic_ci": [
+    -0.0104,
+    -0.0007
+   ],
+   "p_ic": 0.989,
+   "d_sharpe": 0.0,
+   "d_sharpe_ci": [
+    -0.0786,
+    0.076
+   ],
+   "p_sharpe": 0.481
+  },
+  {
+   "a": "split sae",
+   "b": "themes sae",
+   "d_ic": 0.0207,
+   "d_ic_ci": [
+    -0.03,
+    0.0769
+   ],
+   "p_ic": 0.218,
+   "d_sharpe": 0.39,
+   "d_sharpe_ci": [
+    -0.2565,
+    1.0243
+   ],
+   "p_sharpe": 0.13
   }
  ],
  "unlabelled_encoder_checks": {
@@ -1391,5 +1880,1441 @@
    ]
   },
   "dead latents": "0 to 0.4% in every setting; no latent active on more than 48% of rows"
+ },
+ "final_configurations_in_development": {
+  "scores": {
+   "chart+themes sae": {
+    "measure 1": {
+     "n_assets": 91,
+     "mean_ic": 0.1087,
+     "ic_ci": [
+      0.0697,
+      0.1502
+     ],
+     "timing_sharpe": 1.1398,
+     "sharpe_ci": [
+      0.6999,
+      1.5614
+     ],
+     "share_positive_ic": 0.8242,
+     "by_class": {
+      "bond": 0.0835,
+      "energy": -0.0304,
+      "equity": 0.1113,
+      "fx": 0.1549,
+      "grain": 0.016,
+      "livestock": -0.022,
+      "metal": 0.0433,
+      "soft": 0.0369
+     }
+    },
+    "measure 2": {
+     "n_assets": 76,
+     "mean_ic": 0.0793,
+     "ic_ci": [
+      0.0348,
+      0.1282
+     ],
+     "timing_sharpe": 0.7351,
+     "sharpe_ci": [
+      0.2483,
+      1.192
+     ],
+     "share_positive_ic": 0.7763,
+     "by_class": {
+      "bond": 0.027,
+      "energy": -0.0304,
+      "equity": 0.0986,
+      "fx": 0.1199,
+      "grain": 0.016,
+      "livestock": -0.022,
+      "metal": 0.0433,
+      "soft": 0.0369
+     }
+    }
+   },
+   "chart+themes pca": {
+    "measure 1": {
+     "n_assets": 91,
+     "mean_ic": 0.1123,
+     "ic_ci": [
+      0.0715,
+      0.1571
+     ],
+     "timing_sharpe": 1.3066,
+     "sharpe_ci": [
+      0.8498,
+      1.7439
+     ],
+     "share_positive_ic": 0.7802,
+     "by_class": {
+      "bond": 0.0669,
+      "energy": -0.0349,
+      "equity": 0.1166,
+      "fx": 0.1613,
+      "grain": 0.01,
+      "livestock": -0.0049,
+      "metal": 0.0727,
+      "soft": 0.0397
+     }
+    },
+    "measure 2": {
+     "n_assets": 76,
+     "mean_ic": 0.0842,
+     "ic_ci": [
+      0.0356,
+      0.1371
+     ],
+     "timing_sharpe": 0.8595,
+     "sharpe_ci": [
+      0.3757,
+      1.3109
+     ],
+     "share_positive_ic": 0.7632,
+     "by_class": {
+      "bond": 0.0167,
+      "energy": -0.0349,
+      "equity": 0.1054,
+      "fx": 0.1214,
+      "grain": 0.01,
+      "livestock": -0.0049,
+      "metal": 0.0727,
+      "soft": 0.0397
+     }
+    }
+   },
+   "chart+themes random": {
+    "measure 1": {
+     "n_assets": 91,
+     "mean_ic": 0.1134,
+     "ic_ci": [
+      0.0722,
+      0.1569
+     ],
+     "timing_sharpe": 1.1484,
+     "sharpe_ci": [
+      0.7542,
+      1.5675
+     ],
+     "share_positive_ic": 0.8022,
+     "by_class": {
+      "bond": 0.0659,
+      "energy": -0.0169,
+      "equity": 0.1223,
+      "fx": 0.1584,
+      "grain": 0.0175,
+      "livestock": -0.0178,
+      "metal": 0.0829,
+      "soft": 0.0537
+     }
+    },
+    "measure 2": {
+     "n_assets": 76,
+     "mean_ic": 0.0863,
+     "ic_ci": [
+      0.0366,
+      0.1392
+     ],
+     "timing_sharpe": 0.7997,
+     "sharpe_ci": [
+      0.3209,
+      1.2604
+     ],
+     "share_positive_ic": 0.7763,
+     "by_class": {
+      "bond": 0.0034,
+      "energy": -0.0169,
+      "equity": 0.111,
+      "fx": 0.122,
+      "grain": 0.0175,
+      "livestock": -0.0178,
+      "metal": 0.0829,
+      "soft": 0.0537
+     }
+    }
+   },
+   "chart sae": {
+    "measure 1": {
+     "n_assets": 91,
+     "mean_ic": 0.0977,
+     "ic_ci": [
+      0.0545,
+      0.1444
+     ],
+     "timing_sharpe": 1.0679,
+     "sharpe_ci": [
+      0.6373,
+      1.5039
+     ],
+     "share_positive_ic": 0.7912,
+     "by_class": {
+      "bond": 0.0358,
+      "energy": -0.0305,
+      "equity": 0.1092,
+      "fx": 0.1434,
+      "grain": 0.0121,
+      "livestock": -0.0351,
+      "metal": 0.0611,
+      "soft": 0.045
+     }
+    },
+    "measure 2": {
+     "n_assets": 76,
+     "mean_ic": 0.0753,
+     "ic_ci": [
+      0.0254,
+      0.1324
+     ],
+     "timing_sharpe": 0.8402,
+     "sharpe_ci": [
+      0.3502,
+      1.2983
+     ],
+     "share_positive_ic": 0.7632,
+     "by_class": {
+      "bond": -0.031,
+      "energy": -0.0305,
+      "equity": 0.0966,
+      "fx": 0.1138,
+      "grain": 0.0121,
+      "livestock": -0.0351,
+      "metal": 0.0611,
+      "soft": 0.045
+     }
+    }
+   },
+   "trend formula": {
+    "measure 1": {
+     "n_assets": 91,
+     "mean_ic": 0.073,
+     "ic_ci": [
+      0.0265,
+      0.1221
+     ],
+     "timing_sharpe": 1.8885,
+     "sharpe_ci": [
+      1.4635,
+      2.3898
+     ],
+     "share_positive_ic": 0.7692,
+     "by_class": {
+      "bond": -0.016,
+      "energy": -0.0672,
+      "equity": 0.0748,
+      "fx": 0.1277,
+      "grain": 0.0277,
+      "livestock": -0.1734,
+      "metal": 0.0925,
+      "soft": 0.0493
+     }
+    },
+    "measure 2": {
+     "n_assets": 76,
+     "mean_ic": 0.0487,
+     "ic_ci": [
+      -0.0032,
+      0.105
+     ],
+     "timing_sharpe": 1.0289,
+     "sharpe_ci": [
+      0.5371,
+      1.5279
+     ],
+     "share_positive_ic": 0.7368,
+     "by_class": {
+      "bond": -0.1004,
+      "energy": -0.0672,
+      "equity": 0.0603,
+      "fx": 0.0985,
+      "grain": 0.0277,
+      "livestock": -0.1734,
+      "metal": 0.0925,
+      "soft": 0.0493
+     }
+    }
+   },
+   "trend formula, centred": {
+    "measure 1": {
+     "n_assets": 91,
+     "mean_ic": 0.0878,
+     "ic_ci": [
+      0.0414,
+      0.1385
+     ],
+     "timing_sharpe": 1.1798,
+     "sharpe_ci": [
+      0.7505,
+      1.6393
+     ],
+     "share_positive_ic": 0.7692,
+     "by_class": {
+      "bond": 0.0072,
+      "energy": -0.036,
+      "equity": 0.0991,
+      "fx": 0.1177,
+      "grain": 0.0456,
+      "livestock": -0.1048,
+      "metal": 0.1868,
+      "soft": 0.0422
+     }
+    },
+    "measure 2": {
+     "n_assets": 76,
+     "mean_ic": 0.0641,
+     "ic_ci": [
+      0.0093,
+      0.1248
+     ],
+     "timing_sharpe": 0.8497,
+     "sharpe_ci": [
+      0.3511,
+      1.3316
+     ],
+     "share_positive_ic": 0.7237,
+     "by_class": {
+      "bond": -0.075,
+      "energy": -0.036,
+      "equity": 0.0862,
+      "fx": 0.0806,
+      "grain": 0.0456,
+      "livestock": -0.1048,
+      "metal": 0.1868,
+      "soft": 0.0422
+     }
+    }
+   }
+  },
+  "paired": {
+   "chart+themes sae - chart+themes pca": {
+    "measure 1": {
+     "d_ic": -0.0036,
+     "d_ic_ci": [
+      -0.0147,
+      0.0071
+     ],
+     "p_ic": 0.75,
+     "d_sharpe": -0.1649,
+     "d_sharpe_ci": [
+      -0.3373,
+      0.0066
+     ],
+     "p_sharpe": 0.9685,
+     "markets": 91
+    },
+    "measure 2": {
+     "d_ic": -0.0049,
+     "d_ic_ci": [
+      -0.0209,
+      0.0092
+     ],
+     "p_ic": 0.7465,
+     "d_sharpe": -0.1229,
+     "d_sharpe_ci": [
+      -0.2907,
+      0.0486
+     ],
+     "p_sharpe": 0.92,
+     "markets": 76
+    }
+   },
+   "chart+themes sae - chart+themes random": {
+    "measure 1": {
+     "d_ic": -0.0047,
+     "d_ic_ci": [
+      -0.0153,
+      0.0054
+     ],
+     "p_ic": 0.827,
+     "d_sharpe": -0.0115,
+     "d_sharpe_ci": [
+      -0.1608,
+      0.1289
+     ],
+     "p_sharpe": 0.5705,
+     "markets": 91
+    },
+    "measure 2": {
+     "d_ic": -0.007,
+     "d_ic_ci": [
+      -0.0211,
+      0.0069
+     ],
+     "p_ic": 0.837,
+     "d_sharpe": -0.0694,
+     "d_sharpe_ci": [
+      -0.2418,
+      0.0937
+     ],
+     "p_sharpe": 0.8145,
+     "markets": 76
+    }
+   },
+   "chart+themes sae - chart sae": {
+    "measure 1": {
+     "d_ic": 0.011,
+     "d_ic_ci": [
+      -0.0068,
+      0.0274
+     ],
+     "p_ic": 0.1115,
+     "d_sharpe": 0.0699,
+     "d_sharpe_ci": [
+      -0.186,
+      0.3113
+     ],
+     "p_sharpe": 0.28,
+     "markets": 91
+    },
+    "measure 2": {
+     "d_ic": 0.004,
+     "d_ic_ci": [
+      -0.0204,
+      0.0264
+     ],
+     "p_ic": 0.3605,
+     "d_sharpe": -0.1084,
+     "d_sharpe_ci": [
+      -0.3393,
+      0.1071
+     ],
+     "p_sharpe": 0.8365,
+     "markets": 76
+    }
+   },
+   "chart+themes sae - trend formula, centred": {
+    "measure 1": {
+     "d_ic": 0.022,
+     "d_ic_ci": [
+      -0.0009,
+      0.0434
+     ],
+     "p_ic": 0.0305,
+     "d_sharpe": -0.0269,
+     "d_sharpe_ci": [
+      -0.3497,
+      0.2644
+     ],
+     "p_sharpe": 0.5785,
+     "markets": 91
+    },
+    "measure 2": {
+     "d_ic": 0.0157,
+     "d_ic_ci": [
+      -0.0142,
+      0.0441
+     ],
+     "p_ic": 0.1475,
+     "d_sharpe": -0.1243,
+     "d_sharpe_ci": [
+      -0.434,
+      0.1874
+     ],
+     "p_sharpe": 0.802,
+     "markets": 76
+    }
+   },
+   "chart+themes pca - trend formula, centred": {
+    "measure 1": {
+     "d_ic": 0.0257,
+     "d_ic_ci": [
+      0.002,
+      0.0494
+     ],
+     "p_ic": 0.0185,
+     "d_sharpe": 0.1387,
+     "d_sharpe_ci": [
+      -0.1681,
+      0.4223
+     ],
+     "p_sharpe": 0.1905,
+     "markets": 91
+    },
+    "measure 2": {
+     "d_ic": 0.021,
+     "d_ic_ci": [
+      -0.0092,
+      0.0506
+     ],
+     "p_ic": 0.087,
+     "d_sharpe": -0.0017,
+     "d_sharpe_ci": [
+      -0.3079,
+      0.3074
+     ],
+     "p_sharpe": 0.4955,
+     "markets": 76
+    }
+   },
+   "chart+themes random - trend formula, centred": {
+    "measure 1": {
+     "d_ic": 0.0287,
+     "d_ic_ci": [
+      0.0054,
+      0.0512
+     ],
+     "p_ic": 0.0065,
+     "d_sharpe": -0.0128,
+     "d_sharpe_ci": [
+      -0.321,
+      0.2546
+     ],
+     "p_sharpe": 0.5495,
+     "markets": 91
+    },
+    "measure 2": {
+     "d_ic": 0.0253,
+     "d_ic_ci": [
+      -0.0026,
+      0.053
+     ],
+     "p_ic": 0.039,
+     "d_sharpe": -0.0518,
+     "d_sharpe_ci": [
+      -0.3736,
+      0.2674
+     ],
+     "p_sharpe": 0.622,
+     "markets": 76
+    }
+   },
+   "chart sae - trend formula, centred": {
+    "measure 1": {
+     "d_ic": 0.0111,
+     "d_ic_ci": [
+      -0.0028,
+      0.0234
+     ],
+     "p_ic": 0.0535,
+     "d_sharpe": -0.1111,
+     "d_sharpe_ci": [
+      -0.3009,
+      0.0772
+     ],
+     "p_sharpe": 0.8955,
+     "markets": 91
+    },
+    "measure 2": {
+     "d_ic": 0.0116,
+     "d_ic_ci": [
+      -0.0038,
+      0.0256
+     ],
+     "p_ic": 0.0645,
+     "d_sharpe": -0.029,
+     "d_sharpe_ci": [
+      -0.1992,
+      0.1532
+     ],
+     "p_sharpe": 0.64,
+     "markets": 76
+    }
+   }
+  }
+ },
+ "number_of_development_runs": {
+  "lines": 33,
+  "distinct": 32,
+  "planned": "about 20"
+ },
+ "test": {
+  "chart_themes_sparse": {
+   "role": "primary",
+   "gold": {
+    "start": "2008-12-04",
+    "end": "2026-12-21",
+    "n": 4539,
+    "coverage": 1.0,
+    "horizon": 21,
+    "ic_10": {
+     "ic": 0.0411,
+     "lo": -0.0417,
+     "hi": 0.1166,
+     "p": 0.166,
+     "n": 4529
+    },
+    "auc_10": {
+     "auc": 0.5075,
+     "lo": 0.467,
+     "hi": 0.5466
+    },
+    "ic_21": {
+     "ic": 0.069,
+     "lo": -0.0494,
+     "hi": 0.1674,
+     "p": 0.137,
+     "n": 4518
+    },
+    "performance": {
+     "model": {
+      "cagr": 0.0707,
+      "vol": 0.104,
+      "sharpe": 0.5724,
+      "sortino": 0.8069,
+      "max_drawdown": -0.3251,
+      "calmar": 0.2176,
+      "exposure": 0.5878,
+      "turnover_per_year": 6.1874
+     },
+     "model long/short": {
+      "cagr": 0.0703,
+      "vol": 0.1042,
+      "sharpe": 0.5678,
+      "sortino": 0.8003,
+      "max_drawdown": -0.3307,
+      "calmar": 0.2125,
+      "exposure": 0.5847,
+      "turnover_per_year": 6.4229
+     },
+     "neutral": {
+      "cagr": 0.0648,
+      "vol": 0.1014,
+      "sharpe": 0.5298,
+      "sortino": 0.7465,
+      "max_drawdown": -0.3518,
+      "calmar": 0.1842,
+      "exposure": 0.6674,
+      "turnover_per_year": 1.7248
+     },
+     "trend + vol target": {
+      "cagr": 0.0757,
+      "vol": 0.1126,
+      "sharpe": 0.5776,
+      "sortino": 0.8187,
+      "max_drawdown": -0.2904,
+      "calmar": 0.2605,
+      "exposure": 0.5698,
+      "turnover_per_year": 9.3998
+     },
+     "buy & hold": {
+      "cagr": 0.0856,
+      "vol": 0.1726,
+      "sharpe": 0.48,
+      "sortino": 0.6711,
+      "max_drawdown": -0.4556,
+      "calmar": 0.1879,
+      "exposure": 1.0,
+      "turnover_per_year": 0.0
+     }
+    },
+    "vs neutral": {
+     "diff": 0.0426,
+     "lo": -0.1553,
+     "hi": 0.2353,
+     "p": 0.3495
+    },
+    "vs trend + vol target": {
+     "diff": -0.0052,
+     "lo": -0.2031,
+     "hi": 0.1811,
+     "p": 0.5495
+    },
+    "vs buy & hold": {
+     "diff": 0.0925,
+     "lo": -0.1632,
+     "hi": 0.3083,
+     "p": 0.2295
+    },
+    "timing": {
+     "sharpe": 0.5724,
+     "null_mean": 0.4418,
+     "p": 0.093
+    }
+   },
+   "panel": {
+    "start": "2008-12-04",
+    "end": "2026-11-19",
+    "horizon": 21,
+    "n_assets": 80,
+    "n_eligible": 80,
+    "n_obs": 358900,
+    "mean_ic": -0.0289,
+    "ic_ci": [
+     -0.0681,
+     0.0133
+    ],
+    "ic_p": 0.9145,
+    "ic_lo_4": -0.0781,
+    "share_positive_ic": 0.3125,
+    "timing_sharpe": -0.1637,
+    "sharpe_ci": [
+     -0.6464,
+     0.2998
+    ],
+    "sharpe_p": 0.7568,
+    "sharpe_lo_4": -0.7752,
+    "ic_by_class": {
+     "bond": 0.0385,
+     "crypto": 0.1388,
+     "energy": 0.0199,
+     "equity": -0.0708,
+     "fx": -0.0128,
+     "grain": -0.0516,
+     "livestock": 0.039,
+     "metal": -0.0222,
+     "soft": -0.0041
+    }
+   }
+  },
+  "chart_themes_dense": {
+   "role": "secondary",
+   "gold": {
+    "start": "2008-12-04",
+    "end": "2026-12-21",
+    "n": 4539,
+    "coverage": 1.0,
+    "horizon": 21,
+    "ic_10": {
+     "ic": 0.035,
+     "lo": -0.0511,
+     "hi": 0.1133,
+     "p": 0.211,
+     "n": 4529
+    },
+    "auc_10": {
+     "auc": 0.5028,
+     "lo": 0.4605,
+     "hi": 0.5418
+    },
+    "ic_21": {
+     "ic": 0.0657,
+     "lo": -0.0646,
+     "hi": 0.1628,
+     "p": 0.18,
+     "n": 4518
+    },
+    "performance": {
+     "model": {
+      "cagr": 0.0654,
+      "vol": 0.1043,
+      "sharpe": 0.5233,
+      "sortino": 0.7301,
+      "max_drawdown": -0.3439,
+      "calmar": 0.1902,
+      "exposure": 0.5822,
+      "turnover_per_year": 5.8402
+     },
+     "model long/short": {
+      "cagr": 0.0651,
+      "vol": 0.1046,
+      "sharpe": 0.5199,
+      "sortino": 0.7258,
+      "max_drawdown": -0.3405,
+      "calmar": 0.1913,
+      "exposure": 0.5766,
+      "turnover_per_year": 6.1929
+     },
+     "neutral": {
+      "cagr": 0.0648,
+      "vol": 0.1014,
+      "sharpe": 0.5298,
+      "sortino": 0.7465,
+      "max_drawdown": -0.3518,
+      "calmar": 0.1842,
+      "exposure": 0.6674,
+      "turnover_per_year": 1.7248
+     },
+     "trend + vol target": {
+      "cagr": 0.0757,
+      "vol": 0.1126,
+      "sharpe": 0.5776,
+      "sortino": 0.8187,
+      "max_drawdown": -0.2904,
+      "calmar": 0.2605,
+      "exposure": 0.5698,
+      "turnover_per_year": 9.3998
+     },
+     "buy & hold": {
+      "cagr": 0.0856,
+      "vol": 0.1726,
+      "sharpe": 0.48,
+      "sortino": 0.6711,
+      "max_drawdown": -0.4556,
+      "calmar": 0.1879,
+      "exposure": 1.0,
+      "turnover_per_year": 0.0
+     }
+    },
+    "vs neutral": {
+     "diff": -0.0065,
+     "lo": -0.2185,
+     "hi": 0.1997,
+     "p": 0.5315
+    },
+    "vs trend + vol target": {
+     "diff": -0.0543,
+     "lo": -0.2398,
+     "hi": 0.1265,
+     "p": 0.743
+    },
+    "vs buy & hold": {
+     "diff": 0.0433,
+     "lo": -0.2037,
+     "hi": 0.2683,
+     "p": 0.36
+    },
+    "timing": {
+     "sharpe": 0.5233,
+     "null_mean": 0.4381,
+     "p": 0.2193
+    }
+   },
+   "panel": {
+    "start": "2008-12-04",
+    "end": "2026-11-19",
+    "horizon": 21,
+    "n_assets": 80,
+    "n_eligible": 80,
+    "n_obs": 358900,
+    "mean_ic": -0.0359,
+    "ic_ci": [
+     -0.0756,
+     0.0053
+    ],
+    "ic_p": 0.955,
+    "ic_lo_4": -0.0869,
+    "share_positive_ic": 0.275,
+    "timing_sharpe": -0.2241,
+    "sharpe_ci": [
+     -0.6996,
+     0.2205
+    ],
+    "sharpe_p": 0.8337,
+    "sharpe_lo_4": -0.8153,
+    "ic_by_class": {
+     "bond": 0.0285,
+     "crypto": 0.1497,
+     "energy": 0.0039,
+     "equity": -0.0847,
+     "fx": -0.0176,
+     "grain": -0.04,
+     "livestock": 0.0456,
+     "metal": -0.0215,
+     "soft": 0.0077
+    }
+   }
+  },
+  "chart_themes_untrained": {
+   "role": "secondary",
+   "gold": {
+    "start": "2008-12-04",
+    "end": "2026-12-21",
+    "n": 4539,
+    "coverage": 1.0,
+    "horizon": 21,
+    "ic_10": {
+     "ic": 0.0202,
+     "lo": -0.0597,
+     "hi": 0.1008,
+     "p": 0.309,
+     "n": 4529
+    },
+    "auc_10": {
+     "auc": 0.4982,
+     "lo": 0.4573,
+     "hi": 0.5389
+    },
+    "ic_21": {
+     "ic": 0.0406,
+     "lo": -0.0732,
+     "hi": 0.1372,
+     "p": 0.293,
+     "n": 4518
+    },
+    "performance": {
+     "model": {
+      "cagr": 0.0639,
+      "vol": 0.1025,
+      "sharpe": 0.517,
+      "sortino": 0.7226,
+      "max_drawdown": -0.344,
+      "calmar": 0.1858,
+      "exposure": 0.5925,
+      "turnover_per_year": 7.5671
+     },
+     "model long/short": {
+      "cagr": 0.0649,
+      "vol": 0.1027,
+      "sharpe": 0.5257,
+      "sortino": 0.7351,
+      "max_drawdown": -0.332,
+      "calmar": 0.1956,
+      "exposure": 0.5873,
+      "turnover_per_year": 8.0448
+     },
+     "neutral": {
+      "cagr": 0.0648,
+      "vol": 0.1014,
+      "sharpe": 0.5298,
+      "sortino": 0.7465,
+      "max_drawdown": -0.3518,
+      "calmar": 0.1842,
+      "exposure": 0.6674,
+      "turnover_per_year": 1.7248
+     },
+     "trend + vol target": {
+      "cagr": 0.0757,
+      "vol": 0.1126,
+      "sharpe": 0.5776,
+      "sortino": 0.8187,
+      "max_drawdown": -0.2904,
+      "calmar": 0.2605,
+      "exposure": 0.5698,
+      "turnover_per_year": 9.3998
+     },
+     "buy & hold": {
+      "cagr": 0.0856,
+      "vol": 0.1726,
+      "sharpe": 0.48,
+      "sortino": 0.6711,
+      "max_drawdown": -0.4556,
+      "calmar": 0.1879,
+      "exposure": 1.0,
+      "turnover_per_year": 0.0
+     }
+    },
+    "vs neutral": {
+     "diff": -0.0128,
+     "lo": -0.1972,
+     "hi": 0.1663,
+     "p": 0.571
+    },
+    "vs trend + vol target": {
+     "diff": -0.0606,
+     "lo": -0.2729,
+     "hi": 0.1518,
+     "p": 0.7425
+    },
+    "vs buy & hold": {
+     "diff": 0.037,
+     "lo": -0.2037,
+     "hi": 0.2544,
+     "p": 0.3825
+    },
+    "timing": {
+     "sharpe": 0.517,
+     "null_mean": 0.4496,
+     "p": 0.2392
+    }
+   },
+   "panel": {
+    "start": "2008-12-04",
+    "end": "2026-11-19",
+    "horizon": 21,
+    "n_assets": 80,
+    "n_eligible": 80,
+    "n_obs": 358900,
+    "mean_ic": -0.0252,
+    "ic_ci": [
+     -0.066,
+     0.0194
+    ],
+    "ic_p": 0.8808,
+    "ic_lo_4": -0.0763,
+    "share_positive_ic": 0.325,
+    "timing_sharpe": -0.1787,
+    "sharpe_ci": [
+     -0.6549,
+     0.2891
+    ],
+    "sharpe_p": 0.7795,
+    "sharpe_lo_4": -0.7871,
+    "ic_by_class": {
+     "bond": 0.0267,
+     "crypto": 0.1817,
+     "energy": 0.0261,
+     "equity": -0.0651,
+     "fx": -0.0127,
+     "grain": -0.0349,
+     "livestock": 0.0603,
+     "metal": -0.0144,
+     "soft": -0.0142
+    }
+   }
+  },
+  "chart_sparse": {
+   "role": "secondary",
+   "gold": {
+    "start": "2008-12-04",
+    "end": "2026-12-21",
+    "n": 4539,
+    "coverage": 1.0,
+    "horizon": 21,
+    "ic_10": {
+     "ic": 0.0439,
+     "lo": -0.0368,
+     "hi": 0.1198,
+     "p": 0.149,
+     "n": 4529
+    },
+    "auc_10": {
+     "auc": 0.5087,
+     "lo": 0.4688,
+     "hi": 0.5474
+    },
+    "ic_21": {
+     "ic": 0.0697,
+     "lo": -0.0437,
+     "hi": 0.1743,
+     "p": 0.116,
+     "n": 4518
+    },
+    "performance": {
+     "model": {
+      "cagr": 0.0738,
+      "vol": 0.1041,
+      "sharpe": 0.6003,
+      "sortino": 0.848,
+      "max_drawdown": -0.2814,
+      "calmar": 0.2624,
+      "exposure": 0.5759,
+      "turnover_per_year": 6.7001
+     },
+     "model long/short": {
+      "cagr": 0.0738,
+      "vol": 0.1044,
+      "sharpe": 0.5981,
+      "sortino": 0.8457,
+      "max_drawdown": -0.2824,
+      "calmar": 0.2612,
+      "exposure": 0.5696,
+      "turnover_per_year": 7.1283
+     },
+     "neutral": {
+      "cagr": 0.0648,
+      "vol": 0.1014,
+      "sharpe": 0.5298,
+      "sortino": 0.7465,
+      "max_drawdown": -0.3518,
+      "calmar": 0.1842,
+      "exposure": 0.6674,
+      "turnover_per_year": 1.7248
+     },
+     "trend + vol target": {
+      "cagr": 0.0757,
+      "vol": 0.1126,
+      "sharpe": 0.5776,
+      "sortino": 0.8187,
+      "max_drawdown": -0.2904,
+      "calmar": 0.2605,
+      "exposure": 0.5698,
+      "turnover_per_year": 9.3998
+     },
+     "buy & hold": {
+      "cagr": 0.0856,
+      "vol": 0.1726,
+      "sharpe": 0.48,
+      "sortino": 0.6711,
+      "max_drawdown": -0.4556,
+      "calmar": 0.1879,
+      "exposure": 1.0,
+      "turnover_per_year": 0.0
+     }
+    },
+    "vs neutral": {
+     "diff": 0.0705,
+     "lo": -0.1362,
+     "hi": 0.2763,
+     "p": 0.2815
+    },
+    "vs trend + vol target": {
+     "diff": 0.0227,
+     "lo": -0.1704,
+     "hi": 0.2068,
+     "p": 0.426
+    },
+    "vs buy & hold": {
+     "diff": 0.1203,
+     "lo": -0.1308,
+     "hi": 0.3409,
+     "p": 0.1685
+    },
+    "timing": {
+     "sharpe": 0.6003,
+     "null_mean": 0.4299,
+     "p": 0.0365
+    }
+   },
+   "panel": {
+    "start": "2008-12-04",
+    "end": "2026-11-19",
+    "horizon": 21,
+    "n_assets": 80,
+    "n_eligible": 80,
+    "n_obs": 358900,
+    "mean_ic": -0.0331,
+    "ic_ci": [
+     -0.0687,
+     0.0048
+    ],
+    "ic_p": 0.9565,
+    "ic_lo_4": -0.0781,
+    "share_positive_ic": 0.3,
+    "timing_sharpe": -0.2006,
+    "sharpe_ci": [
+     -0.6975,
+     0.2712
+    ],
+    "sharpe_p": 0.8037,
+    "sharpe_lo_4": -0.8244,
+    "ic_by_class": {
+     "bond": 0.042,
+     "crypto": 0.1455,
+     "energy": -0.0093,
+     "equity": -0.0662,
+     "fx": -0.0225,
+     "grain": -0.0728,
+     "livestock": 0.0208,
+     "metal": -0.0319,
+     "soft": -0.0112
+    }
+   }
+  }
+ },
+ "paired_differences_note": "development period, measure 1; 'split' runs use encoders trained on earlier years only",
+ "correlation_of_gold_scores": {
+  "chart_themes_sparse": {
+   "chart_themes_sparse": 1.0,
+   "chart_themes_dense": 0.97,
+   "chart_themes_untrained": 0.95,
+   "chart_sparse": 0.97,
+   "momentum formula": 0.88,
+   "panel family": 0.71,
+   "sequence family": 0.76,
+   "macro family": 0.37
+  },
+  "chart_themes_dense": {
+   "chart_themes_sparse": 0.97,
+   "chart_themes_dense": 1.0,
+   "chart_themes_untrained": 0.93,
+   "chart_sparse": 0.93,
+   "momentum formula": 0.88,
+   "panel family": 0.7,
+   "sequence family": 0.77,
+   "macro family": 0.4
+  },
+  "chart_themes_untrained": {
+   "chart_themes_sparse": 0.95,
+   "chart_themes_dense": 0.93,
+   "chart_themes_untrained": 1.0,
+   "chart_sparse": 0.92,
+   "momentum formula": 0.84,
+   "panel family": 0.74,
+   "sequence family": 0.73,
+   "macro family": 0.36
+  },
+  "chart_sparse": {
+   "chart_themes_sparse": 0.97,
+   "chart_themes_dense": 0.93,
+   "chart_themes_untrained": 0.92,
+   "chart_sparse": 1.0,
+   "momentum formula": 0.92,
+   "panel family": 0.74,
+   "sequence family": 0.79,
+   "macro family": 0.29
+  }
+ },
+ "encoder_diagnostics": {
+  "note": "means over yearly refits; 'explained' and 'explained_next' are shares of variance in the training rows and in the following year",
+  "chart_themes_sparse": {
+   "development": {
+    "chart": {
+     "refits": 19,
+     "rows": 42321.737,
+     "labels": 42034.684,
+     "inputs": 42.0,
+     "lambda": 0.784,
+     "cv_r2": 0.015,
+     "seed_corr": 0.945,
+     "explained": 0.879,
+     "explained_next": 0.851,
+     "dead": 0.0,
+     "max_activity": 0.409,
+     "seed_cosine": 0.607,
+     "seed_shared": 0.191,
+     "explained_next_range": [
+      0.8275,
+      0.8788
+     ]
+    },
+    "themes": {
+     "refits": 19,
+     "rows": 6032.579,
+     "labels": 38000.368,
+     "inputs": 205.684,
+     "lambda": 2.593,
+     "cv_r2": 0.005,
+     "seed_corr": 0.871,
+     "explained": 0.88,
+     "explained_next": 0.641,
+     "dead": 0.0,
+     "max_activity": 0.377,
+     "seed_cosine": 0.508,
+     "seed_shared": 0.065,
+     "explained_next_range": [
+      0.4253,
+      0.7674
+     ]
+    }
+   },
+   "test period": {
+    "chart": {
+     "refits": 18,
+     "rows": 134071.167,
+     "labels": 133604.722,
+     "inputs": 42.0,
+     "lambda": 0.962,
+     "cv_r2": 0.006,
+     "seed_corr": 0.953,
+     "explained": 0.871,
+     "explained_next": 0.845,
+     "dead": 0.001,
+     "max_activity": 0.401,
+     "seed_cosine": 0.604,
+     "seed_shared": 0.175,
+     "explained_next_range": [
+      0.8211,
+      0.8628
+     ]
+    },
+    "themes": {
+     "refits": 18,
+     "rows": 8121.611,
+     "labels": 120457.278,
+     "inputs": 466.889,
+     "lambda": 10.821,
+     "cv_r2": 0.001,
+     "seed_corr": 0.877,
+     "explained": 0.791,
+     "explained_next": 0.531,
+     "dead": 0.0,
+     "max_activity": 0.296,
+     "seed_cosine": 0.488,
+     "seed_shared": 0.067,
+     "explained_next_range": [
+      0.455,
+      0.6578
+     ]
+    }
+   }
+  },
+  "chart_themes_dense": {
+   "development": {
+    "chart": {
+     "refits": 19,
+     "rows": 42321.737,
+     "labels": 42034.684,
+     "inputs": 42.0,
+     "lambda": 1.797,
+     "cv_r2": 0.016,
+     "explained": 0.675,
+     "explained_next": 0.622,
+     "explained_next_range": [
+      0.5533,
+      0.6948
+     ]
+    },
+    "themes": {
+     "refits": 19,
+     "rows": 6032.579,
+     "labels": 38000.368,
+     "inputs": 205.684,
+     "lambda": 3.313,
+     "cv_r2": 0.008,
+     "explained": 0.722,
+     "explained_next": 0.437,
+     "explained_next_range": [
+      0.1502,
+      0.6168
+     ]
+    }
+   },
+   "test period": {
+    "chart": {
+     "refits": 18,
+     "rows": 134071.167,
+     "labels": 133604.722,
+     "inputs": 42.0,
+     "lambda": 1.961,
+     "cv_r2": 0.006,
+     "explained": 0.661,
+     "explained_next": 0.605,
+     "explained_next_range": [
+      0.5451,
+      0.6532
+     ]
+    },
+    "themes": {
+     "refits": 18,
+     "rows": 8121.611,
+     "labels": 120457.278,
+     "inputs": 466.889,
+     "lambda": 20.432,
+     "cv_r2": 0.002,
+     "explained": 0.583,
+     "explained_next": 0.381,
+     "explained_next_range": [
+      0.2574,
+      0.5327
+     ]
+    }
+   }
+  },
+  "chart_themes_untrained": {
+   "development": {
+    "chart": {
+     "refits": 19,
+     "rows": 42321.737,
+     "labels": 42034.684,
+     "inputs": 42.0,
+     "lambda": 0.784,
+     "cv_r2": 0.014,
+     "seed_corr": 0.873,
+     "explained": 0.24,
+     "explained_next": 0.205,
+     "explained_next_range": [
+      0.1488,
+      0.2322
+     ]
+    },
+    "themes": {
+     "refits": 19,
+     "rows": 6032.579,
+     "labels": 38000.368,
+     "inputs": 205.684,
+     "lambda": 1.341,
+     "cv_r2": 0.004,
+     "seed_corr": 0.781,
+     "explained": 0.41,
+     "explained_next": -0.052,
+     "explained_next_range": [
+      -0.3297,
+      0.1422
+     ]
+    }
+   },
+   "test period": {
+    "chart": {
+     "refits": 18,
+     "rows": 134071.167,
+     "labels": 133604.722,
+     "inputs": 42.0,
+     "lambda": 1.0,
+     "cv_r2": 0.006,
+     "seed_corr": 0.868,
+     "explained": 0.242,
+     "explained_next": 0.189,
+     "explained_next_range": [
+      0.1154,
+      0.2306
+     ]
+    },
+    "themes": {
+     "refits": 18,
+     "rows": 8121.611,
+     "labels": 120457.278,
+     "inputs": 466.889,
+     "lambda": 3.542,
+     "cv_r2": 0.001,
+     "seed_corr": 0.713,
+     "explained": 0.219,
+     "explained_next": -0.11,
+     "explained_next_range": [
+      -0.4418,
+      0.0759
+     ]
+    }
+   }
+  },
+  "chart_sparse": {
+   "development": {
+    "chart": {
+     "refits": 19,
+     "rows": 42321.737,
+     "labels": 42034.684,
+     "inputs": 42.0,
+     "lambda": 0.784,
+     "cv_r2": 0.015,
+     "seed_corr": 0.945,
+     "explained": 0.879,
+     "explained_next": 0.851,
+     "dead": 0.0,
+     "max_activity": 0.409,
+     "seed_cosine": 0.607,
+     "seed_shared": 0.191,
+     "explained_next_range": [
+      0.8275,
+      0.8788
+     ]
+    }
+   },
+   "test period": {
+    "chart": {
+     "refits": 18,
+     "rows": 134071.167,
+     "labels": 133604.722,
+     "inputs": 42.0,
+     "lambda": 0.962,
+     "cv_r2": 0.006,
+     "seed_corr": 0.953,
+     "explained": 0.871,
+     "explained_next": 0.845,
+     "dead": 0.001,
+     "max_activity": 0.401,
+     "seed_cosine": 0.604,
+     "seed_shared": 0.175,
+     "explained_next_range": [
+      0.8211,
+      0.8628
+     ]
+    }
+   }
+  },
+  "first cross-market encoder, sparse": {
+   "development": {
+    "cross-market": {
+     "refits": 19,
+     "rows": 5918.526,
+     "labels": 42034.684,
+     "inputs": 211.368,
+     "lambda": 21.565,
+     "cv_r2": 0.002,
+     "seed_corr": 0.756,
+     "explained": 0.854,
+     "explained_next": -0.184,
+     "dead": 0.0,
+     "max_activity": 0.23,
+     "seed_cosine": 0.446,
+     "seed_shared": 0.011,
+     "explained_next_range": [
+      -0.43,
+      0.0492
+     ]
+    }
+   }
+  }
+ },
+ "last_gold_score": {
+  "chart_themes_sparse": {
+   "day": "2026-12-21",
+   "score": -1.4781
+  },
+  "chart_themes_dense": {
+   "day": "2026-12-21",
+   "score": -1.9065
+  },
+  "chart_themes_untrained": {
+   "day": "2026-12-21",
+   "score": -1.3504
+  },
+  "chart_sparse": {
+   "day": "2026-12-21",
+   "score": -1.5399
+  }
+ },
+ "correlation_of_panel_scores_with_the_momentum_formula": {
+  "markets": 80,
+  "mean": 0.8858,
+  "min": 0.8067,
+  "max": 0.9318
  }
 }

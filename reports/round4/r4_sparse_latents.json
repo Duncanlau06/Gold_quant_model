@@ -1,0 +1,1892 @@
+{
+ "configuration": "chart_themes_sparse",
+ "encoder_trained_before": "2026-12-17",
+ "day": "2026-12-21",
+ "chart": {
+  "latents_in_total": 128,
+  "active_per_row": 8,
+  "shown": "the 10 most used, then others active on the last day",
+  "latents": [
+   {
+    "latent": "chart 95",
+    "name": "falling: below its 50-day average and far below its 3-month high",
+    "weights": {
+     "below_high_63": -0.4,
+     "trend_21": -0.34,
+     "ma_20": -0.34,
+     "ma_50": -0.33,
+     "steady_63": -0.23,
+     "trend_63": -0.23
+    },
+    "when_active": {
+     "below_high_63": -1.53,
+     "ma_50": -1.5,
+     "trend_21": -1.39,
+     "trend_63": -1.37,
+     "steady_63": -1.37,
+     "above_low_63": -1.35
+    },
+    "agreement": 0.87,
+    "active_share": 0.396,
+    "fires_in": {
+     "fx": 1.19,
+     "soft": 1.19,
+     "grain": 1.18
+    },
+    "strongest": [
+     "KRW 1990-03",
+     "VWEHX 2008-10",
+     "KRW 1990-02",
+     "KRW 1990-04",
+     "KRW 1990-01",
+     "AUD 1975-08"
+    ],
+    "gold_today": {
+     "activation": 3.61
+    }
+   },
+   {
+    "latent": "chart 8",
+    "name": "rising: above its 50-day average and far above its 3-month low",
+    "weights": {
+     "above_low_63": 0.36,
+     "ma_20": 0.35,
+     "trend_21": 0.35,
+     "ma_50": 0.34,
+     "trend_63": 0.25,
+     "steady_63": 0.25
+    },
+    "when_active": {
+     "ma_50": 1.49,
+     "above_low_63": 1.48,
+     "trend_63": 1.38,
+     "steady_63": 1.37,
+     "trend_21": 1.37,
+     "below_high_63": 1.33
+    },
+    "agreement": 0.86,
+    "active_share": 0.383,
+    "fires_in": {
+     "bond": 1.26,
+     "equity": 1.23,
+     "crypto": 1.14
+    },
+    "strongest": [
+     "TWD 1987-06",
+     "TWD 1987-05",
+     "TWD 1987-04",
+     "TWD 1987-12",
+     "KRW 1988-02",
+     "TWD 1987-01"
+    ],
+    "gold_today": {
+     "activation": 0.0
+    }
+   },
+   {
+    "latent": "chart 15",
+    "name": "long rise over one to two years",
+    "weights": {
+     "trend_504": 0.4,
+     "above_low_252": 0.39,
+     "trend_252": 0.32,
+     "steady_252": 0.3,
+     "ret_126_189": 0.28,
+     "ret_252_378": 0.28
+    },
+    "when_active": {
+     "steady_252": 1.44,
+     "trend_252": 1.44,
+     "above_low_252": 1.37,
+     "trend_504": 1.29,
+     "high_age_252": -1.21,
+     "up_days_252": 1.2
+    },
+    "agreement": 0.73,
+    "active_share": 0.295,
+    "fires_in": {
+     "crypto": 1.64,
+     "bond": 1.64,
+     "equity": 1.47
+    },
+    "strongest": [
+     "KRW 1989-07",
+     "KRW 1989-05",
+     "KRW 1989-06",
+     "KRW 1988-08",
+     "TWD 1987-07",
+     "KRW 1988-09"
+    ],
+    "gold_today": {
+     "activation": 0.0
+    }
+   },
+   {
+    "latent": "chart 125",
+    "name": "moves carry over from one day to the next, in a calmer year than usual",
+    "weights": {
+     "autocorr_252": 0.6,
+     "autocorr_63": 0.51,
+     "vol_252_1260": -0.45,
+     "vol_5_21": -0.18,
+     "ret_10_21": 0.16,
+     "ret_252_378": -0.13
+    },
+    "when_active": {
+     "autocorr_252": 1.1,
+     "autocorr_63": 1.07,
+     "vol_252_1260": -0.8,
+     "ret_10_21": 0.4,
+     "vol_5_21": -0.36,
+     "ret_42_63": -0.28
+    },
+    "agreement": 0.99,
+    "active_share": 0.179,
+    "fires_in": {
+     "equity": 1.44,
+     "grain": 1.11,
+     "soft": 0.99
+    },
+    "strongest": [
+     "CNY 1995-06",
+     "CNY 1995-01",
+     "CNY 1995-05",
+     "TWD 2002-06",
+     "CNY 1995-02",
+     "CNY 1995-07"
+    ],
+    "gold_today": {
+     "activation": 0.0
+    }
+   },
+   {
+    "latent": "chart 110",
+    "name": "fell 12 to 18 months ago, rose in the three months after",
+    "weights": {
+     "ret_189_252": 0.56,
+     "ret_252_378": -0.55,
+     "above_low_252": 0.26,
+     "vol_63_252": -0.25,
+     "trend_252": 0.25,
+     "trend_504": -0.19
+    },
+    "when_active": {
+     "ret_189_252": 1.15,
+     "ret_252_378": -1.03,
+     "trend_252": 0.99,
+     "steady_252": 0.89,
+     "low_age_252": 0.87,
+     "above_low_252": 0.86
+    },
+    "agreement": 0.84,
+    "active_share": 0.168,
+    "fires_in": {
+     "crypto": 1.2,
+     "equity": 1.15,
+     "bond": 1.13
+    },
+    "strongest": [
+     "GBP 1977-10",
+     "CNY 1995-05",
+     "THB 1999-02",
+     "THB 1999-01",
+     "CNY 1995-04",
+     "GBP 1977-06"
+    ],
+    "gold_today": {
+     "activation": 0.0
+    }
+   },
+   {
+    "latent": "chart 53",
+    "name": "one-year low in recent weeks",
+    "weights": {
+     "ret_0_1": 0.42,
+     "low_age_252": -0.41,
+     "ma_20": 0.29,
+     "ret_21_42": -0.25,
+     "ret_3_5": 0.22,
+     "vol_63_252": 0.22
+    },
+    "when_active": {
+     "low_age_252": -1.6,
+     "ma_200": -1.28,
+     "trend_126": -1.25,
+     "steady_252": -1.21,
+     "trend_63": -1.17,
+     "steady_63": -1.16
+    },
+    "agreement": 0.8,
+    "active_share": 0.167,
+    "fires_in": {
+     "fx": 1.36,
+     "soft": 1.3,
+     "grain": 1.15
+    },
+    "strongest": [
+     "VWEHX 2008-12",
+     "DXY 1972-03",
+     "VWEHX 2009-01",
+     "KRW 1990-03",
+     "KRW 1990-04",
+     "VWEHX 2008-11"
+    ],
+    "gold_today": {
+     "activation": 1.26
+    }
+   },
+   {
+    "latent": "chart 85",
+    "name": "rose in the week before last, after falling in the two weeks before that",
+    "weights": {
+     "ret_5_10": 0.73,
+     "autocorr_63": 0.33,
+     "ret_10_21": -0.33,
+     "autocorr_252": 0.19,
+     "vol_252_1260": 0.19,
+     "ret_1_3": -0.16
+    },
+    "when_active": {
+     "ret_5_10": 1.25,
+     "ret_10_21": -0.7,
+     "high_age_252": 0.54,
+     "up_days_252": -0.54,
+     "up_days_63": -0.52,
+     "steady_252": -0.52
+    },
+    "agreement": 0.88,
+    "active_share": 0.166,
+    "fires_in": {
+     "soft": 1.29,
+     "grain": 1.27,
+     "miner": 1.14
+    },
+    "strongest": [
+     "FNMIX 2008-11",
+     "STI 1998-01",
+     "NASDAQ 1982-09",
+     "IYR 2002-08",
+     "SEK 2023-07",
+     "TSX 1982-10"
+    ],
+    "gold_today": {
+     "activation": 0.0
+    }
+   },
+   {
+    "latent": "chart 79",
+    "name": "sharp fall two to four weeks ago, calm since",
+    "weights": {
+     "vol_5_21": -0.44,
+     "worst_day_21": -0.43,
+     "ret_10_21": -0.41,
+     "up_days_252": 0.23,
+     "vol_21_63": 0.23,
+     "skew_63": -0.21
+    },
+    "when_active": {
+     "worst_day_21": -1.04,
+     "vol_5_21": -0.97,
+     "ret_10_21": -0.89,
+     "up_days_252": 0.69,
+     "vol_21_63": 0.69,
+     "skew_63": -0.57
+    },
+    "agreement": 0.94,
+    "active_share": 0.163,
+    "fires_in": {
+     "precious metal": 1.37,
+     "livestock": 1.36,
+     "equity": 1.29
+    },
+    "strongest": [
+     "NASDAQ 1979-11",
+     "HOGS 2013-09",
+     "HOGS 2025-09",
+     "HOGS 2013-08",
+     "STI 2025-04",
+     "RUT 1993-03"
+    ],
+    "gold_today": {
+     "activation": 0.0
+    }
+   },
+   {
+    "latent": "chart 119",
+    "name": "fell 18 to 24 months ago, rose in the half-year after",
+    "weights": {
+     "ret_378_504": -0.83,
+     "ret_252_378": 0.41,
+     "vol_252_1260": -0.22,
+     "trend_504": -0.21,
+     "vol_63_252": -0.14,
+     "autocorr_63": 0.1
+    },
+    "when_active": {
+     "ret_378_504": -1.55,
+     "ret_252_378": 0.66,
+     "vol_252_1260": -0.59,
+     "trend_504": -0.34,
+     "low_age_252": 0.32,
+     "vol_63_252": -0.26
+    },
+    "agreement": 0.96,
+    "active_share": 0.161,
+    "fires_in": {
+     "fx": 1.19,
+     "grain": 1.08,
+     "energy": 1.07
+    },
+    "strongest": [
+     "CNY 1995-12",
+     "CNY 1995-11",
+     "KRW 1999-06",
+     "KRW 1999-08",
+     "KRW 1999-07",
+     "CNY 1995-10"
+    ],
+    "gold_today": {
+     "activation": 0.0
+    }
+   },
+   {
+    "latent": "chart 64",
+    "name": "sharp fall three to five days ago, bounce since",
+    "weights": {
+     "ret_3_5": -0.56,
+     "vol_5_21": 0.38,
+     "ret_0_1": 0.28,
+     "worst_day_21": -0.28,
+     "autocorr_63": 0.25,
+     "ret_1_3": 0.22
+    },
+    "when_active": {
+     "ret_3_5": -1.25,
+     "vol_5_21": 0.7,
+     "worst_day_21": -0.65,
+     "ret_0_1": 0.59,
+     "up_days_252": 0.55,
+     "vol_21_63": 0.48
+    },
+    "agreement": 0.91,
+    "active_share": 0.159,
+    "fires_in": {
+     "precious metal": 1.32,
+     "equity": 1.21,
+     "livestock": 1.04
+    },
+    "strongest": [
+     "STI 2025-04",
+     "N225 1970-05",
+     "DXY 1973-02",
+     "RUT 1995-07",
+     "LQD 2008-09",
+     "GOLD 2026-02"
+    ],
+    "gold_today": {
+     "activation": 0.0
+    }
+   },
+   {
+    "latent": "chart 12",
+    "name": "a year with a few very large falls",
+    "weights": {
+     "skew_252": -0.83,
+     "autocorr_252": 0.26,
+     "ret_126_189": -0.18,
+     "ret_63_126": 0.18,
+     "up_days_63": -0.15,
+     "vol_5_21": 0.13
+    },
+    "when_active": {
+     "skew_252": -1.67,
+     "ret_126_189": -0.93,
+     "trend_252": -0.85,
+     "high_age_252": 0.79,
+     "steady_252": -0.78,
+     "below_high_252": -0.7
+    },
+    "agreement": 0.79,
+    "active_share": 0.052,
+    "fires_in": {
+     "livestock": 3.39,
+     "crypto": 1.43,
+     "fx": 1.22
+    },
+    "strongest": [
+     "TWD 1998-07",
+     "TWD 1998-05",
+     "TWD 1998-06",
+     "NZD 1976-07",
+     "NZD 1976-06",
+     "GBP 1977-05"
+    ],
+    "gold_today": {
+     "activation": 0.91
+    }
+   },
+   {
+    "latent": "chart 38",
+    "name": "fell one to two months ago, to a one-year low",
+    "weights": {
+     "ret_21_42": -0.43,
+     "low_age_252": -0.39,
+     "up_days_252": 0.33,
+     "vol_5_21": -0.3,
+     "up_days_63": 0.26,
+     "ret_10_21": 0.22
+    },
+    "when_active": {
+     "ret_21_42": -1.2,
+     "low_age_252": -1.15,
+     "up_vs_down_vol_63": -0.78,
+     "above_low_252": -0.77,
+     "ma_200": -0.77,
+     "trend_126": -0.72
+    },
+    "agreement": 0.71,
+    "active_share": 0.051,
+    "fires_in": {
+     "precious metal": 1.34,
+     "energy": 1.32,
+     "soft": 1.06
+    },
+    "strongest": [
+     "RUT 1990-03",
+     "SPX 1990-09",
+     "KRW 1985-10",
+     "CNY 1996-05",
+     "NASDAQ 1981-10",
+     "KRW 1990-02"
+    ],
+    "gold_today": {
+     "activation": 1.15
+    }
+   },
+   {
+    "latent": "chart 74",
+    "name": "no clear meaning (weights: a rise two to four weeks ago; typical row: a falling year)",
+    "weights": {
+     "ret_10_21": 0.48,
+     "vol_252_1260": 0.42,
+     "ret_0_1": -0.31,
+     "autocorr_63": 0.3,
+     "trend_21": 0.22,
+     "ret_21_42": -0.21
+    },
+    "when_active": {
+     "low_age_252": -1.09,
+     "steady_252": -1.05,
+     "high_age_252": 1.0,
+     "up_days_252": -0.99,
+     "trend_252": -0.99,
+     "trend_504": -0.88
+    },
+    "agreement": 0.81,
+    "active_share": 0.104,
+    "fires_in": {
+     "fx": 1.34,
+     "soft": 1.3,
+     "grain": 1.2
+    },
+    "strongest": [
+     "ZAR 1985-02",
+     "VWEHX 2009-01",
+     "KRW 1992-05",
+     "FNMIX 2008-11",
+     "VWEHX 2008-12",
+     "VWEHX 2008-11"
+    ],
+    "gold_today": {
+     "activation": 1.23
+    }
+   },
+   {
+    "latent": "chart 84",
+    "name": "days that reverse each other, after a fall one to two months ago",
+    "weights": {
+     "autocorr_63": -0.6,
+     "ret_21_42": -0.3,
+     "ret_1_3": 0.25,
+     "ret_0_1": -0.24,
+     "below_high_63": -0.23,
+     "below_high_252": -0.22
+    },
+    "when_active": {
+     "autocorr_63": -1.22,
+     "ret_21_42": -1.04,
+     "trend_63": -0.89,
+     "steady_63": -0.87,
+     "below_high_63": -0.74,
+     "ma_200": -0.73
+    },
+    "agreement": 0.84,
+    "active_share": 0.027,
+    "fires_in": {
+     "metal": 1.63,
+     "energy": 1.63,
+     "crypto": 1.39
+    },
+    "strongest": [
+     "KRW 1989-10",
+     "CNY 1996-02",
+     "KRW 1989-09",
+     "KRW 1989-11",
+     "GBP 1972-09",
+     "SEK 1979-06"
+    ],
+    "gold_today": {
+     "activation": 1.01
+    }
+   },
+   {
+    "latent": "chart 94",
+    "name": "fell two to three months ago, calm in the last week",
+    "weights": {
+     "ret_42_63": -0.46,
+     "vol_5_21": -0.38,
+     "ret_378_504": 0.29,
+     "ret_10_21": 0.28,
+     "ret_3_5": -0.24,
+     "below_high_63": -0.22
+    },
+    "when_active": {
+     "ret_42_63": -1.41,
+     "trend_63": -0.98,
+     "steady_63": -0.95,
+     "vol_5_21": -0.85,
+     "up_days_63": -0.75,
+     "up_vs_down_vol_63": -0.7
+    },
+    "agreement": 0.88,
+    "active_share": 0.028,
+    "fires_in": {
+     "crypto": 1.62,
+     "metal": 1.38,
+     "energy": 1.2
+    },
+    "strongest": [
+     "CNY 1996-05",
+     "HOGS 2017-11",
+     "B 2018-01",
+     "KRW 1990-07",
+     "DXY 1972-03",
+     "JPY 1974-10"
+    ],
+    "gold_today": {
+     "activation": 0.85
+    }
+   },
+   {
+    "latent": "chart 100",
+    "name": "fell 9 to 12 months ago, one-year high long past",
+    "weights": {
+     "ret_189_252": -0.59,
+     "ret_252_378": 0.37,
+     "high_age_252": 0.28,
+     "vol_63_252": -0.26,
+     "ret_126_189": 0.25,
+     "trend_252": -0.21
+    },
+    "when_active": {
+     "ret_189_252": -1.5,
+     "high_age_252": 1.0,
+     "trend_252": -0.83,
+     "steady_252": -0.76,
+     "vol_63_252": -0.75,
+     "below_high_252": -0.58
+    },
+    "agreement": 0.91,
+    "active_share": 0.111,
+    "fires_in": {
+     "crypto": 1.34,
+     "precious metal": 1.22,
+     "energy": 1.12
+    },
+    "strongest": [
+     "NASDAQ 1988-10",
+     "NASDAQ 1988-09",
+     "FTSE 1988-10",
+     "AUD 1975-09",
+     "HSI 1988-10",
+     "SEK 1976-07"
+    ],
+    "gold_today": {
+     "activation": 1.0
+    }
+   }
+  ]
+ },
+ "themes": {
+  "latents_in_total": 64,
+  "active_per_row": 8,
+  "shown": "the 10 most used, then others active on the last day",
+  "latents": [
+   {
+    "latent": "themes 22",
+    "name": "gold and gold miners down",
+    "weights": {
+     "GOLD": -0.22,
+     "GDX": -0.19,
+     "HUI": -0.18,
+     "RGLD": -0.18,
+     "GFI": -0.18,
+     "GDXJ": -0.17
+    },
+    "when_active": {
+     "GOLD": -1.38,
+     "GDX": -1.06,
+     "GDXJ": -1.06,
+     "SLV": -1.03,
+     "KGC": -0.97,
+     "HUI": -0.95
+    },
+    "agreement": 0.96,
+    "active_share": 0.29,
+    "active_share_by_horizon": {
+     "1 month": 0.296,
+     "3 months": 0.285,
+     "12 months": 0.288
+    },
+    "strongest": {
+     "1 month": [
+      "1998-11",
+      "2004-04",
+      "2020-11",
+      "2016-12",
+      "2020-12"
+     ],
+     "3 months": [
+      "2013-02",
+      "2013-03",
+      "1999-01",
+      "2013-04",
+      "2000-01"
+     ],
+     "12 months": [
+      "2013-12",
+      "2014-01",
+      "2013-11",
+      "2013-10",
+      "2021-09"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 2.45,
+     "12 months": 1.82
+    }
+   },
+   {
+    "latent": "themes 32",
+    "name": "metals and oil down",
+    "weights": {
+     "SLV": -0.16,
+     "SILVER": -0.16,
+     "BRENT": -0.16,
+     "HEATOIL": -0.16,
+     "PLATINUM": -0.15,
+     "COPPER": -0.15
+    },
+    "when_active": {
+     "COPPER": -1.5,
+     "SILVER": -1.48,
+     "SLV": -1.48,
+     "BTC": -1.28,
+     "PLATINUM": -1.25,
+     "GOLD": -1.23
+    },
+    "agreement": 0.94,
+    "active_share": 0.289,
+    "active_share_by_horizon": {
+     "1 month": 0.279,
+     "3 months": 0.295,
+     "12 months": 0.292
+    },
+    "strongest": {
+     "1 month": [
+      "2008-10",
+      "2020-03",
+      "2011-10",
+      "2014-10",
+      "2012-06"
+     ],
+     "3 months": [
+      "2008-10",
+      "2008-11",
+      "2014-10",
+      "2008-09",
+      "2022-07"
+     ],
+     "12 months": [
+      "2009-03",
+      "2015-08",
+      "2009-02",
+      "2009-04",
+      "2015-07"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 8.6,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 50",
+    "name": "gold and gold miners up",
+    "weights": {
+     "GOLD": 0.21,
+     "HUI": 0.19,
+     "NEM": 0.18,
+     "GDX": 0.18,
+     "XAU": 0.17,
+     "B": 0.17
+    },
+    "when_active": {
+     "GOLD": 1.23,
+     "GVZ": 1.16,
+     "GDX": 1.03,
+     "GDXJ": 1.03,
+     "ZF": 1.0,
+     "HUI": 0.98
+    },
+    "agreement": 0.97,
+    "active_share": 0.281,
+    "active_share_by_horizon": {
+     "1 month": 0.283,
+     "3 months": 0.286,
+     "12 months": 0.274
+    },
+    "strongest": {
+     "1 month": [
+      "2019-08",
+      "2022-03",
+      "2001-09",
+      "2012-06",
+      "2019-06"
+     ],
+     "3 months": [
+      "2019-08",
+      "2016-02",
+      "2019-09",
+      "2002-06",
+      "2019-07"
+     ],
+     "12 months": [
+      "2002-06",
+      "2001-10",
+      "2016-08",
+      "2001-11",
+      "2002-02"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 0.0,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 56",
+    "name": "metals and oil up",
+    "weights": {
+     "SLV": 0.16,
+     "HEATOIL": 0.16,
+     "WTI": 0.16,
+     "COPPER": 0.16,
+     "SILVER": 0.15,
+     "BRENT": 0.15
+    },
+    "when_active": {
+     "SLV": 1.45,
+     "SILVER": 1.41,
+     "COPPER": 1.39,
+     "PLATINUM": 1.23,
+     "BRENT": 1.18,
+     "GOLD": 1.14
+    },
+    "agreement": 0.93,
+    "active_share": 0.279,
+    "active_share_by_horizon": {
+     "1 month": 0.276,
+     "3 months": 0.274,
+     "12 months": 0.287
+    },
+    "strongest": {
+     "1 month": [
+      "2007-10",
+      "2010-09",
+      "2007-09",
+      "2010-10",
+      "2009-06"
+     ],
+     "3 months": [
+      "2009-06",
+      "2010-11",
+      "2010-10",
+      "2016-04",
+      "2021-01"
+     ],
+     "12 months": [
+      "2021-03",
+      "2010-03",
+      "2021-04",
+      "2009-11",
+      "2021-05"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 0.0,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 49",
+    "name": "bond prices down, bond volatility and oil up",
+    "weights": {
+     "MOVE": 0.21,
+     "VBMFX": -0.18,
+     "HEATOIL": 0.18,
+     "VFISX": -0.16,
+     "VFITX": -0.16,
+     "GASOLINE": 0.16
+    },
+    "when_active": {
+     "MOVE": 1.1,
+     "LQD": -1.06,
+     "VBMFX": -1.04,
+     "HEATOIL": 1.04,
+     "VWESX": -1.02,
+     "BRENT": 1.01
+    },
+    "agreement": 0.96,
+    "active_share": 0.265,
+    "active_share_by_horizon": {
+     "1 month": 0.28,
+     "3 months": 0.278,
+     "12 months": 0.236
+    },
+    "strongest": {
+     "1 month": [
+      "2026-03",
+      "2022-03",
+      "2022-02",
+      "2021-10",
+      "2005-10"
+     ],
+     "3 months": [
+      "2022-03",
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2021-03"
+     ],
+     "12 months": [
+      "2022-09",
+      "2022-06",
+      "2022-10",
+      "2022-11",
+      "2022-07"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 0.0,
+     "12 months": 4.44
+    }
+   },
+   {
+    "latent": "themes 31",
+    "name": "bond prices up, oil down",
+    "weights": {
+     "SUGAR": -0.2,
+     "GASOLINE": -0.2,
+     "WTI": -0.2,
+     "HEATOIL": -0.19,
+     "BRENT": -0.19,
+     "ZF": 0.17
+    },
+    "when_active": {
+     "MOVE": -0.95,
+     "LQD": 0.95,
+     "VWESX": 0.91,
+     "VBMFX": 0.91,
+     "EMB": 0.88,
+     "WTI": -0.87
+    },
+    "agreement": 0.95,
+    "active_share": 0.23,
+    "active_share_by_horizon": {
+     "1 month": 0.24,
+     "3 months": 0.236,
+     "12 months": 0.213
+    },
+    "strongest": {
+     "1 month": [
+      "1993-09",
+      "1993-08",
+      "1991-02",
+      "1993-10",
+      "1995-05"
+     ],
+     "3 months": [
+      "1993-09",
+      "1995-06",
+      "1997-07",
+      "1993-10",
+      "1993-08"
+     ],
+     "12 months": [
+      "1993-10",
+      "1995-12",
+      "1995-11",
+      "1993-08",
+      "1993-09"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 0.0,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 19",
+    "name": "no clear meaning (utilities and hogs down)",
+    "weights": {
+     "HOGS": -0.24,
+     "OJ": 0.23,
+     "BTC": 0.22,
+     "PLATINUM": 0.2,
+     "COPPER": 0.19,
+     "DJU": -0.17
+    },
+    "when_active": {
+     "VWESX": -0.84,
+     "GASOLINE": -0.82,
+     "DJU": -0.81,
+     "HOGS": -0.79,
+     "VBMFX": -0.76,
+     "HEATOIL": -0.76
+    },
+    "agreement": 0.84,
+    "active_share": 0.209,
+    "active_share_by_horizon": {
+     "1 month": 0.19,
+     "3 months": 0.196,
+     "12 months": 0.241
+    },
+    "strongest": {
+     "1 month": [
+      "1994-03",
+      "1994-07",
+      "1994-04",
+      "1990-01",
+      "1990-08"
+     ],
+     "3 months": [
+      "1994-05",
+      "1994-04",
+      "1994-03",
+      "1994-06",
+      "1987-10"
+     ],
+     "12 months": [
+      "1995-01",
+      "1994-10",
+      "1994-12",
+      "1994-07",
+      "1995-02"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 0.0,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 15",
+    "name": "no clear meaning",
+    "weights": {
+     "VIX": -0.26,
+     "COFFEE": -0.23,
+     "COTTON": -0.21,
+     "PLATINUM": -0.16,
+     "AUD": -0.15,
+     "PALLADIUM": -0.15
+    },
+    "when_active": {
+     "VFISX": -0.89,
+     "TIP": -0.83,
+     "VIPSX": -0.82,
+     "VBMFX": -0.82,
+     "IEF": -0.81,
+     "ZN": -0.77
+    },
+    "agreement": 0.87,
+    "active_share": 0.181,
+    "active_share_by_horizon": {
+     "1 month": 0.185,
+     "3 months": 0.178,
+     "12 months": 0.181
+    },
+    "strongest": {
+     "1 month": [
+      "2018-05",
+      "2021-03",
+      "2016-12",
+      "2017-10",
+      "2021-04"
+     ],
+     "3 months": [
+      "2016-12",
+      "2018-05",
+      "2017-01",
+      "2018-07",
+      "2025-01"
+     ],
+     "12 months": [
+      "2024-05",
+      "2017-11",
+      "2025-10",
+      "2012-08",
+      "2024-04"
+     ]
+    },
+    "world_today": {
+     "1 month": 2.34,
+     "3 months": 0.0,
+     "12 months": 1.86
+    }
+   },
+   {
+    "latent": "themes 57",
+    "name": "cattle up",
+    "weights": {
+     "CATTLE": 0.42,
+     "FEEDER": 0.29,
+     "PALLADIUM": 0.23,
+     "OJ": 0.21,
+     "MOVE": -0.21,
+     "HOGS": 0.19
+    },
+    "when_active": {
+     "CATTLE": 1.05,
+     "FEEDER": 1.02,
+     "SLV": 0.95,
+     "SILVER": 0.84,
+     "MOVE": -0.81,
+     "GOLD": 0.81
+    },
+    "agreement": 0.87,
+    "active_share": 0.178,
+    "active_share_by_horizon": {
+     "1 month": 0.187,
+     "3 months": 0.185,
+     "12 months": 0.161
+    },
+    "strongest": {
+     "1 month": [
+      "1997-02",
+      "1989-05",
+      "1988-07",
+      "1989-06",
+      "2005-11"
+     ],
+     "3 months": [
+      "1997-02",
+      "1989-05",
+      "2005-12",
+      "1988-07",
+      "1988-08"
+     ],
+     "12 months": [
+      "2010-06",
+      "2010-08",
+      "2010-07",
+      "1989-05",
+      "2010-09"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 0.0,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 3",
+    "name": "no clear meaning (hogs and coffee up)",
+    "weights": {
+     "HOGS": 0.31,
+     "BTC": -0.27,
+     "COFFEE": 0.21,
+     "XLU": 0.18,
+     "WHEAT": 0.17,
+     "DJU": 0.17
+    },
+    "when_active": {
+     "VIX": -1.07,
+     "HOGS": 0.99,
+     "COFFEE": 0.83,
+     "TSX": 0.81,
+     "IYR": 0.8,
+     "GASOLINE": 0.75
+    },
+    "agreement": 0.78,
+    "active_share": 0.176,
+    "active_share_by_horizon": {
+     "1 month": 0.17,
+     "3 months": 0.168,
+     "12 months": 0.192
+    },
+    "strongest": {
+     "1 month": [
+      "1987-01",
+      "1987-02",
+      "1989-02",
+      "1987-03",
+      "1989-01"
+     ],
+     "3 months": [
+      "1987-03",
+      "1987-04",
+      "1987-02",
+      "1987-01",
+      "1989-08"
+     ],
+     "12 months": [
+      "1987-08",
+      "1987-07",
+      "1987-09",
+      "1987-10",
+      "1987-02"
+     ]
+    },
+    "world_today": {
+     "1 month": 2.76,
+     "3 months": 0.0,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 1",
+    "name": "no clear meaning (Bitcoin and natural gas down)",
+    "weights": {
+     "BTC": -0.39,
+     "NATGAS": -0.29,
+     "GVZ": -0.26,
+     "KRW": 0.22,
+     "CATTLE": 0.22,
+     "COTTON": 0.2
+    },
+    "when_active": {
+     "BTC": -1.41,
+     "BRL": -1.05,
+     "KRW": 0.95,
+     "AEM": -0.73,
+     "CATTLE": 0.72,
+     "RUT": 0.62
+    },
+    "agreement": 0.81,
+    "active_share": 0.085,
+    "active_share_by_horizon": {
+     "1 month": 0.084,
+     "3 months": 0.089,
+     "12 months": 0.081
+    },
+    "strongest": {
+     "1 month": [
+      "1988-03",
+      "1988-02",
+      "1988-10",
+      "1989-06",
+      "1988-09"
+     ],
+     "3 months": [
+      "1997-09",
+      "1997-10",
+      "1988-03",
+      "1997-08",
+      "1988-01"
+     ],
+     "12 months": [
+      "1988-10",
+      "1988-12",
+      "1998-04",
+      "1988-11",
+      "1998-05"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 1.35,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 6",
+    "name": "oil and natural gas down",
+    "weights": {
+     "HEATOIL": -0.32,
+     "BRENT": -0.29,
+     "WTI": -0.27,
+     "NATGAS": -0.25,
+     "GASOLINE": -0.23,
+     "SUGAR": 0.22
+    },
+    "when_active": {
+     "HEATOIL": -1.03,
+     "WTI": -0.93,
+     "BRENT": -0.91,
+     "GASOLINE": -0.86,
+     "NATGAS": -0.63,
+     "BTC": 0.62
+    },
+    "agreement": 0.93,
+    "active_share": 0.148,
+    "active_share_by_horizon": {
+     "1 month": 0.145,
+     "3 months": 0.143,
+     "12 months": 0.156
+    },
+    "strongest": {
+     "1 month": [
+      "2020-02",
+      "2019-06",
+      "2016-07",
+      "2014-12",
+      "2001-12"
+     ],
+     "3 months": [
+      "2015-01",
+      "2014-12",
+      "2005-12",
+      "2005-11",
+      "2020-02"
+     ],
+     "12 months": [
+      "2015-01",
+      "2015-02",
+      "2014-12",
+      "2020-01",
+      "2020-02"
+     ]
+    },
+    "world_today": {
+     "1 month": 1.56,
+     "3 months": 0.0,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 11",
+    "name": "sugar and hogs up",
+    "weights": {
+     "SUGAR": 0.56,
+     "OATS": -0.3,
+     "MXN": -0.27,
+     "HOGS": 0.26,
+     "NATGAS": 0.22,
+     "CORN": -0.19
+    },
+    "when_active": {
+     "SUGAR": 1.11,
+     "HOGS": 0.94,
+     "NZD": 0.74,
+     "NATGAS": 0.72,
+     "CAD": 0.63,
+     "AUD": 0.59
+    },
+    "agreement": 0.83,
+    "active_share": 0.124,
+    "active_share_by_horizon": {
+     "1 month": 0.117,
+     "3 months": 0.122,
+     "12 months": 0.133
+    },
+    "strongest": {
+     "1 month": [
+      "1987-04",
+      "1996-11",
+      "1987-02",
+      "1987-03",
+      "1987-01"
+     ],
+     "3 months": [
+      "1987-04",
+      "1987-03",
+      "1996-11",
+      "1996-12",
+      "1987-05"
+     ],
+     "12 months": [
+      "1987-09",
+      "1987-10",
+      "1987-08",
+      "1987-07",
+      "1987-04"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 1.48,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 13",
+    "name": "Bitcoin and hogs down",
+    "weights": {
+     "BTC": -0.49,
+     "HOGS": -0.4,
+     "FEEDER": -0.21,
+     "VIX": 0.16,
+     "NOK": -0.16,
+     "SEK": -0.16
+    },
+    "when_active": {
+     "BTC": -2.38,
+     "HOGS": -1.48,
+     "BRENT": -1.02,
+     "WTI": -0.88,
+     "GASOLINE": -0.86,
+     "HYG": -0.85
+    },
+    "agreement": 0.83,
+    "active_share": 0.147,
+    "active_share_by_horizon": {
+     "1 month": 0.139,
+     "3 months": 0.147,
+     "12 months": 0.155
+    },
+    "strongest": {
+     "1 month": [
+      "1994-04",
+      "2026-12",
+      "2026-11",
+      "1991-07",
+      "1991-06"
+     ],
+     "3 months": [
+      "2026-12",
+      "2026-11",
+      "1991-07",
+      "1994-04",
+      "2015-01"
+     ],
+     "12 months": [
+      "2015-03",
+      "2026-12",
+      "2015-07",
+      "1989-03",
+      "2015-10"
+     ]
+    },
+    "world_today": {
+     "1 month": 3.18,
+     "3 months": 6.16,
+     "12 months": 4.14
+    }
+   },
+   {
+    "latent": "themes 17",
+    "name": "bond and gold volatility up, hogs and cattle down",
+    "weights": {
+     "MOVE": 0.37,
+     "HOGS": -0.25,
+     "RICE": 0.25,
+     "GVZ": 0.21,
+     "BTC": 0.21,
+     "CATTLE": -0.19
+    },
+    "when_active": {
+     "GVZ": 1.16,
+     "CATTLE": -0.88,
+     "MOVE": 0.87,
+     "HOGS": -0.87,
+     "VFITX": 0.75,
+     "VUSTX": 0.73
+    },
+    "agreement": 0.84,
+    "active_share": 0.164,
+    "active_share_by_horizon": {
+     "1 month": 0.151,
+     "3 months": 0.175,
+     "12 months": 0.167
+    },
+    "strongest": {
+     "1 month": [
+      "1997-07",
+      "1997-06",
+      "2026-10",
+      "2019-05",
+      "1998-06"
+     ],
+     "3 months": [
+      "1997-07",
+      "1997-06",
+      "1997-08",
+      "1998-01",
+      "1993-08"
+     ],
+     "12 months": [
+      "1998-04",
+      "1998-03",
+      "1997-07",
+      "1998-08",
+      "1998-05"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 3.78,
+     "12 months": 1.86
+    }
+   },
+   {
+    "latent": "themes 18",
+    "name": "no clear meaning (cattle down, orange juice up)",
+    "weights": {
+     "BTC": -0.29,
+     "CATTLE": -0.29,
+     "COTTON": 0.24,
+     "HOGS": 0.2,
+     "FEEDER": -0.2,
+     "OJ": 0.19
+    },
+    "when_active": {
+     "CATTLE": -1.26,
+     "OJ": 1.05,
+     "BRENT": 0.96,
+     "GBP": -0.86,
+     "CHF": -0.86,
+     "VWEHX": 0.79
+    },
+    "agreement": 0.77,
+    "active_share": 0.072,
+    "active_share_by_horizon": {
+     "1 month": 0.084,
+     "3 months": 0.077,
+     "12 months": 0.054
+    },
+    "strongest": {
+     "1 month": [
+      "1992-11",
+      "1989-05",
+      "1991-03",
+      "1992-10",
+      "1987-06"
+     ],
+     "3 months": [
+      "1992-12",
+      "1992-11",
+      "1989-05",
+      "1993-01",
+      "1989-04"
+     ],
+     "12 months": [
+      "1989-05",
+      "1989-06",
+      "1989-04",
+      "1989-03",
+      "1988-12"
+     ]
+    },
+    "world_today": {
+     "1 month": 1.54,
+     "3 months": 0.0,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 27",
+    "name": "no clear meaning (cattle, natural gas and coffee up)",
+    "weights": {
+     "CATTLE": 0.27,
+     "COTTON": 0.26,
+     "NATGAS": 0.26,
+     "COFFEE": 0.25,
+     "OATS": 0.21,
+     "SUGAR": -0.2
+    },
+    "when_active": {
+     "CATTLE": 1.21,
+     "FEEDER": 1.2,
+     "NATGAS": 1.0,
+     "COFFEE": 0.94,
+     "VWEHX": 0.72,
+     "SLV": -0.68
+    },
+    "agreement": 0.76,
+    "active_share": 0.081,
+    "active_share_by_horizon": {
+     "1 month": 0.08,
+     "3 months": 0.072,
+     "12 months": 0.092
+    },
+    "strongest": {
+     "1 month": [
+      "1987-01",
+      "1995-01",
+      "1987-02",
+      "1995-03",
+      "1995-06"
+     ],
+     "3 months": [
+      "1987-03",
+      "1986-03",
+      "1995-03",
+      "1986-04",
+      "1987-04"
+     ],
+     "12 months": [
+      "1986-03",
+      "1986-04",
+      "1987-01",
+      "1987-07",
+      "1986-06"
+     ]
+    },
+    "world_today": {
+     "1 month": 1.64,
+     "3 months": 1.75,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 30",
+    "name": "no clear meaning (stock volatility and feeder cattle up)",
+    "weights": {
+     "VIX": 0.27,
+     "CORN": -0.21,
+     "FEEDER": 0.21,
+     "SOYMEAL": -0.19,
+     "WHEAT": -0.18,
+     "KCWHEAT": -0.18
+    },
+    "when_active": {
+     "VIX": 0.9,
+     "GVZ": 0.76,
+     "FEEDER": 0.76,
+     "VWESX": -0.74,
+     "VUSTX": -0.7,
+     "GFI": 0.69
+    },
+    "agreement": 0.85,
+    "active_share": 0.076,
+    "active_share_by_horizon": {
+     "1 month": 0.082,
+     "3 months": 0.078,
+     "12 months": 0.069
+    },
+    "strongest": {
+     "1 month": [
+      "1990-08",
+      "1987-09",
+      "1996-01",
+      "1990-01",
+      "1994-10"
+     ],
+     "3 months": [
+      "1990-08",
+      "1990-01",
+      "1990-02",
+      "1994-10",
+      "1990-09"
+     ],
+     "12 months": [
+      "1987-10",
+      "1990-08",
+      "1987-09",
+      "1990-09",
+      "1987-12"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 1.2,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 40",
+    "name": "rice up",
+    "weights": {
+     "RICE": 0.41,
+     "OJ": -0.33,
+     "GVZ": 0.31,
+     "CATTLE": 0.3,
+     "CNY": 0.25,
+     "HOGS": -0.2
+    },
+    "when_active": {
+     "RICE": 1.12,
+     "GVZ": 0.94,
+     "KCWHEAT": 0.9,
+     "CORN": 0.86,
+     "WHEAT": 0.86,
+     "SOYBEAN": 0.82
+    },
+    "agreement": 0.75,
+    "active_share": 0.103,
+    "active_share_by_horizon": {
+     "1 month": 0.1,
+     "3 months": 0.095,
+     "12 months": 0.115
+    },
+    "strongest": {
+     "1 month": [
+      "2008-03",
+      "2008-02",
+      "2010-10",
+      "2008-01",
+      "2011-08"
+     ],
+     "3 months": [
+      "2008-03",
+      "2008-02",
+      "2008-01",
+      "2010-10",
+      "2010-11"
+     ],
+     "12 months": [
+      "2008-03",
+      "2008-02",
+      "2008-04",
+      "2008-01",
+      "2008-06"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 0.0,
+     "12 months": 1.97
+    }
+   },
+   {
+    "latent": "themes 42",
+    "name": "no clear meaning (hogs, natural gas and corn up, feeder cattle down)",
+    "weights": {
+     "HOGS": 0.3,
+     "FEEDER": -0.3,
+     "CATTLE": -0.27,
+     "NATGAS": 0.26,
+     "CORN": 0.21,
+     "PALLADIUM": 0.2
+    },
+    "when_active": {
+     "HOGS": 0.87,
+     "NATGAS": 0.86,
+     "CORN": 0.83,
+     "FEEDER": -0.81,
+     "SOYBEAN": 0.74,
+     "SOYMEAL": 0.69
+    },
+    "agreement": 0.9,
+    "active_share": 0.143,
+    "active_share_by_horizon": {
+     "1 month": 0.14,
+     "3 months": 0.148,
+     "12 months": 0.14
+    },
+    "strongest": {
+     "1 month": [
+      "2000-12",
+      "2000-11",
+      "1992-10",
+      "2013-02",
+      "2008-02"
+     ],
+     "3 months": [
+      "2000-12",
+      "2001-01",
+      "2000-11",
+      "2000-05",
+      "2008-02"
+     ],
+     "12 months": [
+      "2001-01",
+      "2001-02",
+      "2001-03",
+      "2000-12",
+      "2000-11"
+     ]
+    },
+    "world_today": {
+     "1 month": 2.1,
+     "3 months": 0.0,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 43",
+    "name": "cattle and hogs down",
+    "weights": {
+     "HOGS": -0.35,
+     "FEEDER": -0.32,
+     "CATTLE": -0.28,
+     "SUGAR": -0.24,
+     "MOVE": -0.19,
+     "PALLADIUM": -0.18
+    },
+    "when_active": {
+     "BTC": -1.11,
+     "FEEDER": -1.04,
+     "CATTLE": -0.89,
+     "PALLADIUM": -0.8,
+     "COFFEE": -0.71,
+     "SUGAR": -0.66
+    },
+    "agreement": 0.81,
+    "active_share": 0.14,
+    "active_share_by_horizon": {
+     "1 month": 0.134,
+     "3 months": 0.14,
+     "12 months": 0.146
+    },
+    "strongest": {
+     "1 month": [
+      "1990-08",
+      "1990-04",
+      "1990-01",
+      "1990-09",
+      "1990-10"
+     ],
+     "3 months": [
+      "1990-09",
+      "1990-10",
+      "1990-08",
+      "1990-11",
+      "2002-04"
+     ],
+     "12 months": [
+      "1990-10",
+      "1990-09",
+      "1990-08",
+      "1990-11",
+      "1991-01"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 0.0,
+     "12 months": 2.44
+    }
+   },
+   {
+    "latent": "themes 44",
+    "name": "no clear meaning (Bitcoin up, orange juice down)",
+    "weights": {
+     "BTC": 0.34,
+     "OJ": -0.3,
+     "FEEDER": -0.24,
+     "COTTON": 0.22,
+     "NATGAS": -0.2,
+     "MXN": -0.19
+    },
+    "when_active": {
+     "BTC": 1.27,
+     "GASOLINE": 0.8,
+     "WTI": 0.76,
+     "BRENT": 0.75,
+     "OJ": -0.69,
+     "AEX": 0.63
+    },
+    "agreement": 0.82,
+    "active_share": 0.122,
+    "active_share_by_horizon": {
+     "1 month": 0.128,
+     "3 months": 0.131,
+     "12 months": 0.109
+    },
+    "strongest": {
+     "1 month": [
+      "1993-02",
+      "1989-06",
+      "1989-07",
+      "1993-03",
+      "1989-11"
+     ],
+     "3 months": [
+      "1989-08",
+      "1989-07",
+      "1993-04",
+      "1989-06",
+      "1993-02"
+     ],
+     "12 months": [
+      "1989-12",
+      "1990-01",
+      "1990-02",
+      "1990-03",
+      "1989-11"
+     ]
+    },
+    "world_today": {
+     "1 month": 1.5,
+     "3 months": 0.0,
+     "12 months": 0.0
+    }
+   },
+   {
+    "latent": "themes 48",
+    "name": "market stress: stock and bond volatility up, cattle down",
+    "weights": {
+     "CATTLE": -0.29,
+     "MOVE": 0.26,
+     "FEEDER": -0.22,
+     "SOYMEAL": 0.21,
+     "OJ": -0.2,
+     "VIX": 0.19
+    },
+    "when_active": {
+     "VIX": 1.13,
+     "CATTLE": -1.1,
+     "MOVE": 1.05,
+     "FEEDER": -0.83,
+     "SLV": -0.83,
+     "FNMIX": -0.81
+    },
+    "agreement": 0.87,
+    "active_share": 0.15,
+    "active_share_by_horizon": {
+     "1 month": 0.135,
+     "3 months": 0.133,
+     "12 months": 0.181
+    },
+    "strongest": {
+     "1 month": [
+      "1987-11",
+      "1987-10",
+      "2002-06",
+      "2002-07",
+      "1998-08"
+     ],
+     "3 months": [
+      "1988-01",
+      "1987-12",
+      "1987-11",
+      "2002-07",
+      "1990-10"
+     ],
+     "12 months": [
+      "1987-12",
+      "1988-01",
+      "1990-11",
+      "2003-03",
+      "1990-08"
+     ]
+    },
+    "world_today": {
+     "1 month": 0.0,
+     "3 months": 0.0,
+     "12 months": 1.97
+    }
+   }
+  ]
+ }
+}

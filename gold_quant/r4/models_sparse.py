@@ -6,27 +6,28 @@ only a small ridge regression on the active entries needs outcomes.
 
 * **Encoder A, "chart patterns"**: one row is one market's own recent history
   (``chart_features``). Encoder and head are shared by all markets.
-* **Encoder B, "state of the world"**: one row is one day, described by the recent moves of
-  every market with a long history (``world_features``). The head is shared within a group of
-  related markets (``GROUPS``); gold's group is precious metals and miners.
+* **Encoder B, "themes"**: one row is the cross-section of all markets' returns over one
+  horizon (``world_features``), so a latent is a set of markets that move together. The head
+  is shared within a group of related markets (``GROUPS``); gold's group is precious metals
+  and miners.
 
 ``walk_forward`` refits everything about once a year from what was known at the previous
 close. A latent has no identity across refits or seeds, so each refit encodes the whole
-history again and fits its own head. ``Representation`` swaps the encoder (sparse, principal
+history again and fits its own head. ``Branch.encoder`` swaps the encoder (sparse, principal
 components, raw inputs, untrained dictionary) while rows, labels and head stay the same,
 which is the fair test of whether sparsity helps.
 """
 from __future__ import annotations
 
 import hashlib
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from . import sparse as S
-from .core import Panel, RawStore, RawTable, Split, ewma_vol, forward_targets, refit_schedule, to_score, trainable
+from .core import Panel, RawStore, RawTable, Split, ewma_vol, forward_targets, to_score, trainable
 
 HORIZON = 21
 LABEL_CLIP = 3.0
@@ -34,6 +35,7 @@ MIN_HISTORY = 252  # own trading days a market needs before it is used
 THIN = 5  # training rows: every 5th weekday
 MAX_ZERO = 0.3  # training skips rows where more than this share of 63 daily returns is zero
 MIN_ROWS = 100  # training rows a market needs for its own score scale
+MIN_LABELS = 500  # training rows a head needs
 LAMBDAS = tuple(float(x) for x in 10 ** np.arange(-3.0, 2.01, 0.5))
 
 
@@ -436,6 +438,8 @@ def _prepare(br: Branch, inp: Inputs, s: Samples, panel: Panel, limit: np.dateti
         markets = [a for a in panel.assets if history[at[a, "r252"]] >= WORLD_MIN_DAYS]
         names = [(a, f) for f in br.fields for a in markets]
         raw = inp.X[:, [at[n] for n in names]]
+        if not markets:
+            return Prepared(raw, rows[:0], np.ones(0), names, np.zeros(len(raw), bool))
         seen = np.isfinite(raw).mean(1) >= WORLD_MIN_SEEN
         rows = rows[seen[rows]]
         cls = panel.meta["cls"].reindex([a for a, _ in names])
@@ -495,6 +499,8 @@ def walk_forward(panel: Panel, cfg: Config, splits: list[Split], data=None, cach
             q = _prepare(br, inp, s, panel, limit, np.unique(s.day[both]) if inp.per_day else both)
             ok = inp.fit[train] if q.seen is None else q.seen[s.day[train]]
             t = train[ok]
+            if len(t) < MIN_LABELS:  # nothing to learn from yet: this branch has no opinion
+                continue
             w = balance(s.cls[t], s.day[t])
             seeds = range(cfg.seeds if br.seeded and br.inputs != "split" else 1)
             fits = []
