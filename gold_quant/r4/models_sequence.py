@@ -15,8 +15,8 @@ Results and the registered configurations: ``reports/round4/r4_sequence.md``.
   ``book`` is that of the daily portfolio. On each date a class of n markets weighs
   n / (1 + 0.5 (n - 1)), so 34 equity markets count about twice as much as one.
 * **Refit**: at each refit the network sees labels known one business day earlier. Early
-  stopping uses a fifth of the half-year blocks *inside* that window, a different fifth for
-  each seed, with labels that cross a block border removed.
+  stopping uses a fifth of the half-year blocks *inside* that window, chosen by the seed
+  (seeds five apart share one), with labels that cross a block border removed.
 * **Score**: outputs are averaged over seeds and standardised with the same networks'
   outputs on the market's own training days (``core.to_score``), so a permanent long
   position drops out and only timing is left.

@@ -31,7 +31,7 @@ On gold the score changes little: Sharpe 0.56 against 0.53 for the neutral strat
 - **Rows left out of training**: windows where more than 20% of the returns are exactly zero (pegs, penny stocks, rounded fund
   prices), returns across holes of more than 6 weekdays, volatility indices.
 - **Refits**: yearly, expanding window from 1950, labels public one business day before the refit. Early stopping uses a fifth of the
-  half-year blocks inside the training window, a different fifth for each seed, without labels that cross a block border.
+  half-year blocks inside the training window, chosen by the seed (seeds 0 and 5 share one), without labels that cross a block border.
 - **Score**: outputs of 6 networks averaged, then standardised with the same networks' outputs on the market's own training days.
 
 ## Development (1995 to November 2008, 7 two-yearly refits, 91 non-precious markets)
@@ -116,7 +116,7 @@ IC / Sharpe ratio by class (average over single markets, number of markets in br
 | linear | +.04 / 0.19 | -.08 / -0.23 | -.02 / -0.07 | -.07 / -0.32 | -.00 / 0.08 | -.01 / -0.22 | +.06 / 0.20 | -.01 / 0.00 | +.15 / 0.84 |
 
 - **No registered criterion for skill was met.** The network's panel Sharpe is above the linear model's, as in development, but
-  with these intervals the two cannot be told apart, and neither is above zero.
+  no paired test of the two was made, and neither is shown to be above zero.
 - **The drop is not mainly overfitting.** The momentum formula registered by the panel family fits nothing and lost its edge as well
   (IC -0.030, timing Sharpe -0.22, `panel_ledger.csv`). All of them learned from decades in which trends persisted. That trends
   stopped paying in these markets is the likely reason, but it was not tested: every test would be another look at the test period.

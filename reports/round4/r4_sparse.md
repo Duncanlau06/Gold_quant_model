@@ -73,7 +73,7 @@ with the first measure; the revised one is that of the test:
 | momentum formula, standardised (the fair bar) | +0.022 [-0.001, 0.043] | -0.03 [-0.35, 0.26] | +0.016 [-0.014, 0.044] | -0.12 [-0.43, 0.19] |
 
 - **No.** Over all designs I compared sparse with raw, dense or untrained inputs 16 times. No IC interval favours sparse; two exclude zero
-  against it (-0.003 and -0.005).
+  against it (-0.003 and -0.005), and so does one Sharpe interval (themes against 8 principal components, -0.37 [-0.69, -0.07]).
 - **In the test, sparse is ahead of dense** on gold and on the panel, in IC and in Sharpe ratio. That meets the criterion I had registered, but
   the criterion was too weak: it has no allowance for chance. The two gold scores have a correlation of 0.97, both panel results are below
   zero, and in development the order was the reverse. I do not count it as evidence, and an interval would need another look at the test.
@@ -140,6 +140,9 @@ trained its regression on rows its encoder had already seen; encoders from earli
    carry a weight on Bitcoin, which did not exist then: inputs with a short history are learned from few rows.
 3. Outcomes in training are total returns, while the revised test uses returns over T-bills. Development had closed, so I left this as it was.
 4. Scores were computed before registration, with configurations fixed by then; the registered parameters equal those stored with the scores.
+   The log of that run also printed the cross-validated fit of every refit up to 2026, which reflects test-period returns. Nothing was changed after it.
+5. The themes regressions learn from days their encoder has already seen. The audit found that it describes 79% of those days but 53% of new ones, which
+   can cost skill. It was found after the test, so it is not repaired and tested again on the same years.
 
 ## 8. How to reproduce
 

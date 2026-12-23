@@ -76,8 +76,12 @@ An independent agent tried to break the data, the tests and the models.
   before any model was tested that way. Since then random scores pass in 0 of 900 cases.
 - **Data.** A few positioning, inflation and Treasury figures were used some days before publication (35 test days), and one positioning report before
   it existed (220 test days). Both were repaired, and the macro family was scored again: its Sharpe ratio went from 0.50 to 0.49.
-- **Models.** For the panel and macro families, replacing all data after a cut-off with wrong numbers changed no earlier forecast, and every recorded
-  number was reproduced with separate code. The same checks for the sparse and sequence families and the final model are still running.
+- **Models: no leak found.** Replacing all data after a cut-off with wrong numbers changed no earlier forecast in any of the four families. Every
+  recorded result, the final model included, was reproduced with separate code.
+- **The code does not hide this kind of skill.** In made-up markets with a weak trend planted in them, all nine models that learn from many markets found it. That proves the
+  machinery for trends, not for every pattern a market may hold.
+- **One flaw stays.** Part of the sparse family learns from days its encoder has already seen, which can cost skill. It was found after the test, so
+  repairing it and testing again on the same years would prove nothing.
 
 Details: [r4_audit.md](r4_audit.md).
 
