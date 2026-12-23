@@ -68,7 +68,7 @@ def before_after_figure(rows: pd.DataFrame, title: str, xlabel: str, names: tupl
         ax.plot([r.after], [yi], marker="o", markersize=9, color=ACCENT, markeredgecolor="#ffffff", markeredgewidth=2, zorder=5)
         ax.annotate(fmt.format(r.after), (1.0, yi), xycoords=("axes fraction", "data"), xytext=(8, 0),
                     textcoords="offset points", va="center", ha="left", color=INK, fontsize=10)
-    _ref_line(ax, 0.0, "no skill 0.000")
+    _ref_line(ax, 0.0, "no skill " + fmt.replace("+", "").format(0.0))
     ax.set_xlabel(xlabel)
     ax.set_title(title, pad=30)
     handles = [Line2D([], [], color=CONTEXT, marker="o", markersize=8, markeredgecolor="#ffffff", linewidth=0),

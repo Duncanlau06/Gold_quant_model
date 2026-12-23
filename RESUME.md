@@ -57,11 +57,10 @@ Only the macro family reads `data/r4/features.pkl`. The other three need only `d
 
    | agent | commands in order |
    |---|---|
-   | panel | `python scripts/r4_panel.py check`, `scores`, `register`, `test`, `remeasure` |
    | sequence | `python scripts/r4_sequence.py train` (continues from checkpoints), `check`, `evaluate` |
-   | macro | `python scripts/r4_macro.py check`, `evaluate`, `describe` |
-   | sparse | `python scripts/r4_sparse.py dev "chart+themes sae" "chart+split sae"`, then the steps in its note |
-   | audit | `python scripts/r4_audit.py --only corruption,availability --scale 8`, then wait for phase 2 |
+   | sparse | `python scripts/r4_sparse.py scores`, `check`, `register`, `evaluate`, `latents`; the order is in its note |
+   | audit | phase 2 part A: panel and macro models (leaks, discipline, numbers, claims); part B: the same for sparse, sequence and the final model |
+   | panel, macro | finished, nothing to run |
 
    `register` and the evaluation of a configuration are done **once**. Look at `reports/round4/prereg.csv`, `ledger.csv` and
    `panel_ledger.csv` first: a configuration with a row there is finished.
