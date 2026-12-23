@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, replace
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -124,14 +125,10 @@ def build_early(store: RawStore) -> pd.DataFrame:
     return pd.concat(parts, axis=1)
 
 
-def early_features(refresh: bool = False) -> pd.DataFrame:
-    path = CACHE / "early_features.pkl"
-    if path.exists() and not refresh:
-        return pd.read_pickle(path)
-    X = build_early(early_store(refresh))
-    CACHE.mkdir(parents=True, exist_ok=True)
-    X.to_pickle(path)
-    return X
+@lru_cache(maxsize=1)
+def early_features() -> pd.DataFrame:
+    """Built from the cached raw tables each time (3 seconds), so no file can go stale."""
+    return build_early(early_store())
 
 
 def gold_history() -> pd.DataFrame:
@@ -182,6 +179,17 @@ SIGN_REMOVED = {
                        "periods in Jensen, Johnson and Mercer (2000)",
     "mac_ffr_chg_252": "as mac_ffr_chg_126",
     "mac_policy_path_2y_ffr": "a level that is already in prices; the term premium in it argues the other way",
+}
+
+# Inputs that keep their sign, because the reason for it is older, but that nobody could have used in
+# December 2008. Counted by a strict reading of the protocol's second amendment, they do not belong in
+# ``expected_signs``. The registered models use them; scripts/r4_macro.py shows the effect before the test period.
+DEFINED_LATER = {
+    "mac_epu_rel_1y": "policy-uncertainty index, first published around 2012",
+    "mac_gpr_rel_1y": "geopolitical-risk index, first published in 2018",
+    "mac_sahm": "recession indicator, 2019",
+    "mac_netliq_13w": "a measure that came into use with the Fed's asset purchases",
+    "gld_cot_producer_net_z": "report published from 4 September 2009, its history from 20 October 2009",
 }
 
 THEMES = {

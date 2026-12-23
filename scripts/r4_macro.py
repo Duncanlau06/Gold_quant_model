@@ -1,13 +1,14 @@
 """Develop, register and evaluate the round-4 macro family.
 
     python scripts/r4_macro.py dev        # development period only: compare the designs on gold
+    python scripts/r4_macro.py signs      # expected signs without inputs that were defined later (before December 2008 only)
     python scripts/r4_macro.py panel      # development period only: the same designs on other markets (8 minutes)
     python scripts/r4_macro.py null       # the primary on simulated random-walk prices: bias and sampling error
     python scripts/r4_macro.py check      # scores up to June 2015 must not depend on later data
     python scripts/r4_macro.py register   # write the chosen configurations to prereg.csv (once)
     python scripts/r4_macro.py evaluate   # one recorded look per configuration, saves the scores
     python scripts/r4_macro.py describe   # learned weights, after the evaluation
-    python scripts/r4_macro.py calibrate  # are the harness's IC intervals right? made-up prices only (about 10 minutes)
+    python scripts/r4_macro.py calibrate  # how often would a random walk have given the recorded ICs?
 
 Results go to reports/round4/r4_macro.json.
 """
@@ -130,6 +131,37 @@ def survey_ic(scores: pd.DataFrame) -> dict:
     return {k: monthly.loc[a:b].corrwith(change.loc[a:b], method="spearman").round(4).dropna().to_dict() for k, (a, b) in spans.items()}
 
 
+def strict_signs(data: M.MacroData) -> dict:
+    """Descriptive, before December 2008 only: ``expected_signs`` without the inputs that were defined or
+    first published later. Uses ``harness.score_metrics``; the registered configuration does not change."""
+    data, out = data.truncate(DEV_END), {}
+    market, y = H.Market(data.close, data.rf), forward_targets(data.close, M.HORIZON, data.rf)["y"]
+    strict = data.table.assign(sign=data.table["sign"].where(~data.table.index.isin(M.DEFINED_LATER), 0))
+    for name, table in {"38 signs, as registered": data.table, "33 signs, strict reading": strict}.items():
+        s = M.walk_forward(replace(data, table=table), M.CONFIGS["expected_signs"], DEV_FIRST)
+        row = {"signs": int((table["sign"] != 0).sum()), "pooled ic": H.rank_ic(s, y.reindex(s.index), 63)["ic"]}
+        for w, (a, b) in WINDOWS.items():
+            m = H.score_metrics(s, M.HORIZON, market, a, b, rotations=0)
+            row[w] = {"ic": m["ic_21"]["ic"], "lo": m["ic_21"]["lo"], "hi": m["ic_21"]["hi"], "gain vs neutral": m["vs neutral"]["diff"]}
+        out[name] = row
+    return out
+
+
+def late_report(data: M.MacroData, public: str = "2009-10-20") -> dict:
+    """How much the scores move if the disaggregated positioning report does not exist until its history
+    was published. Scores only: nothing is compared with a return."""
+    Z, out = M.zscores(data.X), {}
+    blank = Z.copy()
+    blank.loc[blank.index < public, ["gld_cot_mm_net_z", "gld_cot_mm_net_chg4", "gld_cot_producer_net_z"]] = np.nan
+    for name, spec in M.CONFIGS.items():
+        a, b = M.walk_forward(data, spec, Z=Z), M.walk_forward(data, spec, Z=blank)
+        early = a.index < public
+        gap = (a - b).abs()
+        out[name] = {"test days before it was public": int(early.sum()), "largest change then": float(gap[early].max()),
+                     "mean change then": float(gap[early].mean()), "largest change later": float(gap[~early].max()), "correlation": float(a.corr(b))}
+    return out
+
+
 def show_development(d: dict) -> None:
     lines = []
     for k, r in d["variants"].items():
@@ -216,14 +248,15 @@ def panel_scores(data: M.MacroData, panel) -> dict[str, dict[str, pd.Series]]:
 
 
 def compare_on_panel(scores: dict, panel, start, end, ref: str = DEFAULT, n_boot: int = 600) -> dict:
-    """Mean rank IC over markets (``evaluate_panel``'s definition), the paired difference from ``ref`` with a
-    standard error from resampling dates, and the IC that is left once the market's own trend is held fixed."""
+    """Mean rank IC over the harness's skill markets, on its returns (over T-bills where a market has to be paid
+    for), the paired difference from ``ref`` with a standard error from resampling dates, and the IC that is
+    left once the market's own trend is held fixed."""
     rank = lambda s: (s.rank() - s.rank().mean()) / s.rank().std()  # noqa: E731
     plain, partial = ({k: {} for k in scores} for _ in range(2))
-    for a in scores[ref]:
-        close = panel.series(a).loc[: pd.Timestamp(end)]
+    for a in [m for m in H.skill_markets(panel) if m in scores[ref]]:
+        close, rf = panel.series(a).loc[: pd.Timestamp(end)], H.cash_returns() if panel.meta.at[a, "funded"] else None
         d = pd.DataFrame({k: v[a] for k, v in scores.items()}).loc[start:end]
-        d["y"], d["trend"] = forward_targets(close, 21, skip=1)["y"].reindex(d.index), E.trend_score(close).reindex(d.index)
+        d["y"], d["trend"] = forward_targets(close, 21, rf, skip=1)["y"].reindex(d.index), E.trend_score(close).reindex(d.index)
         r = d.dropna().apply(rank)
         if len(r) < 252:
             continue
@@ -247,11 +280,11 @@ def panel_study(data: M.MacroData) -> dict:
     scores = panel_scores(data, panel)
     pd.to_pickle(scores, M.CACHE / "panel_dev_scores.pkl")
     out = {w: compare_on_panel(scores, panel, *span) for w, span in PANEL_WINDOWS.items()}
-    full = {k: H.evaluate_panel(pd.DataFrame(v).sort_index(), panel, 21, start=PANEL_FIRST, end=DEV_END) for k, v in scores.items()}
+    full = {k: H.evaluate_panel(pd.DataFrame(v).sort_index(), panel, 21, start=PANEL_FIRST, end=DEV_END, n_boot=1000) for k, v in scores.items()}
     out["harness"] = {k: {"ic": r["mean_ic"], "lo": r["ic_ci"][0], "hi": r["ic_ci"][1], "p": r["ic_p"], "share positive": r["share_positive_ic"],
-                          "timing sharpe": r["timing_sharpe"], "by class": r["by_asset"]["ic"].astype(float).groupby(r["by_asset"]["cls"]).mean().round(3).to_dict()}
+                          "timing sharpe": r["timing_sharpe"], "sharpe lo": r["sharpe_ci"][0], "sharpe hi": r["sharpe_ci"][1]}
                       for k, r in full.items()}
-    return {"n_markets": len(scores[DEFAULT]), "n_designs": len(scores), **out}
+    return {"n_markets": full[DEFAULT]["n_assets"], "n_designs": len(scores), **out}
 
 
 def show_panel(d: dict) -> None:
@@ -261,7 +294,7 @@ def show_panel(d: dict) -> None:
         print(f"\n{d['n_markets']} other markets, {w}\n", pd.DataFrame({
             "IC (se)": cell("ic", "se"), "minus reference (se)": cell("vs reference", "vs reference se"),
             "given own trend (se)": cell("given trend", "given trend se")}, index=t.index).to_string())
-    print("\nharness, 1993-2008\n", pd.DataFrame(d["harness"]).T.drop(columns="by class").astype(float).round(4).to_string())
+    print("\nharness, 1993-2008\n", pd.DataFrame(d["harness"]).T.astype(float).round(4).to_string())
 
 
 # ---------------------------------------------------------- no predictability at all
@@ -302,6 +335,11 @@ REGISTER = {
 }
 
 
+# Why the numbers of 23 December, 00:06 UTC, were replaced. The settings are the registered ones.
+# Reason of the third evaluation. The second one, at 04:22 UTC on 23 December 2026: "positioning reports,
+# CPI, PPI and Treasury statement were used before publication on 35 test days".
+BUGFIX = "three features used the disaggregated positioning report before its first publication (220 test days)"
+
 USED = {  # the fields of ``Spec`` that each registered kind reads, besides those all of them read
     "bayes": ("prior_r2", "theory_ic", "proxy_weight"),
     "signed": ("levels",),
@@ -339,16 +377,16 @@ def evaluate(data: M.MacroData) -> dict:
     for name, spec in M.CONFIGS.items():
         score = M.walk_forward(data, spec)
         H.save_score(score, AGENT, name, {"role": REGISTER[name][0], **parameters(name, data.table)})
-        m = H.evaluate_gold(score, AGENT, name)
+        m = H.evaluate_gold(score, AGENT, name, bugfix=BUGFIX)
         print(f"\n=== {name}\n{H.describe(m)}")
         out[name] = {k: v for k, v in m.items() if not k.startswith("_")}
     return out
 
 
-# --------------------------------------------- are the harness's intervals right?
+# --------------------------------------------- the recorded ICs against random walks
 def null_p_values(n: int = 4000, seed: int = 5) -> dict:
-    """Share of random-walk prices on which a saved score would have reached the IC in the ledger."""
-    ledger = pd.read_csv(H.REPORTS / "ledger.csv").query("agent == @AGENT").drop_duplicates("name").set_index("name")["ic"]
+    """Share of random-walk prices on which a saved score would have reached its latest IC in the ledger."""
+    ledger = pd.read_csv(H.REPORTS / "ledger.csv").query("agent == @AGENT").drop_duplicates("name", keep="last").set_index("name")["ic"]
     S = pd.DataFrame({k: H.load_score(AGENT, k).clip(-3, 3) for k in ledger.index}).iloc[: -M.HORIZON]
     z = S.rank()
     z = ((z - z.mean()) / z.std(ddof=0) / len(z)).to_numpy()
@@ -362,46 +400,6 @@ def null_p_values(n: int = 4000, seed: int = 5) -> dict:
     best = (ledger.to_numpy() / ics.std(0)).max()
     return {"sd": dict(zip(ledger.index, ics.std(0).tolist())), "p": dict(zip(ledger.index, (ics >= ledger.to_numpy()).mean(0).tolist())),
             "p of the best of all": float((t.max(1) >= best).mean()), "n": n}
-
-
-def gold_interval_coverage(n: int = 400, blocks=(21, 63, 126), seed: int = 11) -> dict:
-    """``rank_ic`` on the saved scores and random-walk prices, for several block lengths."""
-    S = {k: H.load_score(AGENT, k) for k in M.CONFIGS}
-    days = S[M.PRIMARY].index
-    cal = pd.bdate_range(end=days[0] - pd.Timedelta(days=1), periods=120).append(days)
-    rng, rows = np.random.default_rng(seed), []
-    for i in range(n):
-        y = forward_targets(pd.Series(np.exp(np.cumsum(rng.normal(0, 0.01, len(cal)))), cal), M.HORIZON)["y"].reindex(days)
-        for k, s in S.items():
-            for b in blocks:
-                r = H.rank_ic(s, y, b, n_boot=200, seed=i)
-                rows.append((b, r["ic"], (r["hi"] - r["lo"]) / 3.92, r["p"] < 0.05, r["lo"] > 0))
-    g = pd.DataFrame(rows, columns=["block", "ic", "se", "p", "above"]).groupby("block")
-    return {str(b): {"true sd": float(x["ic"].std()), "bootstrap se": float(x["se"].mean()), "p < 0.05": float(x["p"].mean()),
-                     "95% interval above zero": float(x["above"].mean())} for b, x in g}
-
-
-def panel_interval_coverage(n: int = 250, markets: int = 24, seed: int = 3) -> dict:
-    """``evaluate_panel`` on made-up markets with one common factor and slow scores that predict nothing."""
-    from scipy.signal import lfilter
-
-    from gold_quant.r4.core import Panel
-
-    rng, cal = np.random.default_rng(seed), pd.bdate_range("2008-06-01", "2026-12-21")
-    names, shape = [f"A{i}" for i in range(markets)], (len(cal), markets)
-    meta = pd.DataFrame({"ticker": names, "cls": "equity", "kind": "future", "precious": False, "same_close": True, "funded": False}, names)
-    noise = lambda: 0.6 * rng.normal(size=(shape[0], 1)) + 0.8 * rng.normal(size=shape)  # noqa: E731
-    rows = []
-    for i in range(n):
-        panel = Panel(pd.DataFrame(100 * np.exp(np.cumsum(0.01 * noise(), 0)), cal, names), meta)
-        for monthly in (0.8, 0.3):  # autocorrelation of the scores
-            f = monthly ** (1 / 21)
-            s = pd.DataFrame(lfilter([1], [1, -f], np.sqrt(1 - f * f) * noise(), axis=0), cal, names)
-            r = H.evaluate_panel(s, panel, 21, n_boot=200, seed=i, synthetic=True)
-            rows.append((monthly, r["mean_ic"], (r["ic_ci"][1] - r["ic_ci"][0]) / 3.92, r["ic_p"] < 0.05, r["ic_ci"][0] > 0, r["sharpe_ci"][0] > 0))
-    g = pd.DataFrame(rows, columns=["monthly", "ic", "se", "p", "above", "sharpe"]).groupby("monthly")
-    return {str(k): {"true sd": float(x["ic"].std()), "bootstrap se": float(x["se"].mean()), "p < 0.05": float(x["p"].mean()),
-                     "95% interval above zero": float(x["above"].mean()), "Sharpe interval above zero": float(x["sharpe"].mean())} for k, x in g}
 
 
 # ------------------------------------------------------ what was learned (descriptive)
@@ -442,6 +440,11 @@ def main(stage: str) -> None:
         show_development(d)
         d.pop("_scores").to_pickle(M.CACHE / "dev_scores.pkl")
         update_json(development=d)
+    elif stage == "signs":
+        d = {"strict reading of amendment 2, before December 2008 only": strict_signs(data),
+             "late positioning report, scores only": late_report(data)}
+        print(json.dumps(d, indent=1))
+        update_json(signs=d)
     elif stage == "panel":
         d = panel_study(data)
         show_panel(d)
@@ -461,11 +464,9 @@ def main(stage: str) -> None:
         print(json.dumps(d, indent=1))
         update_json(learned_weights_descriptive=d)
     elif stage == "calibrate":
-        d = {"p against random walks": null_p_values(), "rank_ic by block length": gold_interval_coverage()}
-        update_json(calibration=d)  # saved before the slow part
-        d["evaluate_panel by score persistence"] = panel_interval_coverage()
+        d = null_p_values()
         print(json.dumps(d, indent=1))
-        update_json(calibration=d)
+        update_json(p_against_random_walks=d)
     else:
         raise SystemExit(__doc__)
     print(f"{stage}: {time.time() - t:.0f} s")

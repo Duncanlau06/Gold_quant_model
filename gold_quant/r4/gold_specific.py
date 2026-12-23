@@ -63,6 +63,9 @@ DISAGG_COLUMNS = {
 }
 
 # table name -> (dataset, contract code, columns, first report kept)
+# The disaggregated report started on 4 September 2009; its history came out on 20 October 2009
+# (CFTC releases 5710-09 and 5737-09).
+DISAGG_HISTORY = "2009-10-21"
 COT_TABLES = {
     "gld_cot_gold": (LEGACY, "088691", LEGACY_COLUMNS, "1993-01-01"),
     "gld_cot_disagg": (DISAGG, "088691", DISAGG_COLUMNS, "2006-01-01"),
@@ -236,12 +239,14 @@ def trust_table(df: pd.DataFrame) -> RawTable:
     return RawTable.daily(df, 1, _ARCH)
 
 
-def cot_table(df: pd.DataFrame) -> RawTable:
+def cot_table(df: pd.DataFrame, not_before: str | None = None) -> RawTable:
+    """``not_before``: day from which the whole history of a report could be used."""
     df = df[~df.index.duplicated(keep="last")].sort_index().astype("float64")
     # The features count weeks, but there are two reports a week since 16 December 2026 (and
     # there were in December 1997, December 2001 and February 2003): keep the first.
     df = df[~df.index.to_period("W").duplicated()]
-    return RawTable(df, cot_release(df.index), _COT)
+    avail = cot_release(df.index)
+    return RawTable(df, avail.clip(lower=pd.Timestamp(not_before)) if not_before else avail, _COT)
 
 
 def load(calendar: pd.DatetimeIndex, refresh: bool = False) -> dict[str, RawTable]:
@@ -249,7 +254,7 @@ def load(calendar: pd.DatetimeIndex, refresh: bool = False) -> dict[str, RawTabl
     tables = {"gld_trust": trust_table(trust.loc[:AS_OF])}
     for name, (dataset, code, columns, first) in COT_TABLES.items():
         df = _cached(name, lambda: _download_cot(dataset, code, columns), refresh)
-        tables[name] = cot_table(df.loc[first:AS_OF])
+        tables[name] = cot_table(df.loc[first:AS_OF], DISAGG_HISTORY if name == "gld_cot_disagg" else None)
     return tables
 
 

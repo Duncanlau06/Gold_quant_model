@@ -249,9 +249,12 @@ def _hash(obj) -> str:
     return hashlib.sha256(obj.encode() if isinstance(obj, str) else obj).hexdigest()[:12]
 
 
-def _score_hash(score: pd.Series) -> str:
+def _score_hash(score: pd.Series, names: bool = False) -> str:
+    """Hash of the test-period values. ``names=True`` also hashes the names of the series and
+    of its index, as the first ledger rows (macro family) did; a score read back from disk then
+    looked like a new one."""
     s = score.loc[(score.index >= TEST_START) & (score.index <= AS_OF)].round(6)
-    return _hash(s.to_csv())
+    return _hash(s.to_csv() if names else (s + 0.0).rename("score").rename_axis("date").to_csv())
 
 
 @contextmanager
@@ -314,13 +317,14 @@ def evaluate_gold(score: pd.Series, agent: str, name: str, bugfix: str | None = 
     if not len(row):
         raise PermissionError(f"{agent}/{name} is not registered: call register(...) before looking at test results")
     horizon, role = int(row["horizon"].iloc[0]), row["role"].iloc[0]
-    digest = _score_hash(score) if vol is None else _hash(_score_hash(score) + _score_hash(vol))
+    digest, old_style = (_score_hash(score, n) if vol is None else _hash(_score_hash(score, n) + _score_hash(vol, n)) for n in (False, True))
     ledger = _read(reports / "ledger.csv")
     seen = ledger[(ledger["agent"] == agent) & (ledger["name"] == name)] if len(ledger) else ledger
-    if len(seen) and digest not in set(seen["score_hash"]) and not bugfix:
+    known = len(seen) > 0 and bool({digest, old_style} & set(seen["score_hash"]))
+    if len(seen) and not known and not bugfix:
         raise PermissionError(f"{agent}/{name} was already evaluated with other numbers; pass bugfix='what was wrong'")
     m = score_metrics(score, horizon, market or gold_market(), vol=vol)
-    if not (len(seen) and digest in set(seen["score_hash"])):
+    if not known:
         p = m["performance"]
         ic = m[f"ic_{horizon}"]
         _append(reports / "ledger.csv", {
@@ -366,8 +370,8 @@ def skill_markets(panel: Panel, precious: bool = False) -> list[str]:
 
 
 def _panel_hash(scores: pd.DataFrame) -> str:
-    x = scores.sort_index().sort_index(axis=1)
-    return _hash(x.loc[(x.index >= TEST_START) & (x.index <= AS_OF)].dropna(how="all").round(6).to_csv())
+    x = scores.sort_index().sort_index(axis=1).rename_axis(index="date", columns=None)
+    return _hash((x.loc[(x.index >= TEST_START) & (x.index <= AS_OF)].dropna(how="all").round(6) + 0.0).to_csv())
 
 
 def evaluate_panel(scores: pd.DataFrame, panel: Panel, horizon: int, start=TEST_START, end=AS_OF, precious: bool = False,

@@ -146,3 +146,6 @@ Changes made after the first version, each before any result it affects existed.
   closes early in a few months (20 test days). Weeks with two positioning reports now count once, and four features no longer use a
   shifted closing price from before March 2005. Only the macro family reads these features; it is trained and evaluated again with
   `bugfix="..."`, and its first rows stay in the ledger.
+- **Disaggregated positioning report. 23 December 2026, after the macro family's second evaluation.** The CFTC published this report
+  from 4 September 2009 and its history on 20 October 2009, but three features used it from December 2008 (220 test days). They are now
+  missing until 21 October 2009, and the macro family is evaluated a third time in the same way.

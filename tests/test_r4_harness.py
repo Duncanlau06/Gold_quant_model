@@ -63,6 +63,9 @@ def test_registration_is_enforced(market, tmp_path):
         H.register("me", "y", 10, {}, "h", "s", "primary", reports=tmp_path)  # one primary each
     H.evaluate_gold(s, "me", "x", market=market, reports=tmp_path)
     H.evaluate_gold(s, "me", "x", market=market, reports=tmp_path)  # same numbers: free
+    s.rename_axis("day").to_csv(tmp_path / "s.csv")  # also after a round trip through a file
+    back = pd.read_csv(tmp_path / "s.csv", index_col=0, parse_dates=True).iloc[:, 0].rename("other name")
+    H.evaluate_gold(back, "me", "x", market=market, reports=tmp_path)
     assert len(pd.read_csv(tmp_path / "ledger.csv")) == 1
     with pytest.raises(PermissionError):
         H.evaluate_gold(s * 0.5, "me", "x", market=market, reports=tmp_path)

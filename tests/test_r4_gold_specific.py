@@ -113,3 +113,10 @@ def test_stale_fix_is_left_out():
     got = g._trust_features(d)["gld_fix_to_close_21d"].iloc[-1]
     used = np.log(110.0 / d["nav"].iloc[-21:-1]).mean() * 21
     assert got == pytest.approx(used) and got != pytest.approx(base)
+
+
+def test_disaggregated_report_is_unknown_before_its_first_publication():
+    weeks = pd.date_range("2006-06-13", "2010-03-30", freq="W-TUE")
+    a = g.cot_table(pd.DataFrame({"oi": 1.0}, index=weeks), g.DISAGG_HISTORY).available
+    assert a.min() == pd.Timestamp("2009-10-21") and a.is_monotonic_increasing
+    assert a.loc["2010-01-05"] == pd.Timestamp("2010-01-12")  # later reports keep the weekly rule
