@@ -1,0 +1,14 @@
+{
+ "role": "secondary",
+ "kind": "signed",
+ "window": 1260,
+ "horizon": 21,
+ "every": 21,
+ "levels": [
+  "group"
+ ],
+ "features": 38,
+ "groups": 13,
+ "expected signs": 38,
+ "history": "from December 1983, stand-in for gold until August 2000"
+}

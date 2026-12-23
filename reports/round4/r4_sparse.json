@@ -1,0 +1,1395 @@
+{
+ "status": "development only; nothing registered or evaluated on the test period",
+ "development_period": "1990-01-02 to 2008-11-28, evaluate_panel, 21 days, 91 non-precious markets",
+ "bar": {
+  "trend formula": {
+   "mean_ic": 0.073,
+   "ic_ci": [
+    0.0248,
+    0.1188
+   ],
+   "timing_sharpe": 1.89,
+   "sharpe_ci": [
+    1.46,
+    2.35
+   ]
+  },
+  "trend formula, centred and scaled by its own expanding past": {
+   "mean_ic": 0.0878,
+   "ic_ci": [
+    0.0406,
+    0.1362
+   ],
+   "timing_sharpe": 1.18,
+   "sharpe_ci": [
+    0.75,
+    1.62
+   ]
+  }
+ },
+ "development_runs": [
+  {
+   "run": 1,
+   "name": "raw",
+   "mean_ic": 0.0979,
+   "ic_ci": [
+    0.0522,
+    0.1455
+   ],
+   "timing_sharpe": 1.138,
+   "sharpe_ci": [
+    0.6715,
+    1.5659
+   ],
+   "share_positive": 0.791,
+   "cv_r2": 0.01536,
+   "by_class": {
+    "bond": 0.0303,
+    "energy": -0.0296,
+    "equity": 0.1066,
+    "fx": 0.1475,
+    "grain": 0.0076,
+    "livestock": -0.0319,
+    "metal": 0.0847,
+    "soft": 0.0445
+   },
+   "seconds": 6,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "raw",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 2,
+   "name": "pca8",
+   "mean_ic": 0.0961,
+   "ic_ci": [
+    0.0478,
+    0.1438
+   ],
+   "timing_sharpe": 1.214,
+   "sharpe_ci": [
+    0.7551,
+    1.6326
+   ],
+   "share_positive": 0.78,
+   "cv_r2": 0.01551,
+   "by_class": {
+    "bond": 0.028,
+    "energy": -0.0281,
+    "equity": 0.1031,
+    "fx": 0.1432,
+    "grain": 0.0121,
+    "livestock": -0.0177,
+    "metal": 0.0793,
+    "soft": 0.0432
+   },
+   "seconds": 8,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "pca",
+      "n": 8,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 3,
+   "name": "pca24",
+   "mean_ic": 0.0977,
+   "ic_ci": [
+    0.0521,
+    0.1454
+   ],
+   "timing_sharpe": 1.133,
+   "sharpe_ci": [
+    0.6705,
+    1.5587
+   ],
+   "share_positive": 0.78,
+   "cv_r2": 0.01532,
+   "by_class": {
+    "bond": 0.0289,
+    "energy": -0.0288,
+    "equity": 0.1064,
+    "fx": 0.1475,
+    "grain": 0.0068,
+    "livestock": -0.0308,
+    "metal": 0.0844,
+    "soft": 0.0454
+   },
+   "seconds": 6,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "pca",
+      "n": 24,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 4,
+   "name": "random128k8",
+   "mean_ic": 0.0992,
+   "ic_ci": [
+    0.0556,
+    0.142
+   ],
+   "timing_sharpe": 1.143,
+   "sharpe_ci": [
+    0.7205,
+    1.5686
+   ],
+   "share_positive": 0.791,
+   "cv_r2": 0.01381,
+   "by_class": {
+    "bond": 0.0262,
+    "energy": -0.0329,
+    "equity": 0.1105,
+    "fx": 0.1467,
+    "grain": 0.0078,
+    "livestock": -0.0311,
+    "metal": 0.0957,
+    "soft": 0.0499
+   },
+   "seconds": 35,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "random",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   }
+  },
+  {
+   "run": 5,
+   "name": "exemplar128k8",
+   "mean_ic": 0.0974,
+   "ic_ci": [
+    0.0532,
+    0.1413
+   ],
+   "timing_sharpe": 0.985,
+   "sharpe_ci": [
+    0.5832,
+    1.4767
+   ],
+   "share_positive": 0.791,
+   "cv_r2": 0.01493,
+   "by_class": {
+    "bond": 0.0323,
+    "energy": -0.0586,
+    "equity": 0.1177,
+    "fx": 0.1374,
+    "grain": 0.0023,
+    "livestock": -0.0357,
+    "metal": 0.0636,
+    "soft": 0.0486
+   },
+   "seconds": 39,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "exemplar",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   }
+  },
+  {
+   "run": 6,
+   "name": "sae128k8",
+   "mean_ic": 0.0963,
+   "ic_ci": [
+    0.0528,
+    0.1433
+   ],
+   "timing_sharpe": 1.054,
+   "sharpe_ci": [
+    0.6545,
+    1.4919
+   ],
+   "share_positive": 0.791,
+   "cv_r2": 0.01563,
+   "by_class": {
+    "bond": 0.0339,
+    "energy": -0.0209,
+    "equity": 0.1074,
+    "fx": 0.1407,
+    "grain": 0.0099,
+    "livestock": -0.0245,
+    "metal": 0.0834,
+    "soft": 0.0394
+   },
+   "seconds": 569,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "sae",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   }
+  },
+  {
+   "run": 7,
+   "name": "raw+peers",
+   "mean_ic": 0.0976,
+   "ic_ci": [
+    0.0528,
+    0.1445
+   ],
+   "timing_sharpe": 1.138,
+   "sharpe_ci": [
+    0.685,
+    1.574
+   ],
+   "share_positive": 0.791,
+   "cv_r2": 0.01512,
+   "by_class": {
+    "bond": 0.0336,
+    "energy": -0.0331,
+    "equity": 0.1049,
+    "fx": 0.1482,
+    "grain": 0.0055,
+    "livestock": -0.0367,
+    "metal": 0.084,
+    "soft": 0.0408
+   },
+   "seconds": 8,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart+peers",
+      "encoder": "raw",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 8,
+   "name": "raw+peers,groups",
+   "mean_ic": 0.0903,
+   "ic_ci": [
+    0.0498,
+    0.1362
+   ],
+   "timing_sharpe": 1.03,
+   "sharpe_ci": [
+    0.5654,
+    1.4565
+   ],
+   "share_positive": 0.78,
+   "cv_r2": 0.02032,
+   "by_class": {
+    "bond": 0.0386,
+    "energy": -0.0149,
+    "equity": 0.0891,
+    "fx": 0.1506,
+    "grain": -0.0044,
+    "livestock": -0.0481,
+    "metal": 0.1079,
+    "soft": 0.037
+   },
+   "seconds": 10,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart+peers",
+      "encoder": "raw",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 0.7
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 9,
+   "name": "world raw",
+   "mean_ic": 0.0735,
+   "ic_ci": [
+    0.0358,
+    0.1082
+   ],
+   "timing_sharpe": 0.846,
+   "sharpe_ci": [
+    0.2808,
+    1.4218
+   ],
+   "share_positive": 0.714,
+   "cv_r2": 0.00666,
+   "by_class": {
+    "bond": 0.083,
+    "energy": -0.088,
+    "equity": 0.0751,
+    "fx": 0.1133,
+    "grain": -0.052,
+    "livestock": -0.0891,
+    "metal": 0.0275,
+    "soft": -0.0348
+   },
+   "seconds": 21,
+   "config": {
+    "branches": [
+     {
+      "inputs": "world",
+      "encoder": "raw",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   },
+   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+  },
+  {
+   "run": 10,
+   "name": "world pca8",
+   "mean_ic": 0.0734,
+   "ic_ci": [
+    0.0339,
+    0.1077
+   ],
+   "timing_sharpe": 0.808,
+   "sharpe_ci": [
+    0.3113,
+    1.3066
+   ],
+   "share_positive": 0.747,
+   "cv_r2": 0.00897,
+   "by_class": {
+    "bond": 0.0743,
+    "energy": 0.017,
+    "equity": 0.0407,
+    "fx": 0.1299,
+    "grain": -0.0597,
+    "livestock": 0.036,
+    "metal": 0.0551,
+    "soft": -0.0362
+   },
+   "seconds": 8,
+   "config": {
+    "branches": [
+     {
+      "inputs": "world",
+      "encoder": "pca",
+      "n": 8,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   },
+   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+  },
+  {
+   "run": 11,
+   "name": "world random",
+   "mean_ic": 0.0534,
+   "ic_ci": [
+    0.0155,
+    0.0909
+   ],
+   "timing_sharpe": 0.673,
+   "sharpe_ci": [
+    0.167,
+    1.1716
+   ],
+   "share_positive": 0.725,
+   "cv_r2": 0.00204,
+   "by_class": {
+    "bond": 0.1137,
+    "energy": -0.0796,
+    "equity": 0.0532,
+    "fx": 0.0797,
+    "grain": -0.0841,
+    "livestock": -0.032,
+    "metal": -0.0364,
+    "soft": -0.0514
+   },
+   "seconds": 15,
+   "config": {
+    "branches": [
+     {
+      "inputs": "world",
+      "encoder": "random",
+      "n": 64,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   },
+   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+  },
+  {
+   "run": 12,
+   "name": "world sae",
+   "mean_ic": 0.0704,
+   "ic_ci": [
+    0.0352,
+    0.1032
+   ],
+   "timing_sharpe": 0.535,
+   "sharpe_ci": [
+    0.1481,
+    0.9939
+   ],
+   "share_positive": 0.758,
+   "cv_r2": 0.00191,
+   "by_class": {
+    "bond": 0.0528,
+    "energy": -0.0134,
+    "equity": 0.0935,
+    "fx": 0.0941,
+    "grain": -0.0106,
+    "livestock": 0.0556,
+    "metal": 0.1042,
+    "soft": -0.1124
+   },
+   "seconds": 548,
+   "config": {
+    "branches": [
+     {
+      "inputs": "world",
+      "encoder": "sae",
+      "n": 64,
+      "k": 8,
+      "steps": 2000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   },
+   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+  },
+  {
+   "run": 13,
+   "name": "both raw",
+   "mean_ic": 0.1179,
+   "ic_ci": [
+    0.0781,
+    0.1583
+   ],
+   "timing_sharpe": 1.33,
+   "sharpe_ci": [
+    0.8595,
+    1.7765
+   ],
+   "share_positive": 0.813,
+   "cv_r2": 0.01101,
+   "by_class": {
+    "bond": 0.0809,
+    "energy": -0.041,
+    "equity": 0.1361,
+    "fx": 0.1511,
+    "grain": 0.0202,
+    "livestock": -0.0503,
+    "metal": 0.0811,
+    "soft": 0.0446
+   },
+   "seconds": 17,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "raw",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     },
+     {
+      "inputs": "world",
+      "encoder": "raw",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   },
+   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+  },
+  {
+   "run": 14,
+   "name": "both pca8",
+   "mean_ic": 0.1044,
+   "ic_ci": [
+    0.062,
+    0.1457
+   ],
+   "timing_sharpe": 1.306,
+   "sharpe_ci": [
+    0.8228,
+    1.7555
+   ],
+   "share_positive": 0.78,
+   "cv_r2": 0.01224,
+   "by_class": {
+    "bond": 0.0546,
+    "energy": -0.0264,
+    "equity": 0.0994,
+    "fx": 0.1555,
+    "grain": 0.0092,
+    "livestock": -0.004,
+    "metal": 0.0612,
+    "soft": 0.0433
+   },
+   "seconds": 9,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "pca",
+      "n": 8,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     },
+     {
+      "inputs": "world",
+      "encoder": "pca",
+      "n": 8,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   },
+   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+  },
+  {
+   "run": 15,
+   "name": "both sae",
+   "mean_ic": 0.1063,
+   "ic_ci": [
+    0.0624,
+    0.1515
+   ],
+   "timing_sharpe": 1.167,
+   "sharpe_ci": [
+    0.751,
+    1.6065
+   ],
+   "share_positive": 0.791,
+   "cv_r2": 0.00877,
+   "by_class": {
+    "bond": 0.0405,
+    "energy": -0.0209,
+    "equity": 0.1261,
+    "fx": 0.1476,
+    "grain": 0.014,
+    "livestock": -0.016,
+    "metal": 0.0825,
+    "soft": 0.0376
+   },
+   "seconds": 57,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "sae",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     },
+     {
+      "inputs": "world",
+      "encoder": "sae",
+      "n": 64,
+      "k": 8,
+      "steps": 2000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   },
+   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+  },
+  {
+   "run": 16,
+   "name": "both random",
+   "mean_ic": 0.1087,
+   "ic_ci": [
+    0.066,
+    0.1523
+   ],
+   "timing_sharpe": 1.173,
+   "sharpe_ci": [
+    0.7537,
+    1.627
+   ],
+   "share_positive": 0.813,
+   "cv_r2": 0.00793,
+   "by_class": {
+    "bond": 0.0814,
+    "energy": -0.0509,
+    "equity": 0.1181,
+    "fx": 0.1482,
+    "grain": -0.0062,
+    "livestock": -0.0175,
+    "metal": 0.0938,
+    "soft": 0.0498
+   },
+   "seconds": 40,
+   "config": {
+    "branches": [
+     {
+      "inputs": "chart",
+      "encoder": "random",
+      "n": 128,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 1.0
+     },
+     {
+      "inputs": "world",
+      "encoder": "random",
+      "n": 64,
+      "k": 8,
+      "steps": 3000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   },
+   "note": "made with the first version of the world inputs (every column with 1260 days, head rows not restricted)"
+  },
+  {
+   "run": 17,
+   "name": "themes raw",
+   "mean_ic": 0.0678,
+   "ic_ci": [
+    0.0307,
+    0.1048
+   ],
+   "timing_sharpe": 0.66,
+   "sharpe_ci": [
+    0.1098,
+    1.2127
+   ],
+   "share_positive": 0.659,
+   "cv_r2": 0.00704,
+   "by_class": {
+    "bond": 0.0911,
+    "energy": -0.0432,
+    "equity": 0.0368,
+    "fx": 0.1356,
+    "grain": -0.0334,
+    "livestock": 0.0024,
+    "metal": 0.0546,
+    "soft": -0.0798
+   },
+   "seconds": 14,
+   "config": {
+    "branches": [
+     {
+      "inputs": "themes",
+      "encoder": "raw",
+      "n": 128,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 18,
+   "name": "themes pca8",
+   "mean_ic": 0.0781,
+   "ic_ci": [
+    0.0433,
+    0.113
+   ],
+   "timing_sharpe": 0.824,
+   "sharpe_ci": [
+    0.3162,
+    1.3589
+   ],
+   "share_positive": 0.758,
+   "cv_r2": 0.00811,
+   "by_class": {
+    "bond": 0.0702,
+    "energy": -0.016,
+    "equity": 0.0589,
+    "fx": 0.1394,
+    "grain": -0.0363,
+    "livestock": 0.0501,
+    "metal": 0.1274,
+    "soft": -0.0673
+   },
+   "seconds": 7,
+   "config": {
+    "branches": [
+     {
+      "inputs": "themes",
+      "encoder": "pca",
+      "n": 8,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   }
+  },
+  {
+   "run": 19,
+   "name": "themes random",
+   "mean_ic": 0.0748,
+   "ic_ci": [
+    0.0354,
+    0.1117
+   ],
+   "timing_sharpe": 0.532,
+   "sharpe_ci": [
+    0.0751,
+    1.0014
+   ],
+   "share_positive": 0.791,
+   "cv_r2": 0.00439,
+   "by_class": {
+    "bond": 0.0757,
+    "energy": 0.0449,
+    "equity": 0.0695,
+    "fx": 0.1174,
+    "grain": 0.0232,
+    "livestock": 0.0298,
+    "metal": 0.0651,
+    "soft": -0.029
+   },
+   "seconds": 35,
+   "config": {
+    "branches": [
+     {
+      "inputs": "themes",
+      "encoder": "random",
+      "n": 64,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   }
+  },
+  {
+   "run": 20,
+   "name": "themes sae",
+   "mean_ic": 0.061,
+   "ic_ci": [
+    0.0272,
+    0.0954
+   ],
+   "timing_sharpe": 0.451,
+   "sharpe_ci": [
+    -0.0057,
+    0.9026
+   ],
+   "share_positive": 0.659,
+   "cv_r2": 0.00536,
+   "by_class": {
+    "bond": 0.1117,
+    "energy": -0.0514,
+    "equity": 0.0326,
+    "fx": 0.116,
+    "grain": -0.0492,
+    "livestock": 0.0542,
+    "metal": 0.0435,
+    "soft": -0.0623
+   },
+   "seconds": 217,
+   "config": {
+    "branches": [
+     {
+      "inputs": "themes",
+      "encoder": "sae",
+      "n": 64,
+      "k": 8,
+      "steps": 1000,
+      "pooling": 0.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   }
+  },
+  {
+   "run": 21,
+   "name": "split pca8",
+   "mean_ic": 0.0812,
+   "ic_ci": [
+    0.0326,
+    0.1329
+   ],
+   "timing_sharpe": 1.222,
+   "sharpe_ci": [
+    0.6912,
+    1.7048
+   ],
+   "share_positive": 0.769,
+   "cv_r2": 0.0092,
+   "by_class": {
+    "bond": 0.0172,
+    "energy": -0.0056,
+    "equity": 0.0828,
+    "fx": 0.1264,
+    "grain": 0.0546,
+    "livestock": -0.144,
+    "metal": 0.0556,
+    "soft": 0.0712
+   },
+   "seconds": 5,
+   "config": {
+    "branches": [
+     {
+      "inputs": "split",
+      "encoder": "pca",
+      "n": 8,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 5,
+    "every": 252
+   },
+   "note": "split features from encoders that had seen the head's training rows; replaced by the later run of the same name"
+  },
+  {
+   "run": 22,
+   "name": "split sae",
+   "mean_ic": 0.0645,
+   "ic_ci": [
+    0.033,
+    0.0953
+   ],
+   "timing_sharpe": 0.717,
+   "sharpe_ci": [
+    0.1927,
+    1.3047
+   ],
+   "share_positive": 0.758,
+   "cv_r2": 0.0128,
+   "by_class": {
+    "bond": 0.0145,
+    "energy": 0.069,
+    "equity": 0.0481,
+    "fx": 0.1034,
+    "grain": 0.0416,
+    "livestock": -0.0857,
+    "metal": -0.0003,
+    "soft": 0.0511
+   },
+   "seconds": 12,
+   "config": {
+    "branches": [
+     {
+      "inputs": "split",
+      "encoder": "sae",
+      "n": 64,
+      "k": 8,
+      "steps": 1000,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   },
+   "note": "split features from encoders that had seen the head's training rows; replaced by the later run of the same name"
+  },
+  {
+   "run": 23,
+   "name": "split random",
+   "mean_ic": 0.083,
+   "ic_ci": [
+    0.0355,
+    0.1336
+   ],
+   "timing_sharpe": 1.276,
+   "sharpe_ci": [
+    0.7627,
+    1.7117
+   ],
+   "share_positive": 0.78,
+   "cv_r2": 0.0086,
+   "by_class": {
+    "bond": 0.0155,
+    "energy": -0.0183,
+    "equity": 0.0832,
+    "fx": 0.1339,
+    "grain": 0.0182,
+    "livestock": -0.0033,
+    "metal": 0.0969,
+    "soft": 0.0299
+   },
+   "seconds": 10,
+   "config": {
+    "branches": [
+     {
+      "inputs": "split",
+      "encoder": "random",
+      "n": 64,
+      "k": 8,
+      "steps": 1500,
+      "pooling": 1.0
+     }
+    ],
+    "seeds": 3,
+    "every": 252
+   },
+   "note": "split features from encoders that had seen the head's training rows; replaced by the later run of the same name"
+  }
+ ],
+ "paired_differences": [
+  {
+   "a": "sae128k8",
+   "b": "raw",
+   "d_ic": -0.0015,
+   "d_ic_ci": [
+    -0.006,
+    0.0026
+   ],
+   "p_ic": 0.755,
+   "d_sharpe": -0.08,
+   "d_sharpe_ci": [
+    -0.202,
+    0.0757
+   ],
+   "p_sharpe": 0.786
+  },
+  {
+   "a": "sae128k8",
+   "b": "pca8",
+   "d_ic": 0.0002,
+   "d_ic_ci": [
+    -0.0069,
+    0.0067
+   ],
+   "p_ic": 0.476,
+   "d_sharpe": -0.16,
+   "d_sharpe_ci": [
+    -0.287,
+    0.0076
+   ],
+   "p_sharpe": 0.966
+  },
+  {
+   "a": "sae128k8",
+   "b": "pca24",
+   "d_ic": -0.0013,
+   "d_ic_ci": [
+    -0.0058,
+    0.0029
+   ],
+   "p_ic": 0.73,
+   "d_sharpe": -0.08,
+   "d_sharpe_ci": [
+    -0.194,
+    0.0782
+   ],
+   "p_sharpe": 0.776
+  },
+  {
+   "a": "sae128k8",
+   "b": "random128k8",
+   "d_ic": -0.0028,
+   "d_ic_ci": [
+    -0.0094,
+    0.0045
+   ],
+   "p_ic": 0.788,
+   "d_sharpe": -0.09,
+   "d_sharpe_ci": [
+    -0.2213,
+    0.0396
+   ],
+   "p_sharpe": 0.895
+  },
+  {
+   "a": "sae128k8",
+   "b": "exemplar128k8",
+   "d_ic": -0.0011,
+   "d_ic_ci": [
+    -0.0094,
+    0.0071
+   ],
+   "p_ic": 0.604,
+   "d_sharpe": 0.07,
+   "d_sharpe_ci": [
+    -0.0661,
+    0.2163
+   ],
+   "p_sharpe": 0.164
+  },
+  {
+   "a": "sae128k8",
+   "b": "trend",
+   "d_ic": 0.0233,
+   "d_ic_ci": [
+    0.0077,
+    0.0382
+   ],
+   "p_ic": 0.001,
+   "d_sharpe": -0.83,
+   "d_sharpe_ci": [
+    -1.1576,
+    -0.518
+   ],
+   "p_sharpe": 1.0
+  },
+  {
+   "a": "themes sae",
+   "b": "themes raw",
+   "d_ic": -0.0068,
+   "d_ic_ci": [
+    -0.0223,
+    0.0094
+   ],
+   "p_ic": 0.797,
+   "d_sharpe": -0.21,
+   "d_sharpe_ci": [
+    -0.4959,
+    0.071
+   ],
+   "p_sharpe": 0.929
+  },
+  {
+   "a": "themes sae",
+   "b": "themes pca8",
+   "d_ic": -0.0171,
+   "d_ic_ci": [
+    -0.0375,
+    0.0048
+   ],
+   "p_ic": 0.951,
+   "d_sharpe": -0.37,
+   "d_sharpe_ci": [
+    -0.6941,
+    -0.0656
+   ],
+   "p_sharpe": 0.994
+  },
+  {
+   "a": "themes sae",
+   "b": "themes random",
+   "d_ic": -0.0137,
+   "d_ic_ci": [
+    -0.0433,
+    0.0117
+   ],
+   "p_ic": 0.851,
+   "d_sharpe": -0.08,
+   "d_sharpe_ci": [
+    -0.4116,
+    0.2703
+   ],
+   "p_sharpe": 0.716
+  },
+  {
+   "a": "both sae",
+   "b": "both raw",
+   "d_ic": -0.0117,
+   "d_ic_ci": [
+    -0.0281,
+    0.0055
+   ],
+   "p_ic": 0.921,
+   "d_sharpe": -0.16,
+   "d_sharpe_ci": [
+    -0.3766,
+    0.0849
+   ],
+   "p_sharpe": 0.878
+  },
+  {
+   "a": "both sae",
+   "b": "both pca8",
+   "d_ic": 0.0018,
+   "d_ic_ci": [
+    -0.0183,
+    0.023
+   ],
+   "p_ic": 0.45,
+   "d_sharpe": -0.13,
+   "d_sharpe_ci": [
+    -0.3569,
+    0.1141
+   ],
+   "p_sharpe": 0.849
+  },
+  {
+   "a": "both sae",
+   "b": "both random",
+   "d_ic": -0.0025,
+   "d_ic_ci": [
+    -0.0159,
+    0.011
+   ],
+   "p_ic": 0.657,
+   "d_sharpe": -0.01,
+   "d_sharpe_ci": [
+    -0.1323,
+    0.1267
+   ],
+   "p_sharpe": 0.539
+  },
+  {
+   "a": "both sae",
+   "b": "sae128k8",
+   "d_ic": 0.0099,
+   "d_ic_ci": [
+    0.0019,
+    0.0182
+   ],
+   "p_ic": 0.007,
+   "d_sharpe": 0.11,
+   "d_sharpe_ci": [
+    -0.0155,
+    0.239
+   ],
+   "p_sharpe": 0.04
+  }
+ ],
+ "unlabelled_encoder_checks": {
+  "chart, trained before 2004-01-02, share of variance explained": {
+   "columns": [
+    "training rows",
+    "next year"
+   ],
+   "pca 4": [
+    0.52,
+    0.435
+   ],
+   "pca 8": [
+    0.672,
+    0.594
+   ],
+   "pca 16": [
+    0.866,
+    0.84
+   ],
+   "sae 128 k8 1000 steps": [
+    0.87,
+    0.834
+   ],
+   "sae 128 k8 1500 steps": [
+    0.882,
+    0.849
+   ],
+   "sae 128 k8 3000 steps": [
+    0.893,
+    0.862
+   ],
+   "sae 64 k4 1500 steps": [
+    0.775,
+    0.718
+   ],
+   "sae 256 k8 1500 steps": [
+    0.886,
+    0.852
+   ],
+   "sae 128 k16 1500 steps": [
+    0.956,
+    0.949
+   ],
+   "sae 256 k16 1500 steps": [
+    0.945,
+    0.933
+   ]
+  },
+  "chart, two seeds: mean max cosine and share of latents above 0.7": {
+   "128 k8 1000": [
+    0.59,
+    0.13
+   ],
+   "128 k8 1500": [
+    0.61,
+    0.21
+   ],
+   "128 k8 3000": [
+    0.66,
+    0.31
+   ],
+   "64 k4 1500": [
+    0.78,
+    0.66
+   ],
+   "256 k8 1500": [
+    0.6,
+    0.15
+   ],
+   "128 k16 1500": [
+    0.48,
+    0.02
+   ],
+   "256 k16 1500": [
+    0.51,
+    0.02
+   ]
+  },
+  "themes, trained before 2004-01-02, next year at 5, 21, 63, 252 days": {
+   "pca 8": [
+    0.58,
+    0.55,
+    0.53,
+    -0.23
+   ],
+   "pca 16": [
+    0.73,
+    0.71,
+    0.67,
+    0.07
+   ],
+   "sae 32 k5 1000": [
+    0.62,
+    0.59,
+    0.54,
+    0.04
+   ],
+   "sae 64 k5 1000": [
+    0.61,
+    0.6,
+    0.57,
+    0.08
+   ],
+   "sae 64 k8 1000": [
+    0.7,
+    0.68,
+    0.68,
+    0.33
+   ],
+   "sae 64 k8 3000": [
+    0.73,
+    0.72,
+    0.69,
+    0.21
+   ],
+   "sae 128 k8 1000": [
+    0.7,
+    0.67,
+    0.64,
+    0.25
+   ]
+  },
+  "themes, trained before 1996-01-02, next year at 5, 21, 63, 252 days": {
+   "pca 8": [
+    0.6,
+    0.58,
+    0.54,
+    0.1
+   ],
+   "pca 16": [
+    0.76,
+    0.74,
+    0.69,
+    0.46
+   ],
+   "sae 32 k5 1000": [
+    0.61,
+    0.59,
+    0.52,
+    0.11
+   ],
+   "sae 64 k5 1000": [
+    0.62,
+    0.6,
+    0.6,
+    0.04
+   ],
+   "sae 64 k8 1000": [
+    0.73,
+    0.72,
+    0.71,
+    0.45
+   ],
+   "sae 64 k8 3000": [
+    0.75,
+    0.73,
+    0.75,
+    0.38
+   ],
+   "sae 128 k8 1000": [
+    0.73,
+    0.7,
+    0.69,
+    0.4
+   ]
+  },
+  "dead latents": "0 to 0.4% in every setting; no latent active on more than 48% of rows"
+ }
+}

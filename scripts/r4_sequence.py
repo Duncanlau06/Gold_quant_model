@@ -1,13 +1,16 @@
 """Round 4, sequence family: development runs, final walk-forward, registration, evaluation.
 
+    python scripts/r4_sequence.py inner               # settings compared on data before 1995 only
     python scripts/r4_sequence.py dev [variant ...]   # 1995 to November 2008, every variant
-    python scripts/r4_sequence.py check               # look-ahead test on the real panel
+    python scripts/r4_sequence.py candidate           # the final candidate in detail, same period
     python scripts/r4_sequence.py register            # before any test result exists
     python scripts/r4_sequence.py train               # final networks, 2008 to 2026 (checkpoints)
+    python scripts/r4_sequence.py check               # look-ahead test on the real panel
     python scripts/r4_sequence.py evaluate            # one look per registered configuration
 """
 from __future__ import annotations
 
+import itertools
 import json
 import sys
 import time
@@ -87,17 +90,19 @@ def trend_scores(panel, first=None) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-def book(scores: pd.DataFrame, panel) -> pd.Series:
+def book(scores: pd.DataFrame, panel, bps: float = 0.0, delay: int = 2) -> pd.Series:
     """Daily return of the harness's equal-weight timing book, development period only: needed
-    for paired comparisons between variants with ``harness.sharpe_diff``."""
+    for paired comparisons between variants with ``harness.sharpe_diff``. ``bps`` charges every
+    change of a position; ``delay`` = k earns the return of day t + k (the harness uses 2)."""
     out = {}
     for a in scores.columns:
         if panel.meta.at[a, "precious"] or panel.meta.at[a, "cls"] == "vol":
             continue
         lp = np.log(panel.series(a).loc[:DEV_END])
-        s = scores[a].reindex(lp.index).loc[DEV_START:]
+        s = scores[a].reindex(lp.index).loc[DEV_START:].clip(-2, 2)
         if s.notna().sum() >= 252:
-            out[a] = s.clip(-2, 2) * lp.diff().shift(-2).reindex(s.index) / ewma_vol(lp.diff()).reindex(s.index)
+            vol = ewma_vol(lp.diff()).reindex(s.index)
+            out[a] = s * lp.diff().shift(-delay).reindex(s.index) / vol - bps / 1e4 * (s / vol.clip(lower=M.MIN_VOL)).diff().abs()
     return pd.DataFrame(out).sort_index().mean(axis=1).dropna()
 
 
@@ -152,8 +157,77 @@ def dev(names: list[str]) -> None:
         save(development=rows)
 
 
+def inner() -> None:
+    """Network settings compared on data before 1995 only: Sharpe ratio after costs on the
+    held-out half-years, averaged over the five folds, by epoch."""
+    panel = load_panel().truncate("1995-01-02")
+    base = M.SeqConfig(patience=100, max_epochs=30)
+    S = M.build_samples(panel, base)
+    out = {}
+    for name, kw in {"linear": {"arch": "linear"}, "mlp16": {"arch": "mlp"}, "lstm16": {}, "lstm16, learning rate 0.002": {"lr": 0.002},
+                     "lstm16, dropout 0.5": {"dropout": 0.5}, "lstm8": {"hidden": 8}, "lstm16, weight decay 0.1": {"weight_decay": 0.1},
+                     "lstm16, mirrored": {"mirror": True}, "cnn8": {"arch": "cnn", "hidden": 8}}.items():
+        curves = [M.fit(S, pd.Timestamp(DEV_START), replace(base, **kw), seed)[1]["curve"] for seed in range(M.N_FOLDS)]
+        c = np.array(curves)[:, :, 1].mean(axis=0)
+        out[name] = {f"epoch {e}": float(c[e - 1]) for e in (1, 3, 6, 10, 15, 20, 30)}
+        say(f"{name:30s} " + " ".join(f"{v:.2f}" for v in out[name].values()))
+    save(inner_validation_before_1995=out)
+
+
+def candidate(names: list[str]) -> None:
+    """The final candidate against its linear counterpart and the trend score: how many networks
+    to average, which holding period, what costs do, and in which markets the gain sits."""
+    lstm, linear = names or ["ensemble", "ensemble_linear"]
+    panel, meta = dev_panel(), load_panel().meta
+    A, L = (run_dev(n, VARIANTS[n], panel) for n in (lstm, linear))
+    S = {"trend": trend_scores(panel, DEV_START), "linear": L["scores"], "network": A["scores"]}
+
+    def row(s, a=DEV_START, b=DEV_END) -> dict:
+        r = H.evaluate_panel(s, panel, 21, start=a, end=b, n_boot=20)
+        return {"ic": r["mean_ic"], "sharpe": r["timing_sharpe"], "n": r["n_assets"]}
+
+    seeds, holds, out = A["by_seed"], VARIANTS[lstm].holds, {}
+    first = seeds[next(iter(seeds))]
+    mean = lambda ks: sum(seeds[k].fillna(0.0) for k in ks).where(first.notna()) / len(ks)  # noqa: E731
+    out["by_holding_period"] = {f"{h} days": row(mean([k for k in seeds if VARIANTS[lstm].hold(k) == h])) for h in holds}
+    out["networks_averaged"] = {}
+    for n in range(1, len(seeds) + 1):
+        v = [row(m / np.nanstd(m.to_numpy())) for m in map(mean, itertools.combinations(seeds, n))]
+        sr, ic = [x["sharpe"] for x in v], [x["ic"] for x in v]
+        out["networks_averaged"][n] = {"sharpe": np.mean(sr), "sharpe_min": min(sr), "sharpe_max": max(sr), "ic": np.mean(ic), "ic_sd": np.std(ic)}
+    out["sharpe_after_costs"] = {f"{c} bp": {k: H._sr(book(s, panel, c).to_numpy()) for k, s in S.items()} for c in (0, 2, 5, 10)}
+    out["sharpe_by_delay"] = {f"t+{d}": {k: H._sr(book(s, panel, 0, d).to_numpy()) for k, s in S.items()} for d in (2, 3, 4, 6, 11, 21, 42)}
+    net = {k: book(s, panel, 2) for k, s in S.items()}
+    out["network_minus_linear_after_2bp"] = H.sharpe_diff(net["network"], net["linear"])
+    out["network_minus_trend_after_2bp"] = H.sharpe_diff(net["network"], net["trend"])
+    fund = meta.index[meta["kind"] == "fund"].tolist()
+    managed = ["CNY", "INR", "TWD", "THB", "KRW", "BRL", "SGD", "MXN"]
+    groups = {"without funds and managed currencies": [a for a in meta.index if a not in fund + managed],
+              "the same without equities": [a for a in meta.index if a not in fund + managed and meta.at[a, "cls"] != "equity"],
+              "equities": meta.index[meta["cls"] == "equity"].tolist(),
+              "futures on commodities": [a for a in meta.index if meta.at[a, "kind"] == "future" and meta.at[a, "cls"] != "bond"]}
+    out["market_groups"] = {g: {k: row(s[[a for a in A_ if a in s]]) for k, s in S.items()} for g, A_ in groups.items()}
+    half = lambda s: (S["trend"].reindex(index=s.index, columns=s.columns).fillna(0.0) + s.fillna(0.0) / np.nanstd(s.to_numpy())).where(s.notna()) / 2  # noqa: E731
+    out["averaged_with_trend"] = {k: row(half(S[k])) for k in ("linear", "network")}
+    save(candidate=out)
+    say(json.dumps(out, indent=1, default=lambda v: round(float(v), 4)))
+
+
 # ----------------------------------------------------------- final walk-forward
-FINAL: dict[str, dict] = {}  # name -> role, config, hypothesis, success
+# Planned configurations. They count as chosen only once `register` has written them down.
+FINAL: dict[str, dict] = {
+    "lstm_ensemble": {
+        "role": "primary", "config": VARIANTS["ensemble"],
+        "hypothesis": "One small recurrent network, trained on about 100 markets on the Sharpe ratio of its own positions after "
+                      "costs, learns when trends pay and when to fade them, and the same rule times gold.",
+        "success": "Gold: 21-day rank IC above zero and Sharpe above neutral, both one-sided p < 0.05. Panel: 95% interval of "
+                   "the mean IC on the non-precious markets above zero, and a timing Sharpe above that of linear_ensemble."},
+    "linear_ensemble": {
+        "role": "secondary", "config": VARIANTS["ensemble_linear"],
+        "hypothesis": "The same inputs, loss, markets and averaging without hidden layer or memory: the reference that shows "
+                      "whether the network adds anything.",
+        "success": "Descriptive: the network should beat it on the panel."},
+}
 
 
 def final_scores(name: str, panel, log=None) -> dict:
@@ -220,4 +294,4 @@ def evaluate() -> None:
 
 if __name__ == "__main__":
     what, args = (sys.argv[1] if len(sys.argv) > 1 else "dev"), sys.argv[2:]
-    {"dev": lambda: dev(args), "check": check, "train": train, "register": register, "evaluate": evaluate}[what]()
+    {"inner": inner, "dev": lambda: dev(args), "candidate": lambda: candidate(args), "check": check, "train": train, "register": register, "evaluate": evaluate}[what]()

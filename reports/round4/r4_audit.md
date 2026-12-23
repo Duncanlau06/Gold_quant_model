@@ -15,12 +15,13 @@ with yes for reasons that are not skill. No panel test has been run yet, so find
 
 1. **T-bill interest counts as skill** (`harness.py:380, 386`). `Panel.funded` is never used: funds, ETFs and indices are scored on
    total returns. On panels made unpredictable by random signs, plus real T-bill interest, a score that only knows the T-bill
-   yield gets a mean IC of @CT@ and a timing Sharpe ratio of @ST@; on returns over cash, @CE@ and @SE@. In the real
+   yield gets a mean IC of 0.029 and a timing Sharpe ratio of 0.24 (significant in 41% and 29% of the panels); over cash 0.002 and 0.01. In the real
    development data interest adds 0.028 to that score's mean IC (SHY 0.35, VFISX 0.25). *Fix:* a parameter `rf` (daily T-bill return): pass it
    to `forward_targets` when `funded`, and subtract `log1p(rf)` from the daily return in line 386. Tried on a scratch copy.
 2. **The panel IC is biased for scores made of past prices** (`harness.py:384`). Ranks are demeaned over the whole test period, which
    links past and future returns negatively (compare Stambaugh 1999). With nothing predictable, 252-day momentum has a mean IC of
-   @M@ and reversal @R@; reversal passes the 95% interval in @RL@ of the cases. The timing Sharpe ratio has no such bias (@MS@).
+   -0.024 and reversal +0.024; reversal passes the 95% interval in 32% of the cases (69% at 756 days). The timing Sharpe ratio has no such bias:
+   reversal passes in 5%.
    Also, blocks of 21 days are too short (table). *Fix:* blocks of `3 * horizon` in lines 210, 212 and 398, and a yes to question 3 only if the intervals
    of the mean IC **and** the timing Sharpe ratio are above zero.
 3. **Positioning reports overtake a backlog** (`gold_specific.py:220-231`). Reports held back until 29 November 2013 (shutdown) and

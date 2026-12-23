@@ -1,0 +1,18 @@
+{
+ "role": "secondary",
+ "kind": "shrunk",
+ "window": 1260,
+ "horizon": 21,
+ "every": 21,
+ "prior_ic": 0.03,
+ "prior_months": 400.0,
+ "levels": [
+  "group"
+ ],
+ "unsigned": true,
+ "proxy_weight": 0.6,
+ "features": 167,
+ "groups": 40,
+ "expected signs": 38,
+ "history": "from December 1983, stand-in for gold until August 2000"
+}

@@ -408,7 +408,7 @@
  },
  "panel_markets": {
   "scale": 8.0,
-  "seconds": 1.4,
+  "seconds": 2.3,
   "markets": 93,
   "momentum 21": {
    "mean IC": 0.034771,
@@ -446,6 +446,149 @@
   },
   "autocorrelation at two days above 0.10": {
    "VWEHX": 0.23
+  },
+  "reversing jumps in the test period": {
+   "SLV": [
+    "2014-11-28"
+   ],
+   "NEM": [
+    "2020-03-17"
+   ],
+   "CDE": [
+    "2020-03-17"
+   ],
+   "GDX": [
+    "2020-03-13"
+   ],
+   "GDXJ": [
+    "2020-03-17"
+   ],
+   "WTI": [
+    "2020-03-18"
+   ],
+   "BRENT": [
+    "2020-03-18"
+   ],
+   "NATGAS": [
+    "2018-11-14",
+    "2022-01-27"
+   ],
+   "GASOLINE": [
+    "2020-04-21"
+   ],
+   "RICE": [
+    "2020-06-11"
+   ],
+   "LQD": [
+    "2020-03-12"
+   ],
+   "HYG": [
+    "2011-08-08",
+    "2020-03-12"
+   ],
+   "SPX": [
+    "2011-08-08",
+    "2020-03-12",
+    "2020-03-17"
+   ],
+   "NASDAQ": [
+    "2011-08-08",
+    "2020-03-12"
+   ],
+   "NDX": [
+    "2020-03-09",
+    "2020-03-12"
+   ],
+   "DOW": [
+    "2011-08-08",
+    "2020-03-12",
+    "2020-03-26"
+   ],
+   "RUT": [
+    "2011-08-08"
+   ],
+   "DJT": [
+    "2020-03-12"
+   ],
+   "DJU": [
+    "2020-03-16"
+   ],
+   "N225": [
+    "2024-08-05"
+   ],
+   "ASX": [
+    "2020-03-17",
+    "2020-03-23"
+   ],
+   "KOSPI": [
+    "2020-03-19",
+    "2020-03-20",
+    "2026-03-04"
+   ],
+   "TAIEX": [
+    "2020-03-19"
+   ],
+   "TSX": [
+    "2020-03-12",
+    "2020-03-13"
+   ],
+   "SMI": [
+    "2020-03-23"
+   ],
+   "STI": [
+    "2020-03-19",
+    "2020-03-23"
+   ],
+   "BOVESPA": [
+    "2020-03-12",
+    "2020-03-13"
+   ],
+   "EEM": [
+    "2020-03-12"
+   ],
+   "XLE": [
+    "2020-03-12"
+   ],
+   "XLU": [
+    "2020-03-16"
+   ],
+   "XLP": [
+    "2020-03-12",
+    "2020-03-13",
+    "2020-03-16"
+   ],
+   "XLK": [
+    "2020-03-12",
+    "2020-03-13"
+   ],
+   "XLF": [
+    "2011-08-08",
+    "2020-03-12",
+    "2020-03-13"
+   ],
+   "XLV": [
+    "2020-03-12"
+   ],
+   "XLI": [
+    "2011-08-08",
+    "2020-03-12"
+   ],
+   "XLB": [
+    "2020-03-12"
+   ],
+   "XLY": [
+    "2020-03-09"
+   ],
+   "IYR": [
+    "2011-08-08",
+    "2020-03-12"
+   ],
+   "NOK": [
+    "2020-03-20"
+   ],
+   "VIX": [
+    "2024-08-05"
+   ]
   }
  },
  "size_gold": {
@@ -789,5 +932,132 @@
    }
   },
   "max_gap_to_harness": 5.5511e-17
+ },
+ "panel_bias": {
+  "scale": 8.0,
+  "seconds": 353.5,
+  "replicates": 96,
+  "rates": {
+   "momentum 21": {
+    "mean IC": -0.0094183,
+    "true sd of mean IC": 0.017908,
+    "bootstrap sd": 0.014781,
+    "mean IC that 2.5% exceed": 0.020144,
+    "IC p<.05": 0.010417,
+    "IC interval above 0": 0.010417,
+    "mean timing Sharpe": -0.049329,
+    "Sharpe p<.05": 0.010417
+   },
+   "reversal 21": {
+    "mean IC": 0.0094183,
+    "true sd of mean IC": 0.017908,
+    "bootstrap sd": 0.014781,
+    "mean IC that 2.5% exceed": 0.047055,
+    "IC p<.05": 0.22917,
+    "IC interval above 0": 0.16667,
+    "mean timing Sharpe": 0.049329,
+    "Sharpe p<.05": 0.052083
+   },
+   "momentum 63": {
+    "mean IC": -0.014796,
+    "true sd of mean IC": 0.020844,
+    "bootstrap sd": 0.016287,
+    "mean IC that 2.5% exceed": 0.021826,
+    "IC p<.05": 0.010417,
+    "IC interval above 0": 0.0,
+    "mean timing Sharpe": -0.047345,
+    "Sharpe p<.05": 0.020833
+   },
+   "reversal 63": {
+    "mean IC": 0.014796,
+    "true sd of mean IC": 0.020844,
+    "bootstrap sd": 0.016287,
+    "mean IC that 2.5% exceed": 0.054678,
+    "IC p<.05": 0.29167,
+    "IC interval above 0": 0.20833,
+    "mean timing Sharpe": 0.047345,
+    "Sharpe p<.05": 0.0625
+   },
+   "momentum 252": {
+    "mean IC": -0.024215,
+    "true sd of mean IC": 0.020161,
+    "bootstrap sd": 0.016916,
+    "mean IC that 2.5% exceed": 0.015411,
+    "IC p<.05": 0.010417,
+    "IC interval above 0": 0.010417,
+    "mean timing Sharpe": -0.025541,
+    "Sharpe p<.05": 0.041667
+   },
+   "reversal 252": {
+    "mean IC": 0.024215,
+    "true sd of mean IC": 0.020161,
+    "bootstrap sd": 0.016916,
+    "mean IC that 2.5% exceed": 0.059162,
+    "IC p<.05": 0.42708,
+    "IC interval above 0": 0.32292,
+    "mean timing Sharpe": 0.025541,
+    "Sharpe p<.05": 0.052083
+   },
+   "momentum 756": {
+    "mean IC": -0.039283,
+    "true sd of mean IC": 0.01985,
+    "bootstrap sd": 0.016464,
+    "mean IC that 2.5% exceed": 0.0044966,
+    "IC p<.05": 0.0,
+    "IC interval above 0": 0.0,
+    "mean timing Sharpe": -0.0075391,
+    "Sharpe p<.05": 0.052083
+   },
+   "reversal 756": {
+    "mean IC": 0.039283,
+    "true sd of mean IC": 0.01985,
+    "bootstrap sd": 0.016464,
+    "mean IC that 2.5% exceed": 0.072539,
+    "IC p<.05": 0.73958,
+    "IC interval above 0": 0.6875,
+    "mean timing Sharpe": 0.0075391,
+    "Sharpe p<.05": 0.052083
+   },
+   "T-bill yield as score, total returns": {
+    "mean IC": 0.02864,
+    "true sd of mean IC": 0.027426,
+    "bootstrap sd": 0.022252,
+    "mean IC that 2.5% exceed": 0.080656,
+    "IC p<.05": 0.40625,
+    "IC interval above 0": 0.29167,
+    "mean timing Sharpe": 0.23643,
+    "Sharpe p<.05": 0.29167
+   },
+   "momentum 252 with cash, total returns": {
+    "mean IC": -0.016275,
+    "true sd of mean IC": 0.021565,
+    "bootstrap sd": 0.016907,
+    "mean IC that 2.5% exceed": 0.020892,
+    "IC p<.05": 0.020833,
+    "IC interval above 0": 0.020833,
+    "mean timing Sharpe": 0.12132,
+    "Sharpe p<.05": 0.16667
+   },
+   "T-bill yield as score, returns over cash": {
+    "mean IC": 0.0024809,
+    "true sd of mean IC": 0.027503,
+    "bootstrap sd": 0.02219,
+    "mean IC that 2.5% exceed": 0.055022,
+    "IC p<.05": 0.10417,
+    "IC interval above 0": 0.0625,
+    "mean timing Sharpe": 0.0077515,
+    "Sharpe p<.05": 0.083333
+   },
+   "momentum 252 with cash, returns over cash": {
+    "mean IC": -0.024289,
+    "true sd of mean IC": 0.020378,
+    "bootstrap sd": 0.016857,
+    "mean IC that 2.5% exceed": 0.014404,
+    "IC p<.05": 0.010417,
+    "IC interval above 0": 0.010417,
+    "mean timing Sharpe": -0.028154,
+    "Sharpe p<.05": 0.03125
+   }
+  }
  }
 }

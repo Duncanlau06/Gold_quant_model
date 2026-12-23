@@ -2,6 +2,9 @@
 
     python scripts/r4_sparse.py dev NAME...     walk-forward inside the development period
     python scripts/r4_sparse.py compare A B...  paired differences of development runs
+    python scripts/r4_sparse.py encoders        how well encoders describe the next year (no labels)
+
+Not written yet: register, test, latents (see reports/round4/handoff/opus_sparse.md).
 
 Development runs are stored under data/r4/sparse/ and every run adds a line to
 data/r4/sparse/dev_log.jsonl, so that the number of variants tried can be counted.
@@ -141,6 +144,32 @@ def compare(names: list[str], panel) -> None:
             f"Sharpe {r['d_sharpe']:+.2f} {r['d_sharpe_ci']} p={r['p_sharpe']:.3f} ({r['markets']} markets)")
 
 
+def encoders(panel, day: str = "2004-01-02") -> None:
+    """Size and training length of the encoders, judged without any label: share of the
+    variance explained in the training rows and in the year after ``day``, and agreement of
+    two seeds. Encoder B is shown per horizon (1 week, 1, 3 and 12 months)."""
+    from gold_quant.r4 import sparse as S
+
+    d0 = np.datetime64(day, "ns")
+    limit, d1 = d0 - np.timedelta64(1, "D"), d0 + np.timedelta64(365, "D")
+    s, inputs = M.load_inputs(panel, M.Config((B("themes"),)))
+    for inp, grid in (("chart", [(128, 8, 1000), (128, 8, 1500), (128, 8, 3000), (64, 4, 1500), (256, 8, 1500), (128, 16, 1500)]),
+                      ("themes", [(32, 5, 1000), (64, 5, 1000), (64, 8, 1000), (64, 8, 3000), (128, 8, 1000)])):
+        table = inputs[B(inp).table]
+        new = np.flatnonzero((table.date >= d0) & (table.date < d1) & table.fit)
+        q = M._prepare(B(inp), table, s, panel, limit, new)
+        for br in [B(inp, "pca", n=n) for n in (4, 8, 16)] + [B(inp, "sae", n=n, k=k, steps=t) for n, k, t in grid]:
+            encs = [M.fit_encoder(br, q.X[q.rows], q.w, seed, CACHE / "enc") for seed in range(2 if br.seeded else 1)]
+            if isinstance(encs[0], S.SharedViews):
+                rows, nxt = encs[0].split(q.X[q.rows], (0, 1, 2, 3)), encs[0].split(q.X[new], (0, 1, 2, 3))
+                encs, w = [e.enc for e in encs], q.w
+            else:
+                rows, nxt, w = [q.X[q.rows]], [q.X[new]], q.w
+            fit = [[round(S.explained_variance(encs[0], x, v), 2) for x in xs] for xs, v in ((rows, w), (nxt, None))]
+            pair = S.dictionary_overlap(encs[0].directions, encs[1].directions) if len(encs) > 1 else {}
+            log(f"{inp:7s} {br.encoder} {br.n} k{br.k} {br.steps} training {fit[0]} next year {fit[1]}", {k: round(v, 2) for k, v in pair.items()})
+
+
 def main(argv: list[str]) -> None:
     what, args = argv[0], argv[1:]
     panel = load_panel()
@@ -151,6 +180,8 @@ def main(argv: list[str]) -> None:
             run_dev(name, panel, data)
     elif what == "compare":
         compare(args, panel)
+    elif what == "encoders":
+        encoders(panel, *args)
     else:
         raise SystemExit(__doc__)
 

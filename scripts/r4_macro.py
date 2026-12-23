@@ -7,6 +7,7 @@
     python scripts/r4_macro.py register   # write the chosen configurations to prereg.csv (once)
     python scripts/r4_macro.py evaluate   # one recorded look per configuration, saves the scores
     python scripts/r4_macro.py describe   # learned weights, after the evaluation
+    python scripts/r4_macro.py calibrate  # are the harness's IC intervals right? made-up prices only (about 10 minutes)
 
 Results go to reports/round4/r4_macro.json.
 """
@@ -344,6 +345,65 @@ def evaluate(data: M.MacroData) -> dict:
     return out
 
 
+# --------------------------------------------- are the harness's intervals right?
+def null_p_values(n: int = 4000, seed: int = 5) -> dict:
+    """Share of random-walk prices on which a saved score would have reached the IC in the ledger."""
+    ledger = pd.read_csv(H.REPORTS / "ledger.csv").query("agent == @AGENT").drop_duplicates("name").set_index("name")["ic"]
+    S = pd.DataFrame({k: H.load_score(AGENT, k).clip(-3, 3) for k in ledger.index}).iloc[: -M.HORIZON]
+    z = S.rank()
+    z = ((z - z.mean()) / z.std(ddof=0) / len(z)).to_numpy()
+    days, rng, ics = pd.bdate_range("2000-01-03", periods=len(S) + 120 + M.HORIZON), np.random.default_rng(seed), []
+    for _ in range(n):
+        y = forward_targets(pd.Series(np.exp(np.cumsum(rng.normal(0, 0.01, len(days)))), days), M.HORIZON)["y"]
+        r = stats.rankdata(y.to_numpy()[120 : -M.HORIZON])
+        ics.append((r - r.mean()) / r.std() @ z)
+    ics = np.array(ics)
+    t = ics / ics.std(0)
+    best = (ledger.to_numpy() / ics.std(0)).max()
+    return {"sd": dict(zip(ledger.index, ics.std(0).tolist())), "p": dict(zip(ledger.index, (ics >= ledger.to_numpy()).mean(0).tolist())),
+            "p of the best of all": float((t.max(1) >= best).mean()), "n": n}
+
+
+def gold_interval_coverage(n: int = 400, blocks=(21, 63, 126), seed: int = 11) -> dict:
+    """``rank_ic`` on the saved scores and random-walk prices, for several block lengths."""
+    S = {k: H.load_score(AGENT, k) for k in M.CONFIGS}
+    days = S[M.PRIMARY].index
+    cal = pd.bdate_range(end=days[0] - pd.Timedelta(days=1), periods=120).append(days)
+    rng, rows = np.random.default_rng(seed), []
+    for i in range(n):
+        y = forward_targets(pd.Series(np.exp(np.cumsum(rng.normal(0, 0.01, len(cal)))), cal), M.HORIZON)["y"].reindex(days)
+        for k, s in S.items():
+            for b in blocks:
+                r = H.rank_ic(s, y, b, n_boot=200, seed=i)
+                rows.append((b, r["ic"], (r["hi"] - r["lo"]) / 3.92, r["p"] < 0.05, r["lo"] > 0))
+    g = pd.DataFrame(rows, columns=["block", "ic", "se", "p", "above"]).groupby("block")
+    return {str(b): {"true sd": float(x["ic"].std()), "bootstrap se": float(x["se"].mean()), "p < 0.05": float(x["p"].mean()),
+                     "95% interval above zero": float(x["above"].mean())} for b, x in g}
+
+
+def panel_interval_coverage(n: int = 250, markets: int = 24, seed: int = 3) -> dict:
+    """``evaluate_panel`` on made-up markets with one common factor and slow scores that predict nothing."""
+    from scipy.signal import lfilter
+
+    from gold_quant.r4.core import Panel
+
+    rng, cal = np.random.default_rng(seed), pd.bdate_range("2008-06-01", "2026-12-21")
+    names, shape = [f"A{i}" for i in range(markets)], (len(cal), markets)
+    meta = pd.DataFrame({"ticker": names, "cls": "equity", "kind": "future", "precious": False, "same_close": True, "funded": False}, names)
+    noise = lambda: 0.6 * rng.normal(size=(shape[0], 1)) + 0.8 * rng.normal(size=shape)  # noqa: E731
+    rows = []
+    for i in range(n):
+        panel = Panel(pd.DataFrame(100 * np.exp(np.cumsum(0.01 * noise(), 0)), cal, names), meta)
+        for monthly in (0.8, 0.3):  # autocorrelation of the scores
+            f = monthly ** (1 / 21)
+            s = pd.DataFrame(lfilter([1], [1, -f], np.sqrt(1 - f * f) * noise(), axis=0), cal, names)
+            r = H.evaluate_panel(s, panel, 21, n_boot=200, seed=i, synthetic=True)
+            rows.append((monthly, r["mean_ic"], (r["ic_ci"][1] - r["ic_ci"][0]) / 3.92, r["ic_p"] < 0.05, r["ic_ci"][0] > 0, r["sharpe_ci"][0] > 0))
+    g = pd.DataFrame(rows, columns=["monthly", "ic", "se", "p", "above", "sharpe"]).groupby("monthly")
+    return {str(k): {"true sd": float(x["ic"].std()), "bootstrap se": float(x["se"].mean()), "p < 0.05": float(x["p"].mean()),
+                     "95% interval above zero": float(x["above"].mean()), "Sharpe interval above zero": float(x["sharpe"].mean())} for k, x in g}
+
+
 # ------------------------------------------------------ what was learned (descriptive)
 def learned(data: M.MacroData) -> dict:
     """Weights of the primary, read only after every registered evaluation is in the ledger."""
@@ -400,6 +460,12 @@ def main(stage: str) -> None:
         d = learned(data)
         print(json.dumps(d, indent=1))
         update_json(learned_weights_descriptive=d)
+    elif stage == "calibrate":
+        d = {"p against random walks": null_p_values(), "rank_ic by block length": gold_interval_coverage()}
+        update_json(calibration=d)  # saved before the slow part
+        d["evaluate_panel by score persistence"] = panel_interval_coverage()
+        print(json.dumps(d, indent=1))
+        update_json(calibration=d)
     else:
         raise SystemExit(__doc__)
     print(f"{stage}: {time.time() - t:.0f} s")
