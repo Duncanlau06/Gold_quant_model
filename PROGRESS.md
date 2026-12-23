@@ -62,8 +62,8 @@ Test period, December 2008 to December 2026. All rows are in `reports/round4/led
 
 | what | when | result |
 |---|---|---|
-| whole suite on a clean copy of commit 2158bff | 23 December, 05:26 UTC | 231 passed, 2 skipped (need downloaded data) |
-| `scripts/r4_final.py` on that clean copy with the saved scores | 23 December, 05:25 UTC | the same `final.json`, no new ledger rows |
+| whole suite on a clean copy of commit 20121be, with the downloaded data | 23 December, 09:31 UTC | 238 passed |
+| `scripts/r4_final.py` on that clean copy with the saved scores | 23 December, 09:31 UTC | the same `final.json`, no new ledger rows |
 | look-ahead check of all 191 features | 23 December, 04:34 UTC | passed |
 | look-ahead checks of all four model families on real data | in their reports | passed |
 
