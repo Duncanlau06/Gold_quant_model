@@ -53,21 +53,14 @@ Only the macro family reads `data/r4/features.pkl`. The other three need only `d
 
 ## 3. Next actions
 
-1. Each agent finishes the "Unfinished" list in its note. Commands, always with `OMP_NUM_THREADS=1` and from the project root:
+All models are trained and evaluated. Nothing has to be retrained. What is left:
 
-   | agent | commands in order |
-   |---|---|
-   | sequence | `python scripts/r4_sequence.py train` (continues from checkpoints), `check`, `evaluate` |
-   | sparse | `python scripts/r4_sparse.py scores`, `check`, `register`, `evaluate`, `latents`; the order is in its note |
-   | audit | phase 2 part A: panel and macro models (leaks, discipline, numbers, claims); part B: the same for sparse, sequence and the final model |
-   | panel, macro | finished, nothing to run |
+1. `opus_audit` finishes phase 2 part B: sparse and sequence families, final model, overall verdict. It writes to `reports/round4/r4_audit.md`.
+2. Apply what it asks for, complete the section "What the audit found" in `reports/round4/SUMMARY.md`, and run the test suite again.
+3. Update the description of pull request #5 and push. Merging is up to the owner of the repository.
 
-   `register` and the evaluation of a configuration are done **once**. Look at `reports/round4/prereg.csv`, `ledger.csv` and
-   `panel_ledger.csv` first: a configuration with a row there is finished.
-2. When four primaries have saved scores in `reports/cache/r4/scores/`: `python scripts/r4_final.py` (writes `reports/round4/final.json`).
-3. Wake `opus_audit` for phase 2.
-4. Write `reports/round4/SUMMARY.md`, make the figures (`gold_quant/r4/figures.py` has the chart functions), update README and ANALYSIS, run the
-   whole test suite, commit, push, update the description of pull request #5.
+To rebuild the final numbers and figures from the saved scores: copy the scores as shown in section 1, then `python scripts/r4_final.py` and
+`python scripts/r4_figures.py`. A configuration with a row in `ledger.csv` or `panel_ledger.csv` is finished and must not be evaluated with other scores.
 
 ## 4. Rules that protect the result
 

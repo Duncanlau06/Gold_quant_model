@@ -35,9 +35,12 @@ CONFIGS = {
     ("opus_macro", "expected_signs"): ("macro", "expected signs, nothing fitted", False),
     ("opus_macro", "shrunk_slopes"): ("macro", "shrunk slopes", False),
     ("opus_sequence", "lstm_ensemble"): ("sequence", "Sequence: recurrent network", True),
-    ("opus_sequence", "linear_ensemble"): ("sequence", "the same without memory", False),
+    ("opus_sequence", "linear_ensemble"): ("sequence", "linear, without memory", False),
+    ("opus_sparse", "chart_themes_sparse"): ("sparse", "Sparse encoder: charts + themes", True),
+    ("opus_sparse", "chart_themes_dense"): ("sparse", "principal components instead", False),
+    ("opus_sparse", "chart_themes_untrained"): ("sparse", "untrained encoder instead", False),
+    ("opus_sparse", "chart_sparse"): ("sparse", "sparse encoder, charts only", False),
 }
-SPARSE = {}  # filled when the family has registered its configurations
 
 
 def latest(path: Path) -> pd.DataFrame:
@@ -50,7 +53,7 @@ def latest(path: Path) -> pd.DataFrame:
 def gains(path: Path) -> None:
     led = latest(R4 / "ledger.csv")
     rows = [{"group": g, "label": label, "value": led.at[k, "gain_vs_neutral"], "lo": led.at[k, "gain_lo"], "hi": led.at[k, "gain_hi"],
-             "accent": accent} for k, (g, label, accent) in (CONFIGS | SPARSE).items() if k in led.index]
+             "accent": accent} for k, (g, label, accent) in CONFIGS.items() if k in led.index]
     F.interval_figure(pd.DataFrame(rows), "What each forecast adds to gold's Sharpe ratio",
                       "Sharpe ratio minus that of the same rule without a forecast, December 2008 to December 2026 (95% interval)", path=path)
 
@@ -62,11 +65,14 @@ def development_sharpe() -> dict[tuple, float]:
                               ("opus_sequence", "development_panel_test", {"ensemble": "lstm_ensemble", "ensemble_linear": "linear_ensemble"})):
         for k, v in json.loads((R4 / f"r4_{agent.removeprefix('opus_')}.json").read_text())[key].items():
             found[agent, names.get(k, k)] = v["timing_sharpe"]
-    return found
+    sparse = json.loads((R4 / "r4_sparse.json").read_text())["final_configurations_in_development"]["scores"]
+    names = {"chart+themes sae": "chart_themes_sparse", "chart+themes pca": "chart_themes_dense",
+             "chart+themes random": "chart_themes_untrained", "chart sae": "chart_sparse"}
+    return found | {("opus_sparse", names[k]): v["measure 2"]["timing_sharpe"] for k, v in sparse.items() if k in names}
 
 
 def skill(path: Path) -> None:
-    led, before, names = latest(R4 / "panel_ledger.csv"), development_sharpe(), CONFIGS | SPARSE
+    led, before, names = latest(R4 / "panel_ledger.csv"), development_sharpe(), CONFIGS
     rows = [{"group": names[k][0], "label": names[k][1], "before": before[k], "after": led.at[k, "timing_sharpe"], "lo": led.at[k, "sharpe_lo"],
              "hi": led.at[k, "sharpe_hi"]} for k in names if k in led.index]
     F.before_after_figure(pd.DataFrame(rows), "Trading the forecasts on 80 other markets: good before 2009, nothing since",

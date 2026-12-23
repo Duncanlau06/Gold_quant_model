@@ -58,6 +58,19 @@ criterion before it ran.
 - **Trials:** across all 50 configurations of both rounds, the best one is still the
   unfitted trend filter with a volatility target. Its deflated Sharpe ratio is 0.92.
 
+**Round 3** ran ten model families, from regime models to neural networks, and about 40
+more inputs on the same target. None met its pre-registered criterion
+([summary](reports/round3/SUMMARY.md)).
+
+**Round 4** changed the structure: models that learn from 120 markets at once, 191
+features, sparse autoencoders, and a final model fixed before any result existed
+([summary](reports/round4/SUMMARY.md)).
+- **Gold:** the final model has a Sharpe ratio of 0.55, against 0.58 for the trend
+  filter with a volatility target and 0.53 for its own sizing rule without a forecast.
+  By the adoption rule set in advance, it does not replace the trend filter.
+- **Other markets:** models that timed 76 markets well before 2009 show no skill on 80
+  markets since. Plain momentum, which they rely on, faded in the same way.
+
 ## 1. What the original notebook does
 
 `assets.ipynb` is kept unchanged. Cell numbers count from 0 and include the markdown
