@@ -1,0 +1,793 @@
+{
+ "calendar": {
+  "scale": 8.0,
+  "seconds": 0.1,
+  "GLD": {
+   "days": 5557,
+   "missing": [],
+   "extra": []
+  },
+  "GC=F": {
+   "days": 1052,
+   "missing": [
+    "2000-11-24",
+    "2001-11-23",
+    "2001-12-24",
+    "2002-07-05",
+    "2002-11-29",
+    "2003-11-28",
+    "2003-12-26",
+    "2004-01-02"
+   ],
+   "extra": [
+    "2001-09-14"
+   ]
+  },
+  "archive_vs_yahoo": {
+   "test_days": 4539,
+   "over_0.2pct": {
+    "2010-06-09": 0.0036,
+    "2011-10-27": 0.0023,
+    "2013-12-09": 0.0064
+   }
+  },
+  "archive_close_one_day_early": {
+   "corr_same_day": 0.035212,
+   "corr_with_next_day": 0.90329,
+   "corr_same_day_2006_on": 0.9978
+  }
+ },
+ "availability": {
+  "scale": 8.0,
+  "seconds": 0.5,
+  "tables": 38,
+  "tables_with_inversions": {
+   "gld_cot_gold": [
+    "2000-11-07",
+    "2013-11-05",
+    "2013-11-12",
+    "2013-11-19",
+    "2023-03-14"
+   ],
+   "gld_cot_disagg": [
+    "2013-11-05",
+    "2013-11-12",
+    "2013-11-19",
+    "2023-03-14"
+   ],
+   "gld_cot_silver": [
+    "2000-11-07",
+    "2013-11-05",
+    "2013-11-12",
+    "2013-11-19",
+    "2023-03-14"
+   ],
+   "gld_cot_copper": [
+    "2000-11-07",
+    "2013-11-05",
+    "2013-11-12",
+    "2013-11-19",
+    "2023-03-14"
+   ],
+   "gld_cot_dxy": [
+    "2013-11-05",
+    "2013-11-12",
+    "2013-11-19",
+    "2023-03-14"
+   ],
+   "gld_cot_t10": [
+    "2000-11-07",
+    "2013-11-05",
+    "2013-11-12",
+    "2013-11-19",
+    "2023-03-14"
+   ]
+  },
+  "cot_days_ahead_in_test": [
+   "2013-11-12",
+   "2013-11-13",
+   "2013-11-14",
+   "2013-11-15",
+   "2013-11-18",
+   "2013-11-19",
+   "2013-11-20",
+   "2013-11-21",
+   "2013-11-22",
+   "2013-11-25",
+   "2013-11-26",
+   "2013-11-27",
+   "2023-03-21",
+   "2023-03-22",
+   "2023-03-23"
+  ],
+  "cot_reports_since_nov_2026": [
+   "2026-11-03 Tue",
+   "2026-11-10 Tue",
+   "2026-11-17 Tue",
+   "2026-11-24 Tue",
+   "2026-12-01 Tue",
+   "2026-12-08 Tue",
+   "2026-12-14 Mon",
+   "2026-12-16 Wed"
+  ],
+  "early_releases": [
+   {
+    "series": "CPI",
+    "month": "2005-01",
+    "published": "2005-02-23",
+    "rule": "2005-02-20",
+    "closes_too_early": 1
+   },
+   {
+    "series": "CPI",
+    "month": "2005-02",
+    "published": "2005-03-23",
+    "rule": "2005-03-20",
+    "closes_too_early": 2
+   },
+   {
+    "series": "CPI",
+    "month": "2007-01",
+    "published": "2007-02-21",
+    "rule": "2007-02-20",
+    "closes_too_early": 1
+   },
+   {
+    "series": "CPI",
+    "month": "2014-06",
+    "published": "2014-07-22",
+    "rule": "2014-07-20",
+    "closes_too_early": 1
+   },
+   {
+    "series": "CPI",
+    "month": "2014-09",
+    "published": "2014-10-22",
+    "rule": "2014-10-20",
+    "closes_too_early": 2
+   },
+   {
+    "series": "CPI",
+    "month": "2015-01",
+    "published": "2015-02-26",
+    "rule": "2015-02-20",
+    "closes_too_early": 4
+   },
+   {
+    "series": "CPI",
+    "month": "2015-02",
+    "published": "2015-03-24",
+    "rule": "2015-03-20",
+    "closes_too_early": 2
+   },
+   {
+    "series": "CPI",
+    "month": "2015-04",
+    "published": "2015-05-22",
+    "rule": "2015-05-20",
+    "closes_too_early": 2
+   },
+   {
+    "series": "PPI",
+    "month": "2004-01",
+    "published": "2004-03-18",
+    "rule": "2004-02-20",
+    "closes_too_early": 19
+   },
+   {
+    "series": "PPI",
+    "month": "2004-02",
+    "published": "2004-04-01",
+    "rule": "2004-03-20",
+    "closes_too_early": 8
+   },
+   {
+    "series": "PPI",
+    "month": "2004-03",
+    "published": "2004-04-22",
+    "rule": "2004-04-20",
+    "closes_too_early": 2
+   },
+   {
+    "series": "PPI",
+    "month": "2008-01",
+    "published": "2008-02-26",
+    "rule": "2008-02-20",
+    "closes_too_early": 4
+   },
+   {
+    "series": "PPI",
+    "month": "2010-03",
+    "published": "2010-04-22",
+    "rule": "2010-04-20",
+    "closes_too_early": 2
+   },
+   {
+    "series": "MTS",
+    "month": "2019-09",
+    "published": "2019-10-25",
+    "rule": "2019-10-20",
+    "closes_too_early": 4
+   },
+   {
+    "series": "MTS",
+    "month": "2021-09",
+    "published": "2021-10-22",
+    "rule": "2021-10-20",
+    "closes_too_early": 2
+   },
+   {
+    "series": "MTS",
+    "month": "2022-09",
+    "published": "2022-10-21",
+    "rule": "2022-10-20",
+    "closes_too_early": 1
+   }
+  ]
+ },
+ "corruption": {
+  "scale": 8.0,
+  "seconds": 133.2,
+  "cutoffs": [
+   "2013-11-20",
+   "2004-11-18",
+   "2020-03-16",
+   "2025-11-20",
+   "2008-12-04",
+   "2004-11-17",
+   "2012-10-31",
+   "2019-02-01",
+   "2023-03-22",
+   "2006-07-05",
+   "2010-04-05",
+   "2015-03-31",
+   "2018-12-06",
+   "2020-12-31",
+   "2026-12-18",
+   "2001-09-17",
+   "2003-01-02",
+   "2007-07-05",
+   "2009-01-02",
+   "2022-06-21",
+   "2026-07-06",
+   "2016-11-25",
+   "2011-08-09",
+   "2005-01-03"
+  ],
+  "features": 191,
+  "leaks": {
+   "2013-11-20 gold_specific": {
+    "gld_cot_spec_net_z": "2013-11-12",
+    "gld_cot_spec_net_chg4": "2013-11-12",
+    "gld_cot_spec_net_pct": "2013-11-12",
+    "gld_cot_spec_long_z": "2013-11-12",
+    "gld_cot_spec_short_z": "2013-11-12",
+    "gld_cot_mm_net_z": "2013-11-12",
+    "gld_cot_mm_net_chg4": "2013-11-12",
+    "gld_cot_comm_net_z": "2013-11-12",
+    "gld_cot_producer_net_z": "2013-11-12",
+    "gld_cot_conc4_long_z": "2013-11-12",
+    "gld_cot_conc4_short_z": "2013-11-12",
+    "gld_cot_traders_z": "2013-11-12",
+    "gld_cot_silver_spec_net_z": "2013-11-12",
+    "gld_cot_copper_spec_net_z": "2013-11-12",
+    "gld_cot_dxy_spec_net_z": "2013-11-12",
+    "gld_cot_t10_spec_net_z": "2013-11-12"
+   },
+   "2023-03-22 gold_specific": {
+    "gld_cot_spec_net_z": "2023-03-21",
+    "gld_cot_spec_net_chg4": "2023-03-21",
+    "gld_cot_spec_net_pct": "2023-03-21",
+    "gld_cot_spec_long_z": "2023-03-21",
+    "gld_cot_spec_short_z": "2023-03-21",
+    "gld_cot_mm_net_z": "2023-03-21",
+    "gld_cot_mm_net_chg4": "2023-03-21",
+    "gld_cot_comm_net_z": "2023-03-21",
+    "gld_cot_producer_net_z": "2023-03-21",
+    "gld_cot_conc4_long_z": "2023-03-21",
+    "gld_cot_conc4_short_z": "2023-03-21",
+    "gld_cot_traders_z": "2023-03-21",
+    "gld_cot_silver_spec_net_z": "2023-03-21",
+    "gld_cot_copper_spec_net_z": "2023-03-21",
+    "gld_cot_dxy_spec_net_z": "2023-03-21",
+    "gld_cot_t10_spec_net_z": "2023-03-21"
+   }
+  },
+  "columns_moved_after_cutoff": {
+   "market_state": 40,
+   "macro": 47,
+   "gold_specific": 40,
+   "events": 16,
+   "volatility": 30
+  },
+  "features_pkl_differs_from_rebuild": {}
+ },
+ "backtest": {
+  "scale": 8.0,
+  "seconds": 4.2,
+  "sizing_vol_max_gap": 1.1102e-16,
+  "half-life 5, 3% of days missing": {
+   "dollars": 3.539e-08,
+   "sharpe": 5.3846e-15,
+   "max_drawdown": 2.1094e-15,
+   "model_sharpe": 0.47274
+  },
+  "half-life 21, a quarter missing": {
+   "dollars": 2.7008e-08,
+   "sharpe": 4.1078e-15,
+   "max_drawdown": 2.1094e-15,
+   "model_sharpe": 0.43216
+  },
+  "half-life 126, late start and early end": {
+   "dollars": 2.794e-08,
+   "sharpe": 4.1078e-15,
+   "max_drawdown": 2.1094e-15,
+   "model_sharpe": 0.5469
+  },
+  "public strategies": {
+   "neutral": {
+    "sharpe": 0.52983,
+    "max_drawdown": -0.35182,
+    "cagr": 0.064821,
+    "exposure": 0.66745
+   },
+   "trend + vol target": {
+    "sharpe": 0.57764,
+    "max_drawdown": -0.29044,
+    "cagr": 0.075651,
+    "exposure": 0.56982
+   },
+   "buy & hold": {
+    "sharpe": 0.47998,
+    "max_drawdown": -0.45555,
+    "cagr": 0.085589,
+    "exposure": 1.0
+   }
+  },
+  "sharpe under other assumptions": {
+   "neutral, traded at the next close": 0.48995,
+   "champion, traded at the next close": 0.56839,
+   "neutral, weights drift between trades": 0.52001
+  }
+ },
+ "targets": {
+  "scale": 8.0,
+  "seconds": 0.2,
+  "forward_targets h=21 skip=0": {
+   "max_gap": 1.8208e-14,
+   "nan_agree": true,
+   "end_ok": true
+  },
+  "forward_targets h=10 skip=0": {
+   "max_gap": 3.6415e-14,
+   "nan_agree": true,
+   "end_ok": true
+  },
+  "forward_targets h=21 skip=1": {
+   "max_gap": 2.1122e-14,
+   "nan_agree": true,
+   "end_ok": true
+  },
+  "trainable": {
+   "min_days_between_public_label_and_decision": 0
+  },
+  "refit_schedule": {
+   "first": "2008-12-04",
+   "days_covered": 4539,
+   "days": 4539
+  }
+ },
+ "dsr": {
+  "scale": 8.0,
+  "seconds": 0.8,
+  "trials": 207,
+  "mean": 0.38621,
+  "sd": 0.1182,
+  "hurdle": 0.32822,
+  "dsr": {
+   "neutral": {
+    "sharpe": 0.52983,
+    "repository": 0.8024,
+    "own": 0.8024
+   },
+   "trend + vol target": {
+    "sharpe": 0.57764,
+    "repository": 0.85308,
+    "own": 0.85308
+   },
+   "buy & hold": {
+    "sharpe": 0.47998,
+    "repository": 0.73852,
+    "own": 0.73852
+   }
+  },
+  "sharpe_needed_for_0.95": 0.71586,
+  "hurdle_around_mean_of_trials": 0.71442,
+  "hurdle_with_20_long_cash_trials": 0.33136,
+  "hurdle_with_their_long_short_twins": 0.33274
+ },
+ "panel_markets": {
+  "scale": 8.0,
+  "seconds": 1.4,
+  "markets": 93,
+  "momentum 21": {
+   "mean IC": 0.034771,
+   "without managed currencies": 0.024711,
+   "managed currencies alone": 0.15837,
+   "mutual funds alone": 0.00264
+  },
+  "momentum 252": {
+   "mean IC": 0.03493,
+   "without managed currencies": 0.029886,
+   "managed currencies alone": 0.096901,
+   "mutual funds alone": 0.0034984
+  },
+  "T-bill yield as score": {
+   "funded markets, total returns": 0.036576,
+   "funded markets, over cash": -0.018431,
+   "added to the mean IC": 0.028391,
+   "largest": {
+    "SHY": 0.35,
+    "VFISX": 0.25,
+    "VBMFX": 0.145,
+    "VFITX": 0.135
+   }
+  },
+  "correlation of SPX's return with later returns": {
+   "Asian indices, day t+1 (left out by skip=1)": 0.36899,
+   "Asian indices, day t+2 (first day counted)": 0.013799,
+   "all markets, day t+2": -0.012466,
+   "largest at t+2": {
+    "VWEHX": 0.18,
+    "BRENT": -0.15,
+    "TIP": 0.11,
+    "EEM": -0.1
+   }
+  },
+  "autocorrelation at two days above 0.10": {
+   "VWEHX": 0.23
+  }
+ },
+ "size_gold": {
+  "scale": 8.0,
+  "seconds": 317.7,
+  "replicates": 2000,
+  "replicates_auc_and_rotation": 500,
+  "max_gap_to_harness": 1.0662e-08,
+  "champion_sharpe": 0.57764,
+  "neutral_sharpe": 0.52983,
+  "rates": {
+   "half-life 5": {
+    "mean gain over neutral": -0.07726,
+    "sd of gain": 0.08957,
+    "sharpe_diff vs neutral p<.05": 0.0045,
+    "sharpe_diff vs neutral p<.10": 0.011,
+    "sharpe_diff vs neutral p<.05, block 63": 0.004,
+    "sharpe_diff vs champion p<.05": 0.0,
+    "sharpe and drawdown conditions of the adoption rule": 0.061,
+    "adoption rule via question 2": 0.009,
+    "IC(21) that 5% of random scores exceed": 0.074948,
+    "rank_ic h=21 block 21 p<.05": 0.0725,
+    "rank_ic h=21 block 21 lo>0": 0.0415,
+    "rank_ic h=21 true sd": 0.044732,
+    "rank_ic h=21 bootstrap sd": 0.039973,
+    "rank_ic h=21 block 63 p<.05": 0.0595,
+    "rank_ic h=21 block 63 lo>0": 0.0345,
+    "rank_ic h=21 block 126 p<.05": 0.056,
+    "rank_ic h=21 block 126 lo>0": 0.0325,
+    "rank_ic h=10 block 21 p<.05": 0.065,
+    "rank_ic h=10 block 21 lo>0": 0.036,
+    "rank_ic h=10 true sd": 0.036674,
+    "rank_ic h=10 bootstrap sd": 0.034646,
+    "rank_ic h=10 block 42 p<.05": 0.0595,
+    "rank_ic h=10 block 42 lo>0": 0.03,
+    "auc interval above 0.5": 0.04,
+    "auc interval below 0.5": 0.034,
+    "rotation_test p<.05": 0.036
+   },
+   "half-life 21": {
+    "mean gain over neutral": -0.051427,
+    "sd of gain": 0.093387,
+    "sharpe_diff vs neutral p<.05": 0.013,
+    "sharpe_diff vs neutral p<.10": 0.0295,
+    "sharpe_diff vs neutral p<.05, block 63": 0.013,
+    "sharpe_diff vs champion p<.05": 0.0,
+    "sharpe and drawdown conditions of the adoption rule": 0.1135,
+    "adoption rule via question 2": 0.0265,
+    "IC(21) that 5% of random scores exceed": 0.10109,
+    "rank_ic h=21 block 21 p<.05": 0.096,
+    "rank_ic h=21 block 21 lo>0": 0.0615,
+    "rank_ic h=21 true sd": 0.060343,
+    "rank_ic h=21 bootstrap sd": 0.049261,
+    "rank_ic h=21 block 63 p<.05": 0.07,
+    "rank_ic h=21 block 63 lo>0": 0.04,
+    "rank_ic h=21 block 126 p<.05": 0.0725,
+    "rank_ic h=21 block 126 lo>0": 0.0435,
+    "rank_ic h=10 block 21 p<.05": 0.0695,
+    "rank_ic h=10 block 21 lo>0": 0.041,
+    "rank_ic h=10 true sd": 0.043523,
+    "rank_ic h=10 bootstrap sd": 0.039638,
+    "rank_ic h=10 block 42 p<.05": 0.0615,
+    "rank_ic h=10 block 42 lo>0": 0.0355,
+    "auc interval above 0.5": 0.038,
+    "auc interval below 0.5": 0.036,
+    "rotation_test p<.05": 0.062
+   },
+   "half-life 63": {
+    "mean gain over neutral": -0.042452,
+    "sd of gain": 0.098147,
+    "sharpe_diff vs neutral p<.05": 0.024,
+    "sharpe_diff vs neutral p<.10": 0.0525,
+    "sharpe_diff vs neutral p<.05, block 63": 0.024,
+    "sharpe_diff vs champion p<.05": 0.0,
+    "sharpe and drawdown conditions of the adoption rule": 0.142,
+    "adoption rule via question 2": 0.0455,
+    "IC(21) that 5% of random scores exceed": 0.11552,
+    "rank_ic h=21 block 21 p<.05": 0.118,
+    "rank_ic h=21 block 21 lo>0": 0.078,
+    "rank_ic h=21 true sd": 0.068469,
+    "rank_ic h=21 bootstrap sd": 0.051988,
+    "rank_ic h=21 block 63 p<.05": 0.0825,
+    "rank_ic h=21 block 63 lo>0": 0.044,
+    "rank_ic h=21 block 126 p<.05": 0.0785,
+    "rank_ic h=21 block 126 lo>0": 0.048,
+    "rank_ic h=10 block 21 p<.05": 0.081,
+    "rank_ic h=10 block 21 lo>0": 0.052,
+    "rank_ic h=10 true sd": 0.04708,
+    "rank_ic h=10 bootstrap sd": 0.040915,
+    "rank_ic h=10 block 42 p<.05": 0.0665,
+    "rank_ic h=10 block 42 lo>0": 0.0415,
+    "auc interval above 0.5": 0.038,
+    "auc interval below 0.5": 0.032,
+    "rotation_test p<.05": 0.076
+   },
+   "half-life 126": {
+    "mean gain over neutral": -0.036999,
+    "sd of gain": 0.10158,
+    "sharpe_diff vs neutral p<.05": 0.027,
+    "sharpe_diff vs neutral p<.10": 0.062,
+    "sharpe_diff vs neutral p<.05, block 63": 0.0275,
+    "sharpe_diff vs champion p<.05": 0.0005,
+    "sharpe and drawdown conditions of the adoption rule": 0.1555,
+    "adoption rule via question 2": 0.054,
+    "IC(21) that 5% of random scores exceed": 0.12257,
+    "rank_ic h=21 block 21 p<.05": 0.1355,
+    "rank_ic h=21 block 21 lo>0": 0.0875,
+    "rank_ic h=21 true sd": 0.075638,
+    "rank_ic h=21 bootstrap sd": 0.052674,
+    "rank_ic h=21 block 63 p<.05": 0.0835,
+    "rank_ic h=21 block 63 lo>0": 0.0495,
+    "rank_ic h=21 block 126 p<.05": 0.086,
+    "rank_ic h=21 block 126 lo>0": 0.054,
+    "rank_ic h=10 block 21 p<.05": 0.0895,
+    "rank_ic h=10 block 21 lo>0": 0.0545,
+    "rank_ic h=10 true sd": 0.050304,
+    "rank_ic h=10 bootstrap sd": 0.041161,
+    "rank_ic h=10 block 42 p<.05": 0.0735,
+    "rank_ic h=10 block 42 lo>0": 0.0425,
+    "auc interval above 0.5": 0.038,
+    "auc interval below 0.5": 0.05,
+    "rotation_test p<.05": 0.086
+   },
+   "half-life 252": {
+    "mean gain over neutral": -0.04,
+    "sd of gain": 0.10747,
+    "sharpe_diff vs neutral p<.05": 0.031,
+    "sharpe_diff vs neutral p<.10": 0.0575,
+    "sharpe_diff vs neutral p<.05, block 63": 0.0315,
+    "sharpe_diff vs champion p<.05": 0.0025,
+    "sharpe and drawdown conditions of the adoption rule": 0.1645,
+    "adoption rule via question 2": 0.052,
+    "IC(21) that 5% of random scores exceed": 0.1266,
+    "rank_ic h=21 block 21 p<.05": 0.1265,
+    "rank_ic h=21 block 21 lo>0": 0.0945,
+    "rank_ic h=21 true sd": 0.078874,
+    "rank_ic h=21 bootstrap sd": 0.053241,
+    "rank_ic h=21 block 63 p<.05": 0.0935,
+    "rank_ic h=21 block 63 lo>0": 0.059,
+    "rank_ic h=21 block 126 p<.05": 0.0925,
+    "rank_ic h=21 block 126 lo>0": 0.0655,
+    "rank_ic h=10 block 21 p<.05": 0.0905,
+    "rank_ic h=10 block 21 lo>0": 0.0575,
+    "rank_ic h=10 true sd": 0.051569,
+    "rank_ic h=10 bootstrap sd": 0.041379,
+    "rank_ic h=10 block 42 p<.05": 0.076,
+    "rank_ic h=10 block 42 lo>0": 0.048,
+    "auc interval above 0.5": 0.022,
+    "auc interval below 0.5": 0.03,
+    "rotation_test p<.05": 0.03
+   },
+   "switches every 63": {
+    "mean gain over neutral": -0.040985,
+    "sd of gain": 0.098753,
+    "sharpe_diff vs neutral p<.05": 0.0165,
+    "sharpe_diff vs neutral p<.10": 0.046,
+    "sharpe_diff vs neutral p<.05, block 63": 0.016,
+    "sharpe_diff vs champion p<.05": 0.0005,
+    "sharpe and drawdown conditions of the adoption rule": 0.16,
+    "adoption rule via question 2": 0.041,
+    "IC(21) that 5% of random scores exceed": 0.086031,
+    "rank_ic h=21 block 21 p<.05": 0.0805,
+    "rank_ic h=21 block 21 lo>0": 0.0535,
+    "rank_ic h=21 true sd": 0.054163,
+    "rank_ic h=21 bootstrap sd": 0.043516,
+    "rank_ic h=21 block 63 p<.05": 0.059,
+    "rank_ic h=21 block 63 lo>0": 0.0325,
+    "rank_ic h=21 block 126 p<.05": 0.06,
+    "rank_ic h=21 block 126 lo>0": 0.033,
+    "rank_ic h=10 block 21 p<.05": 0.063,
+    "rank_ic h=10 block 21 lo>0": 0.032,
+    "rank_ic h=10 true sd": 0.039163,
+    "rank_ic h=10 bootstrap sd": 0.035143,
+    "rank_ic h=10 block 42 p<.05": 0.0585,
+    "rank_ic h=10 block 42 lo>0": 0.028,
+    "auc interval above 0.5": 0.036,
+    "auc interval below 0.5": 0.026,
+    "rotation_test p<.05": 0.064
+   },
+   "switches every 126": {
+    "mean gain over neutral": -0.041628,
+    "sd of gain": 0.10207,
+    "sharpe_diff vs neutral p<.05": 0.0175,
+    "sharpe_diff vs neutral p<.10": 0.0445,
+    "sharpe_diff vs neutral p<.05, block 63": 0.0165,
+    "sharpe_diff vs champion p<.05": 0.0,
+    "sharpe and drawdown conditions of the adoption rule": 0.162,
+    "adoption rule via question 2": 0.04,
+    "IC(21) that 5% of random scores exceed": 0.092908,
+    "rank_ic h=21 block 21 p<.05": 0.102,
+    "rank_ic h=21 block 21 lo>0": 0.062,
+    "rank_ic h=21 true sd": 0.05784,
+    "rank_ic h=21 bootstrap sd": 0.044723,
+    "rank_ic h=21 block 63 p<.05": 0.0645,
+    "rank_ic h=21 block 63 lo>0": 0.0365,
+    "rank_ic h=21 block 126 p<.05": 0.063,
+    "rank_ic h=21 block 126 lo>0": 0.034,
+    "rank_ic h=10 block 21 p<.05": 0.0675,
+    "rank_ic h=10 block 21 lo>0": 0.0405,
+    "rank_ic h=10 true sd": 0.040182,
+    "rank_ic h=10 bootstrap sd": 0.035581,
+    "rank_ic h=10 block 42 p<.05": 0.059,
+    "rank_ic h=10 block 42 lo>0": 0.032,
+    "auc interval above 0.5": 0.04,
+    "auc interval below 0.5": 0.032,
+    "rotation_test p<.05": 0.066
+   }
+  }
+ },
+ "size_panel": {
+  "scale": 8.0,
+  "seconds": 468.6,
+  "replicates": 400,
+  "markets": 95,
+  "rates": {
+   "independent, half-life 5": {
+    "mean IC": -0.0002144,
+    "true sd of mean IC": 0.0045588,
+    "bootstrap sd": 0.0041277,
+    "mean IC that 2.5% exceed": 0.0088903,
+    "IC p<.05": 0.06,
+    "IC interval above 0": 0.0375,
+    "IC p<.05, block 63": 0.0525,
+    "IC interval above 0, block 63": 0.035,
+    "IC p<.05, block 126": 0.0525,
+    "IC interval above 0, block 126": 0.035,
+    "mean timing Sharpe": -0.0052629,
+    "Sharpe p<.05": 0.0475
+   },
+   "independent, half-life 21": {
+    "mean IC": 0.00062715,
+    "true sd of mean IC": 0.006112,
+    "bootstrap sd": 0.0051468,
+    "mean IC that 2.5% exceed": 0.012775,
+    "IC p<.05": 0.1175,
+    "IC interval above 0": 0.0675,
+    "IC p<.05, block 63": 0.1025,
+    "IC interval above 0, block 63": 0.0525,
+    "IC p<.05, block 126": 0.1,
+    "IC interval above 0, block 126": 0.0575,
+    "mean timing Sharpe": 0.0094544,
+    "Sharpe p<.05": 0.075
+   },
+   "independent, half-life 126": {
+    "mean IC": -0.00055539,
+    "true sd of mean IC": 0.0066952,
+    "bootstrap sd": 0.0055283,
+    "mean IC that 2.5% exceed": 0.011408,
+    "IC p<.05": 0.07,
+    "IC interval above 0": 0.0425,
+    "IC p<.05, block 63": 0.0575,
+    "IC interval above 0, block 63": 0.0275,
+    "IC p<.05, block 126": 0.05,
+    "IC interval above 0, block 126": 0.03,
+    "mean timing Sharpe": 0.0014985,
+    "Sharpe p<.05": 0.065
+   },
+   "mixed, half-life 5": {
+    "mean IC": 0.00068116,
+    "true sd of mean IC": 0.015103,
+    "bootstrap sd": 0.013295,
+    "mean IC that 2.5% exceed": 0.029313,
+    "IC p<.05": 0.08,
+    "IC interval above 0": 0.0425,
+    "IC p<.05, block 63": 0.07,
+    "IC interval above 0, block 63": 0.0475,
+    "IC p<.05, block 126": 0.075,
+    "IC interval above 0, block 126": 0.0475,
+    "mean timing Sharpe": -0.0031416,
+    "Sharpe p<.05": 0.04
+   },
+   "mixed, half-life 21": {
+    "mean IC": 0.00056464,
+    "true sd of mean IC": 0.018982,
+    "bootstrap sd": 0.016554,
+    "mean IC that 2.5% exceed": 0.035421,
+    "IC p<.05": 0.095,
+    "IC interval above 0": 0.0575,
+    "IC p<.05, block 63": 0.0775,
+    "IC interval above 0, block 63": 0.04,
+    "IC p<.05, block 126": 0.0825,
+    "IC interval above 0, block 126": 0.05,
+    "mean timing Sharpe": 0.014697,
+    "Sharpe p<.05": 0.0475
+   },
+   "mixed, half-life 126": {
+    "mean IC": 0.0010699,
+    "true sd of mean IC": 0.02166,
+    "bootstrap sd": 0.017564,
+    "mean IC that 2.5% exceed": 0.038622,
+    "IC p<.05": 0.1275,
+    "IC interval above 0": 0.0725,
+    "IC p<.05, block 63": 0.0975,
+    "IC interval above 0, block 63": 0.0475,
+    "IC p<.05, block 126": 0.0925,
+    "IC interval above 0, block 126": 0.04,
+    "mean timing Sharpe": 0.0036329,
+    "Sharpe p<.05": 0.065
+   },
+   "common, half-life 5": {
+    "mean IC": 0.0010057,
+    "true sd of mean IC": 0.020895,
+    "bootstrap sd": 0.018463,
+    "mean IC that 2.5% exceed": 0.044461,
+    "IC p<.05": 0.09,
+    "IC interval above 0": 0.065,
+    "IC p<.05, block 63": 0.0825,
+    "IC interval above 0, block 63": 0.0575,
+    "IC p<.05, block 126": 0.0875,
+    "IC interval above 0, block 126": 0.065,
+    "mean timing Sharpe": -0.012812,
+    "Sharpe p<.05": 0.0475
+   },
+   "common, half-life 21": {
+    "mean IC": 0.00027603,
+    "true sd of mean IC": 0.026136,
+    "bootstrap sd": 0.023229,
+    "mean IC that 2.5% exceed": 0.045626,
+    "IC p<.05": 0.0675,
+    "IC interval above 0": 0.0375,
+    "IC p<.05, block 63": 0.05,
+    "IC interval above 0, block 63": 0.0275,
+    "IC p<.05, block 126": 0.0525,
+    "IC interval above 0, block 126": 0.0275,
+    "mean timing Sharpe": 0.012552,
+    "Sharpe p<.05": 0.0475
+   },
+   "common, half-life 126": {
+    "mean IC": -0.001155,
+    "true sd of mean IC": 0.032173,
+    "bootstrap sd": 0.024889,
+    "mean IC that 2.5% exceed": 0.058337,
+    "IC p<.05": 0.1,
+    "IC interval above 0": 0.06,
+    "IC p<.05, block 63": 0.075,
+    "IC interval above 0, block 63": 0.0525,
+    "IC p<.05, block 126": 0.075,
+    "IC interval above 0, block 126": 0.0475,
+    "mean timing Sharpe": -0.0044055,
+    "Sharpe p<.05": 0.08
+   }
+  },
+  "max_gap_to_harness": 5.5511e-17
+ }
+}
