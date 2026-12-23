@@ -1,4 +1,4 @@
-# Handoff: PANEL family (`opus_panel`), saved 23 December 2026, 00:15 UTC
+# Handoff: PANEL family (`opus_panel`), closed 23 December 2026
 
 ## Assignment
 One model that learns from about 100 markets at once and is then applied to gold. Its primary configuration is one of the
@@ -7,13 +7,21 @@ five equal-weight families of the final model, whatever it scores. Own files onl
 Rules: `reports/round4/PROTOCOL.md`. Tune on development data only, register at most 4 configurations, one look each.
 
 ## Status
-Design finished, final configuration chosen (the defaults of `models_panel.Config`). **Nothing is registered and nothing has
-been evaluated on the test period.** Left: look-ahead check on the real panel, test-period scores, registration, one evaluation, report.
+**FINISHED.** The final configuration is the default of `models_panel.Config`. The four configurations are registered and were evaluated once each; the ledgers
+hold one row per name. Nothing is left to run. Do not register or tune again. The result is in `reports/round4/r4_panel.md`: no skill on
+the 80 other markets (mean IC 0.004 [-0.031, 0.043], timing Sharpe 0.07 [-0.39, 0.52]), gold Sharpe 0.60 against 0.53 (p = 0.26).
+
+**Expectation written down before the look:** in the test period the average has a mean IC of 0.02 to 0.04 and a timing Sharpe of 0.3 to 0.5,
+well below development, because trend following earned little from 2009 to 2019. Its lead over the formula is under 0.01. Question 3 is
+more likely answered no than yes. Gold: IC near zero, Sharpe within 0.1 of neutral. (Outcome: lower than this on the other markets.)
+
+With the revised panel test the development numbers are IC / timing Sharpe 0.074 / 0.97 (average), 0.064 / 0.91 (formula), 0.073 / 0.88
+(linear), 0.071 / 1.00 (trees). The table below uses the first version of the test.
 
 ## Completed (do not redo)
 - Model code with tests. Features, linear model, boosted trees, walk-forward, market-by-market `to_score`.
-- Tuning: 22 distinct designs, plus 2 re-runs of the chosen one after a bug fix (24 logged configurations, 35 fitted score sets).
-- The final development table (11 variants, final code) is in `r4_panel.json` under `development`; see Running jobs.
+- Tuning: 22 distinct designs, plus 2 re-runs of the chosen one after a bug fix (24 logged configurations, 33 fitted score sets).
+- The final development table (11 variants, final code) is in `r4_panel.json` under `development`.
 
 ## Findings and decisions (development period only, 91 non-precious markets, 21 days, 1990-01-02 to 2008-11-28)
 | score | mean IC [95%] | markets > 0 | timing Sharpe | Sharpe, daily returns cut at 4 sd |
@@ -44,45 +52,38 @@ been evaluated on the test period.** Left: look-ahead check on the real panel, t
 - Bugs found and fixed: a market entered its class average only if it later reached a year of history (look-ahead, tiny effect); the
   formula used the wrong prior width for group deviations.
 
-## Unfinished, in order (from the repository root, `OMP_NUM_THREADS=1`, one at a time; times assume a busy machine)
-1. `tail data/r4/panel_model/dev_final.log`: finished if it ends with a table. If not: `python scripts/r4_panel.py dev` (20 min).
-2. `python -m pytest -q tests/test_r4_models_panel.py` (10 s).
-3. `python scripts/r4_panel.py check` (about 10 to 15 min): look-ahead check on the real panel, cuts 2015-06-30 and 8 business days after
-   the refit of 2019-12-11. If it fails, fix the cause and repeat step 1 before going on.
-4. `python scripts/r4_panel.py scores` (about 6 to 8 min): saves gold and panel scores. Expect 4,539 gold days, 0 missing.
-5. `python scripts/r4_panel.py register` (seconds, once, cannot be undone).
-6. `python scripts/r4_panel.py test` (about 1 min): the only look at the test period.
-7. Write `reports/round4/r4_panel.md` (at most 150 lines) from this note and `r4_panel.json`; report every configuration.
+## Commands (from the repository root, `OMP_NUM_THREADS=1`, one at a time)
+`python scripts/r4_panel.py` with `dev` (20 min), `remeasure` (4 min), `check` (7 min), `scores` (6 min), `test` (1 min; free with the saved
+scores, refused with other scores). `register` was run once. Tests: `python -m pytest -q tests/test_r4_models_panel.py` (10 s).
 
 ## Files and their state
 - `gold_quant/r4/models_panel.py`: complete, runs.
 - `tests/test_r4_models_panel.py`: complete, 9 tests pass.
-- `scripts/r4_panel.py`: `dev` works. **`check`, `scores`, `register` and `test` are written but have never been run.**
-- `reports/round4/r4_panel.json`: `development` (from `dev`) and `design_log` (every variant tried while designing). No test results.
-- `reports/round4/r4_panel.md`: not started.
+- `scripts/r4_panel.py`: every command has been run.
+- `reports/round4/r4_panel.json`: `development`, `development_revised_test`, `design_log` (every variant tried while designing), `test`.
+- `reports/round4/r4_panel.md`: the report, finished.
 - `data/r4/panel_model/` (not in git): log and caches. Nothing there is needed; `dev` rebuilds it.
 
 ## Running jobs
-`OMP_NUM_THREADS=1 python scripts/r4_panel.py dev`, started 22 December 23:57 UTC, 6 of 11 variants done at 00:10 UTC, log
-`data/r4/panel_model/dev_final.log`. It writes `r4_panel.json` itself after every variant. Losing it costs only the last ablation rows.
+None.
 
-## Configurations planned for registration (texts and settings are in `register()`; horizon 21, all with the `Config` defaults)
+## Configurations registered 23 December 2026, 04:30 UTC (texts and settings are in `register()`; horizon 21, all with the `Config` defaults)
 1. `pooled_average` (**primary**): average of the linear model and the trees, each in units of its own spread.
 2. `momentum_formula`: the unfitted 3, 6 and 12-month formula through the same standardisation; the gap to it is what fitting adds.
 3. `pooled_linear` and 4. `pooled_trees`: the two components.
 Main settings: own-history features (22 plus the formula), yearly refits (261 weekdays) from 2008-12-04, half-life 10 years, every 5th day, prior mean 0.05 and
-sd 0.03 on the formula, 10 bags of 150 trees, depth 3, rate 0.03, seed 0. No development result is still open: the choice is made.
-Only a failed look-ahead check may change it.
+sd 0.03 on the formula, 10 bags of 150 trees, depth 3, rate 0.03, seed 0.
 
 ## Tests
 - Run: 9 of 9 pass in 6 s (look-ahead, planted momentum found, noise not, planted reversal overrules the prior, algebra, pegs and holes).
   Four leaks put back on purpose were all caught. Real panel cut at 2007-02-28 and 2008-03-31: passed with a reduced model (1 bag, 30 trees).
-- Still to run: step 3 with the full configuration, and the whole test suite.
+- Real panel, full configuration, cut at 2015-06-30 and 2019-12-23: passed. Not run by me: the whole test suite.
 
 ## Depends on and needed by
 - Needs `data/r4/panel.pkl` (rebuild: see `data_panel.md`; a new download can move numbers slightly), `core.py`, `harness.py`, `ensemble.py`.
 - `scripts/r4_final.py` needs the primary row in `prereg.csv` and `reports/cache/r4/scores/opus_panel__pooled_average.csv`. The audit needs
-  `reports/cache/r4/panel_scores/`. Both folders are not in git: rerun step 4 if they are lost. Question 3 needs step 6.
+  `reports/cache/r4/panel_scores/`. Both folders are not in git: run `scores` again if they are lost. Question 3
+  reads `panel_ledger.csv`.
 
 ## Blockers and open questions
 No blockers. For the lead:
