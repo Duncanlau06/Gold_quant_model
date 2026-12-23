@@ -23,7 +23,6 @@ from scipy.special import logsumexp
 from scipy.stats import multivariate_normal
 
 from .data import Dataset
-from .models import make_model
 
 log = logging.getLogger(__name__)
 
@@ -195,6 +194,8 @@ def walk_forward_regimes(
     up to the fold's last test day come from the forward filter with those parameters,
     so training rows only ever see filtered probabilities computed from their own past.
     """
+    from .models import make_model  # here so that filtering alone (paper.py) needs no scikit-learn/xgboost
+
     cols = [f"p{j}" for j in range(k)]
     probs = pd.DataFrame(np.nan, index=X.index, columns=cols)
     exp_ret = pd.Series(np.nan, index=X.index)

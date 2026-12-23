@@ -33,6 +33,8 @@ walk-forward without look-ahead, backtested with realistic execution.
 | `gold_quant/synthetic.py` | Synthetic data for tests and offline runs |
 | `scripts/run_analysis.py` | Reproduces every number and figure in ANALYSIS.md |
 | `scripts/run_round2.py` | Runs the round-2 experiments (ANALYSIS.md section 7) |
+| `gold_quant/multi.py`, `scripts/run_multi.py` | Multi-asset test: the gold rules on 25 ETFs, results in `reports/multi/REPORT.md` (no criterion met) |
+| `paper/`, `gold_quant/paper.py`, `scripts/paper_log.py` | Daily paper-trading log of the frozen gold rule for the 2027 holdout (see `paper/README.md`) |
 | `scripts/calibrate_regularisation.py` | Chooses regularisation strength on synthetic data only |
 | `tests/` | Look-ahead, alignment, purging, timing and cost tests |
 | `reports/` | Generated summary tables, results JSON and figures |
